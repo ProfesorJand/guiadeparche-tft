@@ -623,7 +623,7 @@
 
 .footerLogoImg {
   max-height: calc(var(--footer-height, 68px) - 16px);
-  max-width: 190px;
+  max-width: 260px;
   width: auto;
   height: auto;
   object-fit: contain;

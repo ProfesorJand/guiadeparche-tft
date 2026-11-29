@@ -1,13 +1,13 @@
 import style from "./css/LogoGuiadeparche.module.css"
-const LogoGuiadeparche = ({mostrarTexto, alignTexto = "left", styles})=>{
+const LogoGuiadeparche = ({styles})=>{
   return(
     <>
       <img
        className={style.logoGuiadeparche}
-       src="/web/logoGPSinFondo2026.webp"
+       src="/web/logoGPHorizontal.webp"
+       alt="Logo Guiadeparche"
        style={styles}
        ></img>
-      {mostrarTexto && <span className={style.textoGuiadeparche}>GUIADEPARCHE.COM</span>}
     </>
 
   )

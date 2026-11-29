@@ -14,7 +14,7 @@ const FormularioTierListValorant = () => {
   const [version, setVersion] = useState("10.10");
   const [titulo, setTitulo] = useState("TOP RANKED LINEUPS - TIER S+")
   const [logoMovilnet, setLogoMovilnet] = useState(false)
-  const [logoGuiadeparche, setLogoGuiadeparche] = useState(false)
+  const [logoGuiadeparche, setLogoGuiadeparche] = useState(true)
   const admin = localStorage.getItem("user") || false;
   const numbersOfAgentsInMeta= 5;
   const ValorantAgentsMetaStore = useStore(ValorantAgentsMeta);

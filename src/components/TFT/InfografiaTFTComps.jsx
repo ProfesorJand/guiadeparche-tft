@@ -92,15 +92,7 @@ useEffect(() => {
 
       {/* Footer */}
       <div className={style.footer}>
-        {/* 1. Logo Jupeson */}
-        <div className={style.logoWrapper}>
-          <img 
-            src="/tft/assets/Jupeson_LOGO_Sin_Publicidad.png" 
-            alt="Logo" 
-            className={style.logoImage}
-          />
-        </div>
-        {/* 2. Logo Movilnet */}
+        {/* 1. Logo Movilnet */}
         {
           logoMovilnet && 
           <div className={style.logoWrapper}>
@@ -110,6 +102,14 @@ useEffect(() => {
             className={style.logoImage}
           />
         </div>}
+        {/* 2. Logo Jupeson */}
+        <div className={style.logoWrapper}>
+          <img 
+            src="/tft/assets/Jupeson_LOGO_Sin_Publicidad.png" 
+            alt="Logo" 
+            className={style.logoImage}
+          />
+        </div>
         {/* 3. Logo Set TFT */}
         <div className={style.logoWrapper}>
           <img 
@@ -122,7 +122,12 @@ useEffect(() => {
         {
           logoGuiadeparche && 
           <div className={style.logoWrapper}>
-            <LogoGuiadeparche mostrarTexto={true} styles={{maxHeight:"80%"}}/>
+            {/* <LogoGuiadeparche mostrarTexto={true} styles={{maxHeight:"80%"}}/> */}
+            <img 
+            src={`/web/logoGPHorizontal.webp`}
+            alt="Logo" 
+            className={style.logoImage}
+          />
           </div>
         }
       </div>

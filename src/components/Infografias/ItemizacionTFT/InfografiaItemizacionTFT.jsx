@@ -789,7 +789,7 @@ const InfografiaItemizacionTFT = ({ setNumber: propSetNumber = null, draftMap = 
               {logos.guiadeparche && (
                 <div className={style.footerLogoSlot}>
                   <img
-                    src="/web/logoGPSinFondo2026.webp"
+                    src="/web/logoGPHorizontal.webp"
                     alt="Logo Guiadeparche"
                     className={style.footerLogoImg}
                   />

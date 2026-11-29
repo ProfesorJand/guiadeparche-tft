@@ -16,10 +16,9 @@ interface ImageMetadata {
     <!-- src={"/web/logo-gp-2026.png"} -->
     <img
     class="logo"
-    src={"/web/logoGPSinFondo2026.webp"} 
+    src={"/web/logoGPHorizontal.webp"} 
     alt="Logo Guiadeparche"
     />
-    <span class="textLogo">GUIADEPARCHE</span>
     <slot/>
   </a>
 </div>
@@ -40,11 +39,10 @@ interface ImageMetadata {
 <style>
   .logo {
     display: flex;
-    height:  calc(var(--height-header) - 10px);
-  }
-  .textLogo{
-    display:none;
-    font-family: Fantasy, ObvioslyWideBold, sans-serif;
+    height: calc(var(--height-header) - 12px);
+    width: auto;
+    object-fit: contain;
+    box-sizing: border-box;
   }
   .logoContainer{
     display: flex;
@@ -55,18 +53,28 @@ interface ImageMetadata {
     color: var(--color-white);
   }
 
+  @media only screen and (max-width: 900px) {
+    .logo {
+      height: calc(var(--height-header) - 16px);
+      max-width: 195px;
+      width: auto;
+      object-fit: contain;
+    }
+  }
+
   @media only screen and (min-width:900px){
     .logo {
       display: flex;
       position: relative;
-      height:  calc(var(--height-header) - 10px);
-      aspect-ratio: 1/1;
+      height: calc(var(--height-header) - 12px);
+      width: auto;
+      object-fit: contain;
       box-sizing: border-box;
     }
     .logoContainer{
       display: flex;
       position: relative;
-      width: 100%;
+      width: auto;
       height: 100%;
       align-items: center;
       box-sizing: border-box;
@@ -79,9 +87,6 @@ interface ImageMetadata {
       align-items: center;
       padding-left: 20px;
       margin-right: auto;
-    }
-    .textLogo{
-      display:flex;
     }
   }
 </style>
