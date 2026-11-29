@@ -1,5 +1,13 @@
 import fs from 'fs/promises';
 import path from 'path';
+import {
+  hasMysqlEnv,
+  queryComposFromMysql,
+  queryMetaEntidadesFromMysql,
+  querySetDataFromMysql,
+  queryLastUpdateFromMysql,
+  queryExcludedSeoRulesFromMysql,
+} from './mysqlBuildReader.js';
 
 export const FETCH_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -98,17 +106,7 @@ let composDBPBECache = null;
 export async function getComposFromDB() {
   if (composDBPBECache) return composDBPBECache;
 
-  try {
-    const result = await fetchJsonWithRetry('https://api.guiadeparche.com/tft/composicionesBD.php', {
-      headers: FETCH_HEADERS,
-      retries: 3,
-      delayMs: 2500,
-      label: 'composicionesBD.php',
-    });
-    
-    const allComposArray = result.data || [];
-    
-    // Agrupamos por tier para que sea compatible con la función sortComps original
+  const groupAndSortCompos = (allComposArray) => {
     const groupedByTier = {};
     allComposArray.forEach(compo => {
       if (compo.ocultar) return; // Si la compo está oculta, no la añadimos
@@ -118,8 +116,28 @@ export async function getComposFromDB() {
       }
       groupedByTier[tier].push(compo);
     });
+    return sortComps(groupedByTier);
+  };
+
+  // Priorizar lectura directa desde MySQL en build/CI (evita bloqueos 403 de Imunify360 en GitHub Actions)
+  if (hasMysqlEnv()) {
+    const mysqlCompos = await queryComposFromMysql();
+    if (Array.isArray(mysqlCompos) && mysqlCompos.length > 0) {
+      composDBPBECache = groupAndSortCompos(mysqlCompos);
+      return composDBPBECache;
+    }
+  }
+
+  try {
+    const result = await fetchJsonWithRetry('https://api.guiadeparche.com/tft/composicionesBD.php', {
+      headers: FETCH_HEADERS,
+      retries: 3,
+      delayMs: 2500,
+      label: 'composicionesBD.php',
+    });
     
-    composDBPBECache = sortComps(groupedByTier);
+    const allComposArray = result.data || [];
+    composDBPBECache = groupAndSortCompos(allComposArray);
     return composDBPBECache;
   } catch (err) {
     console.error("Error fetching composicionesBD.php remotely:", err);
@@ -130,6 +148,14 @@ export async function getComposFromDB() {
 let metaEntidadesCache = {};
 export async function getMetaEntidades(tableName) {
   if (metaEntidadesCache[tableName]) return metaEntidadesCache[tableName];
+
+  if (hasMysqlEnv()) {
+    const mysqlRows = await queryMetaEntidadesFromMysql(tableName);
+    if (Array.isArray(mysqlRows)) {
+      metaEntidadesCache[tableName] = mysqlRows;
+      return metaEntidadesCache[tableName];
+    }
+  }
 
   try {
     const response = await fetch(`https://api.guiadeparche.com/tft/getMetaEntidades.php?table=${tableName}`, {
@@ -296,6 +322,11 @@ export async function getValorantConstantes() {
 }
 
 export async function getLastUpdateDate(tableName = 'composiciones_tft') {
+  if (hasMysqlEnv()) {
+    const mysqlDate = await queryLastUpdateFromMysql(tableName);
+    if (mysqlDate) return mysqlDate;
+  }
+
   try {
     const url = `https://api.guiadeparche.com/tft/getLastUpdate.php?table=${tableName}`;
     const response = await fetch(url, { headers: FETCH_HEADERS, cache: 'reload' });
@@ -387,16 +418,21 @@ export async function getSetDataForBuild(setNumber) {
   if (setDataBuildCache[key]) return setDataBuildCache[key];
 
   let apiPayload = null;
-  try {
-    const json = await fetchJsonWithRetry(`https://api.guiadeparche.com/tft/getDataTFT.php?set=${key}`, {
-      headers: FETCH_HEADERS,
-      retries: 2,
-      delayMs: 1500,
-      label: `getDataTFT.php?set=${key}`,
-    });
-    apiPayload = json?.data || json;
-  } catch (err) {
-    console.warn(`⚠️ No se pudo obtener getDataTFT.php?set=${key}:`, err.message);
+  if (hasMysqlEnv()) {
+    apiPayload = await querySetDataFromMysql(key);
+  }
+  if (!apiPayload) {
+    try {
+      const json = await fetchJsonWithRetry(`https://api.guiadeparche.com/tft/getDataTFT.php?set=${key}`, {
+        headers: FETCH_HEADERS,
+        retries: 2,
+        delayMs: 1500,
+        label: `getDataTFT.php?set=${key}`,
+      });
+      apiPayload = json?.data || json;
+    } catch (err) {
+      console.warn(`⚠️ No se pudo obtener getDataTFT.php?set=${key}:`, err.message);
+    }
   }
 
   let localPayload = null;
@@ -470,6 +506,14 @@ let excludedSeoRulesCache = null;
  */
 export async function getExcludedSeoRules() {
   if (excludedSeoRulesCache) return excludedSeoRulesCache;
+
+  if (hasMysqlEnv()) {
+    const mysqlRules = await queryExcludedSeoRulesFromMysql();
+    if (Array.isArray(mysqlRules) && mysqlRules.length > 0) {
+      excludedSeoRulesCache = mysqlRules;
+      return excludedSeoRulesCache;
+    }
+  }
 
   try {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;

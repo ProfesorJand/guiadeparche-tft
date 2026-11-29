@@ -4,23 +4,35 @@ import CardPaginas from "@components/cards/Paginas.astro";
 import HomeSlider from "@components/slider/HomeSlider.jsx";
 import { DEFAULT_SLIDER_CONFIG, SLIDER_API_URL } from "@stores/slider";
 import { FETCH_HEADERS } from "@lib/cache/tftCache.js";
+import { hasMysqlEnv, queryHomeSliderFromMysql } from "@lib/cache/mysqlBuildReader.js";
 
-// Precargar slides activos en build/SSR para LCP instantáneo (sin esperar a JS en el navegador)
+// Precargar slides activos en build/SSR (MySQL directo primero para evitar 403 en CI, luego HTTP)
 let homeSliderConfig = { ...DEFAULT_SLIDER_CONFIG };
 let homeSliderSlides = [];
 try {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3500);
-  const res = await fetch(SLIDER_API_URL, {
-    headers: FETCH_HEADERS,
-    signal: controller.signal,
-  });
-  clearTimeout(timer);
-  if (res.ok) {
-    const json = await res.json();
-    if (json?.success) {
-      if (json.config) homeSliderConfig = { ...DEFAULT_SLIDER_CONFIG, ...json.config };
-      if (Array.isArray(json.slides)) homeSliderSlides = json.slides;
+  let loadedFromMysql = false;
+  if (hasMysqlEnv()) {
+    const mysqlSlider = await queryHomeSliderFromMysql();
+    if (mysqlSlider) {
+      if (mysqlSlider.config) homeSliderConfig = { ...DEFAULT_SLIDER_CONFIG, ...mysqlSlider.config };
+      if (Array.isArray(mysqlSlider.slides)) homeSliderSlides = mysqlSlider.slides;
+      loadedFromMysql = true;
+    }
+  }
+  if (!loadedFromMysql) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(SLIDER_API_URL, {
+      headers: FETCH_HEADERS,
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.success) {
+        if (json.config) homeSliderConfig = { ...DEFAULT_SLIDER_CONFIG, ...json.config };
+        if (Array.isArray(json.slides)) homeSliderSlides = json.slides;
+      }
     }
   }
 } catch {
