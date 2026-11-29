@@ -253,17 +253,36 @@
 
 .splitRight {
   position: relative;
-  width: 100%;
+  width: calc(100% + 56px);
+  margin-left: -56px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  clip-path: polygon(5% 0, 100% 0, 100% 100%, 0% 100%);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.50) 20%,
+    rgba(0, 0, 0, 0.88) 28%,
+    #000000 50%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.50) 20%,
+    rgba(0, 0, 0, 0.88) 28%,
+    #000000 50%
+  )
 }
 
 .splitRight::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(9, 14, 32, 0.35) 0%, transparent 22%);
+  background: linear-gradient(
+    120deg,
+    rgba(11, 18, 40, 0.65) 0%,
+    rgba(11, 18, 40, 0.22) 16%,
+    transparent 34%
+  );
   pointer-events: none;
 }
 
@@ -547,8 +566,15 @@
 
 .forceMobile .splitRight {
   order: -1;
-  clip-path: none;
+  width: 100%;
+  margin-left: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
   aspect-ratio: 16 / 9;
+}
+
+.forceMobile .splitRight::after {
+  display: none;
 }
 
 .forceMobile .splitLeft {
@@ -669,8 +695,15 @@
 
   .splitRight {
     order: -1;
-    clip-path: none;
+    width: 100%;
+    margin-left: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
     aspect-ratio: 16 / 9;
+  }
+
+  .splitRight::after {
+    display: none;
   }
 
   .splitLeft {
