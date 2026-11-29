@@ -1,6 +1,35 @@
 ---
 import LayoutMaxWidth from "@layouts/LayoutMaxWidth.astro";
 import CardPaginas from "@components/cards/Paginas.astro";
+import HomeSlider from "@components/slider/HomeSlider.jsx";
+import { DEFAULT_SLIDER_CONFIG, SLIDER_API_URL } from "@stores/slider";
+import { FETCH_HEADERS } from "@lib/cache/tftCache.js";
+
+// Precargar slides activos en build/SSR para LCP instantáneo (sin esperar a JS en el navegador)
+let homeSliderConfig = { ...DEFAULT_SLIDER_CONFIG };
+let homeSliderSlides = [];
+try {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  const res = await fetch(SLIDER_API_URL, {
+    headers: FETCH_HEADERS,
+    signal: controller.signal,
+  });
+  clearTimeout(timer);
+  if (res.ok) {
+    const json = await res.json();
+    if (json?.success) {
+      if (json.config) homeSliderConfig = { ...DEFAULT_SLIDER_CONFIG, ...json.config };
+      if (Array.isArray(json.slides)) homeSliderSlides = json.slides;
+    }
+  }
+} catch {
+  // Si el endpoint aún no está subido o el build corre offline, el slider se cargará en cliente
+}
+
+const firstSliderSlide = Number(homeSliderConfig?.activo) === 1 ? homeSliderSlides[0] : null;
+const preloadSliderPc = firstSliderSlide?.imagen_pc || "";
+const preloadSliderMobile = firstSliderSlide?.imagen_mobile || preloadSliderPc;
 
 const Paginas = [
   {
@@ -55,8 +84,24 @@ const JSONSchema = crearJSONSchema({title, imgPost, description});
 const keywords = "TFT Meta, Teamfight Tactics, GuiadeParche, Jupeson, Composiciones TFT, Guia TFT, Como jugar TFT";
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 ---
-<LayoutMaxWidth title={title} JSONSchema={JSONSchema} description={description} keywords={keywords} image={imgPost} canonical={canonicalURL}>
+<LayoutMaxWidth
+  title={title}
+  JSONSchema={JSONSchema}
+  description={description}
+  keywords={keywords}
+  image={imgPost}
+  canonical={canonicalURL}
+  preloadImagePc={preloadSliderPc}
+  preloadImageMobile={preloadSliderMobile}
+>
   <div class="home-wrapper">
+    <!-- Slider Principal de Inicio (gestionable desde Admin → Slider) -->
+    <HomeSlider
+      client:load
+      initialSlides={homeSliderSlides}
+      initialConfig={homeSliderConfig}
+    />
+
     <!-- Hero Section -->
     <section class="hero">
       <div class="hero-content">

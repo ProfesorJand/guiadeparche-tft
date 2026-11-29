@@ -1,0 +1,714 @@
+/* Estilos del Panel Admin → Slider */
+
+.container {
+  max-width: 1240px;
+  margin: 20px auto 40px;
+  padding: 20px;
+  background: #0d1224;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  box-sizing: border-box;
+}
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.titleGroup h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: #ffffff;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #94a3b8;
+}
+
+.feedbackBanner {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.feedbackSuccess {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+}
+
+.feedbackError {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fca5a5;
+}
+
+.feedbackInfo {
+  background: rgba(56, 182, 255, 0.16);
+  border: 1px solid rgba(56, 182, 255, 0.55);
+  color: #bae6fd;
+}
+
+.card {
+  background: rgba(16, 22, 44, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+/* ==================== SELECTOR DE 4 DISEÑOS ==================== */
+.designsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.designCardBtn {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+
+.designCardBtn:hover {
+  border-color: rgba(56, 182, 255, 0.6);
+  color: #ffffff;
+}
+
+.designCardActive {
+  background: rgba(56, 182, 255, 0.16);
+  border-color: var(--color-text-highlight, #38b6ff);
+  box-shadow: 0 0 14px rgba(56, 182, 255, 0.25);
+  color: #ffffff;
+}
+
+.designCardName {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.designCardDesc {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #94a3b8;
+}
+
+.designCardActive .designCardDesc {
+  color: #e2e8f0;
+}
+
+/* ==================== CONTROLES DE CONFIGURACIÓN ==================== */
+.configRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pillGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pillBtn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #cbd5e1;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.pillBtn:hover {
+  border-color: rgba(56, 182, 255, 0.6);
+  color: #ffffff;
+}
+
+.pillBtnActive {
+  background: rgba(56, 182, 255, 0.2);
+  border-color: var(--color-text-highlight, #38b6ff);
+  color: var(--color-text-highlight, #38b6ff);
+}
+
+.rangeRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rangeInput {
+  accent-color: #38b6ff;
+  width: 150px;
+  cursor: pointer;
+}
+
+.rangeValue {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--color-text-highlight, #38b6ff);
+  min-width: 48px;
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.checkboxLabel input {
+  accent-color: #38b6ff;
+}
+
+/* ==================== PREVISUALIZACIÓN PC / MOBILE ==================== */
+.previewToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.previewStage {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  background: #070a17;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+.previewDesktopFrame {
+  width: 100%;
+  max-width: 1120px;
+}
+
+.previewMobileFrame {
+  width: 390px;
+  max-width: 100%;
+  padding: 14px 10px;
+  border-radius: 28px;
+  background: #111827;
+  border: 4px solid #334155;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  box-sizing: border-box;
+}
+
+.mobileNotch {
+  width: 110px;
+  height: 16px;
+  margin: 0 auto 10px;
+  border-radius: 999px;
+  background: #020617;
+}
+
+.sampleHint {
+  font-size: 0.78rem;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* ==================== FORMULARIO DE SLIDE ==================== */
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fullSpan {
+  grid-column: 1 / -1;
+}
+
+.textInput,
+.selectInput {
+  width: 100%;
+  background: #090d1c;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-family: inherit;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.textInput:focus,
+.selectInput:focus {
+  border-color: var(--color-text-highlight, #38b6ff);
+}
+
+.uploadBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.uploadActionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.uploadLabelBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.uploadLabelBtn input {
+  display: none;
+}
+
+.uploadThumb {
+  width: 100%;
+  max-height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.buttonConfigBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.buttonConfigTitle {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--color-text-highlight, #38b6ff);
+}
+
+.btnActionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.primaryBtn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.primaryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.secondaryBtn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+/* ==================== LISTA DE SLIDES ==================== */
+.slidesList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slideListItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(9, 13, 28, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.slideListItemInactive {
+  opacity: 0.58;
+}
+
+.slideListThumb {
+  width: 120px;
+  height: 62px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  flex-shrink: 0;
+}
+
+.slideListInfo {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slideListTitle {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.slideListMeta {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.slideListActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.miniBtn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.miniBtn:hover:not(:disabled) {
+  border-color: var(--color-text-highlight, #38b6ff);
+  color: #ffffff;
+}
+
+.miniBtnDanger {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.folderPathTag {
+  font-size: 0.76rem;
+  color: #7dd3fc;
+  font-family: monospace;
+}
+
+.galleryOpenBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(56, 182, 255, 0.16);
+  border: 1px solid rgba(56, 182, 255, 0.55);
+  color: #e0f2fe;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.galleryOpenBtn:hover {
+  background: rgba(56, 182, 255, 0.28);
+}
+
+/* ==================== MODAL GESTOR DE GALERÍA Y CARPETAS ==================== */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+  box-sizing: border-box;
+}
+
+.modalBox {
+  width: 100%;
+  max-width: 960px;
+  max-height: 88dvh;
+  background: #0d1328;
+  border: 1px solid rgba(56, 182, 255, 0.4);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.folderControlsBar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.newFolderRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.newFolderRow .textInput {
+  flex: 1;
+  min-width: 200px;
+}
+
+.modalUploadRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.galleryGridWrap {
+  flex: 1;
+  min-height: 180px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.galleryItemCard {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #080c1c;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.galleryItemCard:hover {
+  border-color: var(--color-text-highlight, #38b6ff);
+  transform: translateY(-2px);
+}
+
+.galleryItemSelected {
+  border: 2px solid #10b981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
+
+.gallerySelectBtn {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.galleryThumbImg {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  background: #050814;
+}
+
+.galleryItemMeta {
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.galleryItemName {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.galleryItemSize {
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+.galleryDeleteBtn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  background: rgba(15, 23, 42, 0.85);
+  color: #fca5a5;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+}
+
+.galleryDeleteBtn:hover {
+  background: rgba(239, 68, 68, 0.35);
+}
+
+@media only screen and (max-width: 900px) {
+  .galleryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .modalBox {
+    padding: 14px;
+  }
+  .container {
+    padding: 12px;
+    margin: 10px auto 28px;
+  }
+
+  .designsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .textInput,
+  .selectInput {
+    font-size: 16px;
+  }
+
+  .slideListThumb {
+    width: 100%;
+    height: 120px;
+  }
+}
