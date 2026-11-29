@@ -3,6 +3,7 @@ import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 
 import react from "@astrojs/react";
+import { hasMysqlEnv, queryExcludedSeoRulesFromMysql } from './src/lib/cache/mysqlBuildReader.js';
 
 // https://astro.build/config
 // export default defineConfig({
@@ -38,26 +39,37 @@ const defaultExcludedRules = [
 
 let seoExcludedRules = defaultExcludedRules;
 try {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4000);
-  const resp = await fetch('https://api.guiadeparche.com/seo/manage_exclusions.php', {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-      'Accept': 'application/json, text/plain, */*',
-      'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8',
-      'Origin': 'https://guiadeparche.com',
-      'Referer': 'https://guiadeparche.com/',
-      ...(process.env?.BUILD_API_SECRET || process.env?.API_KEY
-        ? { 'X-Build-Secret': process.env.BUILD_API_SECRET || process.env.API_KEY }
-        : {}),
-    },
-    signal: controller.signal,
-  });
-  clearTimeout(timer);
-  if (resp.ok) {
-    const json = await resp.json();
-    if (json && Array.isArray(json.rules) && json.rules.length > 0) {
-      seoExcludedRules = json.rules;
+  let loadedFromMysql = false;
+  if (hasMysqlEnv()) {
+    const mysqlRules = await queryExcludedSeoRulesFromMysql();
+    if (Array.isArray(mysqlRules) && mysqlRules.length > 0) {
+      seoExcludedRules = mysqlRules;
+      loadedFromMysql = true;
+    }
+  }
+
+  if (!loadedFromMysql) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const resp = await fetch('https://api.guiadeparche.com/seo/manage_exclusions.php', {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'Accept': 'application/json, text/plain, */*',
+        'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8',
+        'Origin': 'https://guiadeparche.com',
+        'Referer': 'https://guiadeparche.com/',
+        ...(process.env?.BUILD_API_SECRET || process.env?.API_KEY
+          ? { 'X-Build-Secret': process.env.BUILD_API_SECRET || process.env.API_KEY }
+          : {}),
+      },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (resp.ok) {
+      const json = await resp.json();
+      if (json && Array.isArray(json.rules) && json.rules.length > 0) {
+        seoExcludedRules = json.rules;
+      }
     }
   }
 } catch {
