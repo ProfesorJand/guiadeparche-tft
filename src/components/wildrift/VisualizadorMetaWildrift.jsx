@@ -16,7 +16,7 @@ const VisualizadorMetaWildrift = () => {
   const [versionMeta, setVersionMeta] = useState("25.11");
   const [tituloMeta, setTituloMeta] = useState("Titulo");
   const [logoMovilnet, setLogoMovilnet] = useState(false);
-  const [logoGuiadeparche, setLogoGuiadeparche] = useState(false);
+  const [logoGuiadeparche, setLogoGuiadeparche] = useState(true);
   // const [elo, setElo] = useState("emerald");
   const backgroundRef = useRef(null);
   const admin = localStorage.getItem("user") || false;

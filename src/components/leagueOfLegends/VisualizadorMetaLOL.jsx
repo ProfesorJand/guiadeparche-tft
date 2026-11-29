@@ -14,7 +14,7 @@ import { $admin, $superAdmin } from "@stores/auth";
 const VisualizadorMetaLOL = () => {
   const constantesLOL = useStore(LeagueOfLegendsConstantes);
   const [logoMovilnet, setLogoMovilnet] = useState(false)
-  const [logoGuiadeparche, setLogoGuiadeparche] = useState(false)
+  const [logoGuiadeparche, setLogoGuiadeparche] = useState(true)
   const [localMetaLOL, setLocalMetaLOL] = useState({})
   const lanersChampionsMetaStore = useStore(lanersChampionsMeta);
   const [versionMeta, setVersionMeta] = useState("25.11");

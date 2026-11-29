@@ -1,0 +1,654 @@
+/* Estilos del Slider de Inicio (4 diseños responsivos + modo preview PC/Mobile) */
+
+.sliderSection {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 36px;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.sliderSectionPreview {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.sliderRoot {
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b1022;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.slidesViewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 6.4;
+  min-height: 360px;
+  max-height: 520px;
+  overflow: hidden;
+  background: #090d1c;
+}
+
+.slideItem {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+  z-index: 1;
+}
+
+.slideItemActive {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.slidePicture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.slideImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* ==================== BOTONES CTA COMPARTIDOS ==================== */
+.ctaButtonsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ctaBtnPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #38b6ff 0%, #6366f1 100%);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 20px rgba(56, 182, 255, 0.35);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.ctaBtnPrimary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.ctaBtnSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  background: rgba(10, 15, 32, 0.72);
+  color: #f8fafc;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.ctaBtnSecondary:hover {
+  transform: translateY(-2px);
+  background: rgba(56, 182, 255, 0.2);
+  border-color: var(--color-text-highlight, #38b6ff);
+}
+
+.badgePill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(56, 182, 255, 0.2);
+  border: 1px solid rgba(56, 182, 255, 0.55);
+  color: var(--color-text-highlight, #38b6ff);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  width: fit-content;
+}
+
+.slideTitle {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+.slideSubtitle {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+  max-width: 560px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+}
+
+/* ==================== DISEÑO 1: CLÁSICO (IMAGEN + 2 BOTONES) ==================== */
+.designClassic .classicOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 24, 0.05) 35%,
+    rgba(6, 10, 24, 0.55) 75%,
+    rgba(6, 10, 24, 0.88) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 28px 64px 44px;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+/* ==================== DISEÑO 2: HERO GLASSMORPHISM ==================== */
+.designHeroGlass .slideItemActive .slideImg {
+  animation: gentleKenBurns 12s ease-out forwards;
+}
+
+@keyframes gentleKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+.designHeroGlass .glassOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(7, 11, 26, 0.78) 0%,
+    rgba(7, 11, 26, 0.35) 55%,
+    rgba(7, 11, 26, 0.12) 100%
+  );
+  display: flex;
+  align-items: center;
+  padding: 28px 64px 44px;
+  box-sizing: border-box;
+}
+
+.glassCard {
+  max-width: 540px;
+  padding: 24px 28px;
+  border-radius: 16px;
+  background: rgba(11, 16, 36, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ==================== DISEÑO 3: SPLIT GAMER NEÓN (OPTIMIZADO PARA 16:9) ==================== */
+.designSplitNeon .slidesViewport {
+  aspect-ratio: auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.designSplitNeon .slideItemActive {
+  position: relative;
+}
+
+.designSplitNeon .splitContainer {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 42% 58%;
+  align-items: stretch;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(56, 182, 255, 0.2) 0%, transparent 55%),
+    radial-gradient(circle at 50% 90%, rgba(123, 97, 255, 0.24) 0%, transparent 55%),
+    linear-gradient(135deg, #090e20 0%, #111834 100%);
+}
+
+.splitLeft {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 28px 44px 56px;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+.splitRight {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  clip-path: polygon(5% 0, 100% 0, 100% 100%, 0% 100%);
+}
+
+.splitRight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(9, 14, 32, 0.35) 0%, transparent 22%);
+  pointer-events: none;
+}
+
+/* ==================== DISEÑO 4: CINEMÁTICO CON MINIATURAS ==================== */
+.designEditorial .editorialOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 24, 0.12) 0%,
+    rgba(6, 10, 24, 0.45) 55%,
+    rgba(6, 10, 24, 0.92) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 28px 64px 28px;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.editorialThumbsBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: rgba(8, 12, 28, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.editorialThumbsBar::-webkit-scrollbar {
+  display: none;
+}
+
+.thumbBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  cursor: pointer;
+  min-width: 175px;
+  max-width: 220px;
+  flex: 1 0 auto;
+  text-align: left;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.thumbBtn:hover {
+  border-color: rgba(56, 182, 255, 0.5);
+  color: #ffffff;
+}
+
+.thumbBtnActive {
+  background: rgba(56, 182, 255, 0.14);
+  border-color: var(--color-text-highlight, #38b6ff);
+  color: #ffffff;
+}
+
+.thumbImg {
+  width: 56px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.thumbMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.thumbIndex {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--color-text-highlight, #38b6ff);
+  text-transform: uppercase;
+}
+
+.thumbTitle {
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thumbProgress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--color-text-highlight, #38b6ff);
+  animation: progressFill var(--slide-duration, 5000ms) linear forwards;
+}
+
+/* ==================== CONTROLES DE NAVEGACIÓN (FLECHAS, PUNTOS, PROGRESO) ==================== */
+.navArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(8, 12, 28, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 1.35rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 6;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.navArrow:hover {
+  background: rgba(56, 182, 255, 0.35);
+  border-color: var(--color-text-highlight, #38b6ff);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.navArrowPrev {
+  left: 14px;
+}
+
+.navArrowNext {
+  right: 14px;
+}
+
+.dotsBar {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 6;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(8, 12, 28, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.dotBtn {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.dotBtnActive {
+  width: 26px;
+  background: var(--color-text-highlight, #38b6ff);
+}
+
+.progressTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  z-index: 7;
+  pointer-events: none;
+}
+
+.progressBar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #38b6ff 0%, #8b5cf6 100%);
+  animation: progressFill var(--slide-duration, 5000ms) linear forwards;
+}
+
+.progressPaused {
+  animation-play-state: paused;
+}
+
+@keyframes progressFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* ==================== MODO MOBILE (REAL <=900px Y PREVIEW EN ADMIN) ==================== */
+.forceMobile .slidesViewport {
+  aspect-ratio: 4 / 5;
+  min-height: 420px;
+  max-height: 520px;
+}
+
+.forceMobile .slideTitle {
+  font-size: 1.35rem;
+}
+
+.forceMobile .slideSubtitle {
+  font-size: 0.88rem;
+}
+
+.forceMobile .ctaButtonsRow {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  gap: 8px;
+}
+
+.forceMobile .ctaBtnPrimary,
+.forceMobile .ctaBtnSecondary {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+
+.forceMobile.designClassic .classicOverlay {
+  padding: 18px 18px 46px;
+}
+
+.forceMobile.designHeroGlass .glassOverlay {
+  align-items: flex-end;
+  padding: 14px 14px 46px;
+  background: linear-gradient(180deg, rgba(7, 11, 26, 0.1) 20%, rgba(7, 11, 26, 0.88) 100%);
+}
+
+.forceMobile .glassCard {
+  width: 100%;
+  max-width: 100%;
+  padding: 16px;
+}
+
+.forceMobile.designSplitNeon .slidesViewport {
+  aspect-ratio: auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.forceMobile.designSplitNeon .splitContainer {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto;
+}
+
+.forceMobile .splitRight {
+  order: -1;
+  clip-path: none;
+  aspect-ratio: 16 / 9;
+}
+
+.forceMobile .splitLeft {
+  padding: 16px 16px 46px;
+  gap: 10px;
+  justify-content: flex-start;
+}
+
+.forceMobile.designEditorial .editorialOverlay {
+  padding: 16px 16px 20px;
+}
+
+.forceMobile .navArrow {
+  width: 34px;
+  height: 34px;
+  font-size: 1.1rem;
+}
+
+.forceMobile .navArrowPrev {
+  left: 8px;
+}
+
+.forceMobile .navArrowNext {
+  right: 8px;
+}
+
+@media only screen and (max-width: 900px) {
+  .sliderSection {
+    padding: 0 12px;
+    margin-bottom: 24px;
+  }
+
+  .sliderRoot {
+    border-radius: 14px;
+  }
+
+  .slidesViewport {
+    aspect-ratio: 4 / 5;
+    min-height: 380px;
+    max-height: 500px;
+  }
+
+  .slideTitle {
+    font-size: 1.35rem;
+  }
+
+  .slideSubtitle {
+    font-size: 0.88rem;
+  }
+
+  .ctaButtonsRow {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .ctaBtnPrimary,
+  .ctaBtnSecondary {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+  }
+
+  .designClassic .classicOverlay {
+    padding: 18px 16px 46px;
+  }
+
+  .designHeroGlass .glassOverlay {
+    align-items: flex-end;
+    padding: 14px 14px 46px;
+    background: linear-gradient(180deg, rgba(7, 11, 26, 0.1) 20%, rgba(7, 11, 26, 0.88) 100%);
+  }
+
+  .glassCard {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px;
+  }
+
+  .designSplitNeon .slidesViewport {
+    aspect-ratio: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .designSplitNeon .splitContainer {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .splitRight {
+    order: -1;
+    clip-path: none;
+    aspect-ratio: 16 / 9;
+  }
+
+  .splitLeft {
+    padding: 16px 16px 46px;
+    gap: 10px;
+    justify-content: flex-start;
+  }
+
+  .designEditorial .editorialOverlay {
+    padding: 16px 16px 20px;
+  }
+
+  .navArrow {
+    width: 34px;
+    height: 34px;
+    font-size: 1.1rem;
+  }
+
+  .navArrowPrev {
+    left: 8px;
+  }
+
+  .navArrowNext {
+    right: 8px;
+  }
+}

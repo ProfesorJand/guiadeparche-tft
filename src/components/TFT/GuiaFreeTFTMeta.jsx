@@ -749,7 +749,7 @@ const FooterLogos = ({edit, comp})=>{
     show: true
   },{
     label: "Guiadeparche",
-    url:"/web/logoGPSinFondo2026.webp",
+    url:"/web/logoGPHorizontal.webp",
     show: true
   }]);
 
@@ -791,7 +791,6 @@ const FooterLogos = ({edit, comp})=>{
             src={logo.url}
             alt={logo.label}
           />
-          {logo.label === "Guiadeparche" && <img src="/textoGuiadeparcheSinEspacios.png" className={style.logoTextGuiadeparche}/>}
         </div>
       ))}
       </div>

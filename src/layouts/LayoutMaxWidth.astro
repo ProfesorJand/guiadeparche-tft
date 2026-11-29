@@ -24,8 +24,23 @@ interface Props {
   snippetImgUrl?: string;
   hideBanner?: boolean;
   noindex?: boolean;
+  preloadImagePc?: string;
+  preloadImageMobile?: string;
 }
-const { title, JSONSchema, description, keywords, image, canonical, hide=false, snippetImgUrl, hideBanner=false, noindex=false } = Astro.props;
+const {
+  title,
+  JSONSchema,
+  description,
+  keywords,
+  image,
+  canonical,
+  hide=false,
+  snippetImgUrl,
+  hideBanner=false,
+  noindex=false,
+  preloadImagePc="",
+  preloadImageMobile=""
+} = Astro.props;
 
 const excludedSeoRules = await getExcludedSeoRules();
 const shouldNoindex = Boolean(noindex) || isPathExcludedBySeoRules(Astro.url.pathname, excludedSeoRules);
@@ -40,6 +55,25 @@ const absoluteSnippetImgUrl = new URL(resolvedSnippetImgUrl, Astro.site || "http
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <link rel="preconnect" href="https://api.guiadeparche.com" crossorigin />
+    {preloadImagePc && (
+      <link
+        rel="preload"
+        as="image"
+        href={preloadImagePc}
+        media={preloadImageMobile && preloadImageMobile !== preloadImagePc ? "(min-width: 901px)" : undefined}
+        fetchpriority="high"
+      />
+    )}
+    {preloadImageMobile && preloadImageMobile !== preloadImagePc && (
+      <link
+        rel="preload"
+        as="image"
+        href={preloadImageMobile}
+        media="(max-width: 900px)"
+        fetchpriority="high"
+      />
+    )}
     <!-- DEBUG SCRIPT FOR IOS -->
     <!-- <script is:inline>
       window.addEventListener('error', function(event) {

@@ -31,6 +31,7 @@ import AdminSorteoDiscord from "./AdminSorteoDiscord.jsx";
 import AdminBlog from "./AdminBlog.jsx";
 import AdminSEOIndexacion from "./AdminSEOIndexacion.jsx";
 import AdminNoticias from "./AdminNoticias.jsx";
+import AdminSlider from "./AdminSlider.jsx";
 import AdminTFTItemizacion from "./AdminTFTItemizacion.jsx";
 import AdminTFTInfografiasSet from "./AdminTFTInfografiasSet.jsx";
 import { confirmLeaveUnsavedItemizacion } from "@stores/tft/itemizacionCampeones";
@@ -161,6 +162,14 @@ const AdminPanel = ()=>{
       },
       {
         primario:"Barra de Noticias",
+        secundario:[
+          { nombre: "Gestionar", admin: true, superAdmin: true }
+        ],
+        admin: true,
+        superAdmin: true
+      },
+      {
+        primario:"Slider",
         secundario:[
           { nombre: "Gestionar", admin: true, superAdmin: true }
         ],
@@ -410,6 +419,7 @@ const AdminPanel = ()=>{
                 {action?.includes("Blog") && <AdminBlog />}
                 {action === "SEO-Indexación Google" && <AdminSEOIndexacion />}
                 {action === "Barra de Noticias-Gestionar" && <AdminNoticias />}
+                {action === "Slider-Gestionar" && <AdminSlider />}
                 {/* {action === "champsItemsTierList" && <CrearTierListChampItem />} */}
             </div>
             <button className={style.btnCerrarSesion} onClick={()=>cerrarSesion()}>cerrar sesión</button>
