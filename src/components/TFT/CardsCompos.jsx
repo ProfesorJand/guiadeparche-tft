@@ -11,7 +11,7 @@ import { useStore } from "@nanostores/react";
 import ImgCampeon from "./ImgCampeon.jsx";
 import ImgItem from "./ImgItem.jsx";
 
-const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = false, isIndividual = false, expandInline = false, hideToggleButton = false, hideRightContainer = false, preventScroll = false, h4Title = false }) => {
+const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = false, compactInfografia = false, isIndividual = false, expandInline = false, hideToggleButton = false, hideRightContainer = false, preventScroll = false, h4Title = false }) => {
   const currentVersion = useStore(versionTFT);
   const codeOfChampions = useStore(teamPlannerCode);
   const championsTFT = useStore(dataTFTChampions);
@@ -318,7 +318,7 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
   return (
     <div 
       ref={containerRef} 
-      className={`${style.container} ${isInfografia ? style.containerInfografia : ''} ${isDownloading ? 'isDownloadingCapture' : ''}`}
+      className={`${style.container} ${isInfografia ? style.containerInfografia : ''} ${compactInfografia ? style.containerInfografiaCompact : ''} ${isDownloading ? 'isDownloadingCapture' : ''}`}
       style={isDownloading ? { padding: '24.875px 16px', aspectRatio:"4 / 5", boxSizing:"border-box" } : {}}
     >
       <div className={style.cardContainer} onClick={edit? null : handleToggleCardContainer}>
@@ -374,7 +374,19 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
           </div>
           {(!isInfografia && !isIndividual) && <p className={`${style.tipSeo} hideForCapture`}>{comp.tipSEO}</p>}
 
-          <div className={`${style.championsContainer} ${isInfografia ? style.championsContainerInfografia : ''}`}>
+          <div
+            className={`${style.championsContainer} ${isInfografia ? style.championsContainerInfografia : ''}`}
+            style={
+              isInfografia
+                ? {
+                    gridTemplateColumns: `repeat(${Math.max(
+                      compactInfografia ? 10 : 9,
+                      campeones.length
+                    )}, minmax(0, 1fr))`,
+                  }
+                : undefined
+            }
+          >
             {
               campeones.length > 0 ? (
                 campeones.map((data, index) => {

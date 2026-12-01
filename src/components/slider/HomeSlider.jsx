@@ -173,7 +173,7 @@ const HomeSlider = ({
           alt={slide.titulo || `Slide ${idx + 1}`}
           className={style.slideImg}
           loading={isFirst ? 'eager' : 'lazy'}
-          fetchPriority={isFirst ? 'high' : 'auto'}
+          fetchpriority={isFirst ? 'high' : 'auto'}
           decoding={isFirst ? 'sync' : 'async'}
         />
       );
@@ -187,7 +187,7 @@ const HomeSlider = ({
           alt={slide.titulo || `Slide ${idx + 1}`}
           className={style.slideImg}
           loading={isFirst ? 'eager' : 'lazy'}
-          fetchPriority={isFirst ? 'high' : 'auto'}
+          fetchpriority={isFirst ? 'high' : 'auto'}
           decoding={isFirst ? 'sync' : 'async'}
         />
       );
@@ -202,7 +202,7 @@ const HomeSlider = ({
           alt={slide.titulo || `Slide ${idx + 1}`}
           className={style.slideImg}
           loading={isFirst ? 'eager' : 'lazy'}
-          fetchPriority={isFirst ? 'high' : 'auto'}
+          fetchpriority={isFirst ? 'high' : 'auto'}
           decoding={isFirst ? 'sync' : 'async'}
         />
       </picture>

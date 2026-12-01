@@ -19,6 +19,37 @@
     background: rgba(20, 16, 38, 0.92) !important; /* Slightly more opaque background to make up for lack of blur */
 }
 
+/* Modo compacto automático cuando hay 5 composiciones en Infografía 4:5 */
+.containerInfografiaCompact {
+    padding: 5px 8px 7px 8px !important;
+    gap: 4px !important;
+    border-radius: 10px;
+}
+
+.containerInfografiaCompact .header {
+    padding-bottom: 4px;
+    gap: 8px;
+}
+
+.containerInfografiaCompact .tierNumber {
+    font-size: 1.1rem;
+    padding: 3px 6px;
+}
+
+.containerInfografiaCompact .nameContainer h3 {
+    font-size: 1.25rem;
+}
+
+.containerInfografiaCompact .headerControls .dificultad,
+.containerInfografiaCompact .headerControls .shadowCategory {
+    font-size: 0.8rem;
+    padding: 2px 6px;
+}
+
+.containerInfografiaCompact .championsContainerInfografia {
+    gap: 7px;
+}
+
 /* .container:hover {
     border-color: rgba(123, 97, 255, 0.5);
     transform: translateY(-2px);

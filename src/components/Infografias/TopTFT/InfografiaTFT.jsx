@@ -10,7 +10,7 @@ import SelectVersion from "@components/versionTFT/SelectVersion.jsx";
 import style from "./css/InfografiaTFT.module.css";
 const InfografiaTFT = ()=>{
   const backgroundRef = useRef(null);
-  const [tituloInfografiaTFT, setTituloInfografiaTFT] = useState("Top 4 TFT Meta Comps");
+  const [tituloInfografiaTFT, setTituloInfografiaTFT] = useState("Top 5 TFT Meta Comps");
   const [logoMovilnet, setLogoMovilnet] = useState(true);
   const [logoGuiadeparche, setLogoGuiadeparche] = useState(false)
   const [compsSelected, setCompsSelected] = useState([])
