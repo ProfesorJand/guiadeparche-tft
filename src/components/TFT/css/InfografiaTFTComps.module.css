@@ -67,45 +67,38 @@
 }
 
 .title {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  /* font-size: 1.4rem; */
-  font-size:35cqh;
+  flex: 1;
+  min-width: 0;
+  font-size: 32cqh;
   text-align: center;
   font-family: 'ObvioslyWideBold', 'Montserrat', sans-serif;
   font-weight: 900;
-  width: 80%;
-  max-width: 80%;
-  line-height: 1.1;
+  padding: 0 12px;
+  line-height: 1.08;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  /* filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.9)); */
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   filter: drop-shadow(1px 0px 1px black) 
           drop-shadow(-1px 0px 1px black) 
           drop-shadow(0px 1px 1px black) 
           drop-shadow(0px -1px 1px black);
-  /* filter: drop-shadow(0px 0px 4px black); */
-  /* -webkit-text-stroke: 2px black; */
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 }
 
 .version {
-  /* font-size: 1rem; */
-  font-size:25cqh;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 24cqh;
   font-weight: 800;
   font-family: 'ObvioslyWideBold', 'Montserrat', sans-serif;
   color: #ffffff;
   text-shadow: 0 0 10px rgba(123, 97, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.8);
   letter-spacing: 0.02em;
-  position: absolute;
-  top: 50%;
-  right: 0%;
-  transform: translate(0, -50%);
   filter: drop-shadow(0px 0px 4px black);
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
-  padding-right:5px;
+  padding-right: 5px;
 }
 
 /* Body (Comps Container) */
@@ -113,19 +106,25 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 80%; /* Restored exact height percentage */
-  justify-content: space-around;
-  gap: 5px;
+  height: 82%;
+  justify-content: space-evenly;
+  gap: 6px;
   padding: 4px 0;
   z-index: 5;
   transform: translate3d(0, 0, 0);
   box-sizing: border-box;
+  overflow: hidden;
+}
+
+.bodyCompact {
+  gap: 4px;
+  padding: 2px 0;
 }
 
 /* Footer Styles */
 .footer {
   width: 100%;
-  height: 12%; /* Restored exact height percentage */
+  height: 10%;
   display: flex;
   flex-direction: row;
   justify-content: space-around;

@@ -79,16 +79,25 @@ useEffect(() => {
         <span className={style.version}>{currentVersion === "pbe" ? constantes?.MetaCompVersionPBE : constantes?.MetaCompVersion}</span>
       </div>
 
-      {/* compos metas */}
-      <div className={style.body}>
-        {
-          compsSelected.map((compo, i) => {
-            return (
-              <CardCompos comp={composMeta.find((comp)=> comp.id === compo.id)} numeracion={i+1} isInfografia={true} edit={false}/>
-            );
-          })
-        }
-      </div>
+      {/* compos metas (máximo 5 para respetar el lienzo 4:5 sin chocar con el footer) */}
+      {(() => {
+        const visibleComps = (compsSelected || []).slice(0, 5);
+        const isCompact = visibleComps.length >= 5;
+        return (
+          <div className={`${style.body} ${isCompact ? style.bodyCompact : ''}`}>
+            {visibleComps.map((compo, i) => (
+              <CardCompos
+                key={compo?.id || i}
+                comp={composMeta.find((comp) => comp.id === compo.id)}
+                numeracion={i + 1}
+                isInfografia={true}
+                compactInfografia={isCompact}
+                edit={false}
+              />
+            ))}
+          </div>
+        );
+      })()}
 
       {/* Footer */}
       <div className={style.footer}>

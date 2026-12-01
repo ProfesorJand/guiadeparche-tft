@@ -146,17 +146,33 @@ const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false }) => 
     "tft18_elderdragon":["DA_Riftbeast18"],
   };
 
+  // Sinergias especiales que suman el nivel de estrellas de cada campeón (o portador de emblema) en lugar de +1 por unidad
+  const starCountedTraits = new Set([
+    "DA_KDA19",
+  ]);
+
   const synergiesCount = {};
   const processedChampionTraits = new Set();
+  const maxStarsByStarTrait = {};
   
   Object.values(boardData).forEach((champion) => {
     if (!champion.apiName) return; // Skip empty hexes like Espina Negra
+    const champStars = Math.max(1, Number(champion.estrellas) || 1);
     const collectedTraits = new Set();
     champion.traits.forEach((trait) => {
       collectedTraits.add(trait.apiName);
       
       const uniqueKey = `${champion.apiName}_${trait.apiName}`;
-      if (!processedChampionTraits.has(uniqueKey)) {
+      if (starCountedTraits.has(trait.apiName)) {
+        // Para rasgos basados en estrellas (ej. K/DA Set 19), conservar el mayor nivel de estrellas por campeón único
+        const prevStars = maxStarsByStarTrait[uniqueKey] || 0;
+        if (champStars > prevStars) {
+          const diff = champStars - prevStars;
+          maxStarsByStarTrait[uniqueKey] = champStars;
+          const currentCount = synergiesCount[trait.apiName]?.count || 0;
+          synergiesCount[trait.apiName] = { count: currentCount + diff, icon: trait.icon };
+        }
+      } else if (!processedChampionTraits.has(uniqueKey)) {
         processedChampionTraits.add(uniqueKey);
         
         // Verifica si el campeón tiene la sinergia marcada como x2 en la constante
@@ -171,8 +187,10 @@ const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false }) => 
       champion.items.forEach((item) => {
         if (item.traitExtra && !collectedTraits.has(item.traitExtra.apiName)) {
           collectedTraits.add(item.traitExtra.apiName);
-          const currentCount = synergiesCount[item.traitExtra.apiName]?.count || 0;
-          synergiesCount[item.traitExtra.apiName] = { count: currentCount + 1, icon: item.traitExtra.icon };
+          const traitApi = item.traitExtra.apiName;
+          const addCount = starCountedTraits.has(traitApi) ? champStars : 1;
+          const currentCount = synergiesCount[traitApi]?.count || 0;
+          synergiesCount[traitApi] = { count: currentCount + addCount, icon: item.traitExtra.icon };
         }
       });
     }

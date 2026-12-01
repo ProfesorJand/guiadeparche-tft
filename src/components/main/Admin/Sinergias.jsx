@@ -100,6 +100,7 @@ const Sinergias = ({ sinergias, orientacion, show, version }) => {
         apiName: champData ? champData.apiName : null,
         traits: resolvedTraits,
         items: itemsData,
+        estrellas: Math.max(1, Number(champ.estrella ?? champ.estrellas ?? 1)),
         extraSynergy: champ.sinergiaExtraMissFortune || null,
         extraSynergyKhazix: champ.sinergiasExtraKhazix || null,
       };
@@ -120,10 +121,17 @@ const Sinergias = ({ sinergias, orientacion, show, version }) => {
       "tft18_elderdragon":["DA_Riftbeast18"],
     };
 
+    // Sinergias especiales que suman el nivel de estrellas de cada campeón (o portador de emblema) en lugar de +1 por unidad
+    const starCountedTraits = new Set([
+      "DA_KDA19",
+    ]);
+    const maxStarsByStarTrait = {};
+
     // 2. Iterar boardData de la misma forma que NuevoBuilderTFT para contar
     Object.entries(boardData).forEach(([index, champ]) => {
       if (!champ.apiName) return;
 
+      const champStars = Math.max(1, Number(champ.estrellas) || 1);
       const collectedTraits = new Set();
       
       champ.traits.forEach(trait => {
@@ -132,7 +140,14 @@ const Sinergias = ({ sinergias, orientacion, show, version }) => {
         // Evitamos doble conteo de copias del mismo campeón
         const uniqueKey = `${champ.apiName}_${trait.apiName}`;
         
-        if (!processedChampionTraits.has(uniqueKey)) {
+        if (starCountedTraits.has(trait.apiName)) {
+          const prevStars = maxStarsByStarTrait[uniqueKey] || 0;
+          if (champStars > prevStars) {
+            const diff = champStars - prevStars;
+            maxStarsByStarTrait[uniqueKey] = champStars;
+            calculatedSinergias[trait.apiName] = (calculatedSinergias[trait.apiName] || 0) + diff;
+          }
+        } else if (!processedChampionTraits.has(uniqueKey)) {
           processedChampionTraits.add(uniqueKey);
           
           // Verifica si el campeón tiene la sinergia marcada como x2 en la constante
@@ -145,11 +160,11 @@ const Sinergias = ({ sinergias, orientacion, show, version }) => {
       if (champ.items) {
         champ.items.forEach((item, itemIdx) => {
           if (item.traitExtra) {
-            // Un item sí puede sumar sinergia incluso si es copia, pero no si ya la tiene nativamente?
-            // NuevoBuilderTFT dice: && !collectedTraits.has(item.traitExtra.apiName)
             if (!collectedTraits.has(item.traitExtra.apiName)) {
               collectedTraits.add(item.traitExtra.apiName);
-              calculatedSinergias[item.traitExtra.apiName] = (calculatedSinergias[item.traitExtra.apiName] || 0) + 1;
+              const traitApi = item.traitExtra.apiName;
+              const addCount = starCountedTraits.has(traitApi) ? champStars : 1;
+              calculatedSinergias[traitApi] = (calculatedSinergias[traitApi] || 0) + addCount;
             }
           }
         });
