@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import style from "./css/CardsCompos.module.css";
-import { composMetaJSON, dataTFTAllItems, teamPlannerCode, versionTFT, setMutatorPBE, setMutatorLatest, dataTFTChampions, compActiveId, buildTeamPlannerCode, EXCLUDED_API_NAMES } from "@stores/dataTFT";
+import { composMetaJSON, dataTFTAllItems, teamPlannerCode, versionTFT, setMutatorPBE, setMutatorLatest, setNumberPBE, setNumberLatest, dataTFTChampions, compActiveId, buildTeamPlannerCode, EXCLUDED_API_NAMES } from "@stores/dataTFT";
+import { getLocalTftImage } from "@utils/images";
 import GuiaFreeTFTMeta from "./GuiaFreeTFTMeta.jsx";
 import { navigate } from "astro:transitions/client";
 import { CapturarImagen } from "@functions/CapturarImagen.js";
@@ -315,63 +316,120 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
     return { apiName: campeon.apiName }
   });
 
+  const compSetNumber = String(
+    comp?.set_number || (currentVersion === "pbe" ? setNumberPBE : setNumberLatest)
+  );
+  const metaChampData = (championsTFT || []).find(
+    (c) => c.apiName === comp?.campeonMeta?.apiNameCampeon
+  );
+  const captureSplashSrc = metaChampData?.icon
+    ? (metaChampData.icon.startsWith("http")
+        ? metaChampData.icon.toLowerCase().replace(".tex", ".png")
+        : getLocalTftImage(metaChampData.icon, "champions/icon", compSetNumber))
+    : metaChampData?.tileIcon
+      ? getLocalTftImage(metaChampData.tileIcon, "champions/tileIcon", compSetNumber)
+      : "";
+
   return (
     <div 
       ref={containerRef} 
       className={`${style.container} ${isInfografia ? style.containerInfografia : ''} ${compactInfografia ? style.containerInfografiaCompact : ''} ${isDownloading ? 'isDownloadingCapture' : ''}`}
-      style={isDownloading ? { padding: '24.875px 16px', aspectRatio:"4 / 5", boxSizing:"border-box" } : {}}
+      style={isDownloading ? { padding: '20px 16px', aspectRatio:"4 / 5", boxSizing:"border-box" } : {}}
     >
       <div className={style.cardContainer} onClick={edit? null : handleToggleCardContainer}>
         <div className={`${style.leftContainer} ${isInfografia ? style.leftContainerInfografia : ''} ${!isInfografia && edit ? style.leftContainerFullWidth : ""}`}>
 
-          <div className={style.header}>
+          {/* Hero Banner exclusivo para la descarga PNG con splash del campeonMeta */}
+          {isDownloading && !isInfografia ? (
+            <div className={`${style.captureHeroBanner} ${style[`captureTier-${comp?.tier}`] || ''}`}>
+              {captureSplashSrc && (
+                <img
+                  src={captureSplashSrc}
+                  alt={metaChampData?.name || comp?.nombre}
+                  className={style.captureHeroSplash}
+                  crossOrigin="anonymous"
+                />
+              )}
+              <div className={style.captureHeroOverlay} />
+              <div className={style.captureHeroContent}>
+                <span className={style.captureHeroEyebrow}>
+                  TFT SET {compSetNumber}
+                </span>
+                <div className={style.captureHeroTitleRow}>
+                  <span className={`${style.captureHeroTier} ${style[`tier-card-${comp?.tier}`]}`}>
+                    {comp?.tier}
+                  </span>
+                  <span className={style.captureHeroTitle}>{comp?.nombre}</span>
+                </div>
+                <div className={style.captureHeroPills}>
+                  {comp?.dificultad && (
+                    <span className={`${style.captureHeroPill} ${style?.[`dificultad-${comp?.dificultad}`]}`}>
+                      {comp?.dificultad?.toUpperCase()}
+                    </span>
+                  )}
+                  {comp?.categoria && (
+                    <span className={`${style.captureHeroPill} ${style.shadowCategory}`}>
+                      {comp?.categoria?.toUpperCase()}
+                    </span>
+                  )}
+                  {comp?.infographicCategory && (
+                    <span className={`${style.captureHeroPill} ${style.infographicCategory}`}>
+                      {comp?.infographicCategory?.toUpperCase()}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className={style.header}>
 
-            <div className={style.tierContainer}>
-              <span className={`${style.tierNumber} ${style[`tier-card-${comp?.tier}`]}`} style={isDownloading ? { fontSize: '35px' } : {}}>{comp?.tier}</span>
-            </div>
-            <div className={style.nameContainer}>
-              {isIndividual && <h2 style={isDownloading ? { fontSize: '40px' } : {}}>
-                {comp?.nombre}
-              </h2>}
-              {!isIndividual && !h4Title && <h3 style={isDownloading ? { fontSize: '40px' } : {}} >
-                {(!isDownloading && numeracion) ? numeracion +". ": ""}{comp?.nombre}
-              </h3>}
-              {!isIndividual && h4Title && <h4 style={{ marginBlockEnd: "0px", marginBlockStart: "0px", ...(isDownloading ? { fontSize: '40px' } : {}) }}>
-                {(!isDownloading && numeracion) ? numeracion +". ": ""}{comp?.nombre}
-              </h4>}
-            </div>
+              <div className={style.tierContainer}>
+                <span className={`${style.tierNumber} ${style[`tier-card-${comp?.tier}`]}`}>{comp?.tier}</span>
+              </div>
+              <div className={style.nameContainer}>
+                {isIndividual && <h2>
+                  {comp?.nombre}
+                </h2>}
+                {!isIndividual && !h4Title && <h3>
+                  {numeracion ? numeracion +". ": ""}{comp?.nombre}
+                </h3>}
+                {!isIndividual && h4Title && <h4 style={{ marginBlockEnd: "0px", marginBlockStart: "0px" }}>
+                  {numeracion ? numeracion +". ": ""}{comp?.nombre}
+                </h4>}
+              </div>
 
-            <div className={style.headerControls}>
-              
-              {
-                comp?.dificultad && (
-                  <span className={`${style.dificultad} ${style?.[`dificultad-${comp?.dificultad}`]}`} style={isDownloading ? { fontSize: '28px' } : {}}>{comp?.dificultad?.toUpperCase()}</span>
-                )
-              }
-              {
-                comp?.categoria && (
-                  <span className={style.shadowCategory} style={isDownloading ? { fontSize: '28px' } : {}}>{comp?.categoria?.toUpperCase()}</span>
-                )
-              }
-              {
-                comp?.infographicCategory && (
-                  <span className={style.infographicCategory}>{comp?.infographicCategory?.toUpperCase()}</span>
-                )
-              }
-              {
-                hideRightContainer && (
-                  <button 
-                    className={`${style.buttonLink} ${style.buttonLinkCopy} hideForCapture`} 
-                    style={{width:"fit-content", fontSize: "12px", padding: "8px"}}
-                    onClick={(e) => copyToClipboard(e, buildTeamPlannerCode(allChampionsApiName))}
-                    title="Copiar código de campeones"
-                  >
-                    📋 Copiar Código
-                  </button>
-                )
-              }
+              <div className={style.headerControls}>
+                
+                {
+                  comp?.dificultad && (
+                    <span className={`${style.dificultad} ${style?.[`dificultad-${comp?.dificultad}`]}`}>{comp?.dificultad?.toUpperCase()}</span>
+                  )
+                }
+                {
+                  comp?.categoria && (
+                    <span className={style.shadowCategory}>{comp?.categoria?.toUpperCase()}</span>
+                  )
+                }
+                {
+                  comp?.infographicCategory && (
+                    <span className={style.infographicCategory}>{comp?.infographicCategory?.toUpperCase()}</span>
+                  )
+                }
+                {
+                  hideRightContainer && (
+                    <button 
+                      className={`${style.buttonLink} ${style.buttonLinkCopy} hideForCapture`} 
+                      style={{width:"fit-content", fontSize: "12px", padding: "8px"}}
+                      onClick={(e) => copyToClipboard(e, buildTeamPlannerCode(allChampionsApiName))}
+                      title="Copiar código de campeones"
+                    >
+                      📋 Copiar Código
+                    </button>
+                  )
+                }
+              </div>
             </div>
-          </div>
+          )}
           {(!isInfografia && !isIndividual) && <p className={`${style.tipSeo} hideForCapture`}>{comp.tipSEO}</p>}
 
           <div

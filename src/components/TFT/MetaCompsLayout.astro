@@ -151,10 +151,6 @@ const buildTOCForSet = (setId) => {
       label: "Mejores Composiciones Tier S y A",
       href: `#mejorescomps-${setId}`,
       children: mejoresCompsChildren.length > 0 ? mejoresCompsChildren : undefined
-    },
-    !isIndividual && {
-      label: "Las mejores salidas de TFT para subir ELO",
-      href: "#mejoressalidas"
     }
   ].filter(Boolean);
 };
@@ -493,20 +489,7 @@ const tableOfContentIndividual = [
         );
       })}
 
-      {
-        !isIndividual &&
-        <div id="mejoressalidas">
-          <div class="resources-header">
-            <h2 id="resource-title">LAS MEJORES SALIDAS de TFT para SUBIR ELO | Parche {isCurrentSetPBE ? constantes.MetaCompVersionPBE : constantes.MetaCompVersion}</h2>
-            <p>Guía de las mejores salidas de TFT, openers y estrategias de early game para subir ELO en el Parche {isCurrentSetPBE ? constantes.MetaCompVersionPBE : constantes.MetaCompVersion}: que composiciones jugar con tus campeones, objetos, artefactos, emblemas y aumentos según lo que te salga en juego temprano</p>
-            <Youtube
-              src={"https://www.youtube.com/watch?v=eIYLWZpR1Uw"}
-              client:load
-              transition:persist={`youtube-mejores-salidas`}
-            />
-          </div>
-        </div>
-      }
+      
 
       {
         !isIndividual &&
@@ -519,30 +502,6 @@ const tableOfContentIndividual = [
             <p>La composición que debes jugar depende de los campeones, objetos, aumentos, economía, vida y otras condiciones que aparezcan durante tu partida. El Tier List muestra qué composiciones son fuertes en el meta, pero la mejor opción para cada partida depende de los recursos que hayas conseguido.</p>
           </div>
         </div>
-      }
-
-      {
-        !isIndividual &&
-        <aside id="RecursosTFT">
-          <div class="resources-header">
-            <h2 id="resource-title">Recursos TFT</h2>
-          </div>
-          <div class="resources-body">
-            {
-              urlRecursosTFT.map((url, index) => {
-                return (
-                  <div class="resource-card">
-                    <Youtube
-                      src={url}
-                      client:load
-                      transition:persist={`youtube-recurso-${index}`}
-                    />
-                  </div>
-                );
-              })
-            }
-          </div>
-        </aside>
       }
       
     </div>
