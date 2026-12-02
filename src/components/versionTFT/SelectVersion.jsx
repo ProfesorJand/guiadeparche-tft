@@ -2,8 +2,13 @@ import { versionTFT, swapVersionTFT, setNumberPBE, setNumberLatest } from "@stor
 import { useStore } from "@nanostores/react";
 import "./SelectVersion.css"; // Archivo CSS externo
 
-export default function SelectVersion() {
+const SelectVersion = () => {
   const currentVersion = useStore(versionTFT);
+
+  // Si Latest y PBE apuntan al mismo Set, no mostrar botones duplicados
+  if (String(setNumberPBE) === String(setNumberLatest)) {
+    return null;
+  }
 
   return (
     <div className="button-container">
@@ -21,4 +26,6 @@ export default function SelectVersion() {
       </button>
     </div>
   );
-}
+};
+
+export default SelectVersion;
