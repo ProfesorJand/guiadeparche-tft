@@ -369,32 +369,37 @@ const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false }) => 
     updateTablero(newBoard);
   };
 
-  function findClosestTraitImage(traitType, traitLevel) {
+  function findClosestTraitInfo(traitType, traitLevel) {
     const dynamicStyles = findTraitsStyles(traitType);
     if (Object.keys(dynamicStyles).length > 0) {
       const thresholds = Object.keys(dynamicStyles).map(Number).sort((a, b) => b - a);
       for (const threshold of thresholds) {
         if (traitLevel >= threshold) {
-          return dynamicStyles[threshold];
+          return { image: dynamicStyles[threshold], threshold };
         }
       }
     }
 
-    if (traitType === "BlackRose") traitType = "Black Rose";
-    if (traitType === "FormSwapper") traitType = "Form Swapper";
-    if (traitType === "HighRoller") traitType = "High Roller";
-    if (traitType === "JunkerKing") traitType = "Junker King";
-    if (traitType === "PitFighter") traitType = "Pit Fighter";
+    let normalizedType = traitType;
+    if (normalizedType === "BlackRose") normalizedType = "Black Rose";
+    if (normalizedType === "FormSwapper") normalizedType = "Form Swapper";
+    if (normalizedType === "HighRoller") normalizedType = "High Roller";
+    if (normalizedType === "JunkerKing") normalizedType = "Junker King";
+    if (normalizedType === "PitFighter") normalizedType = "Pit Fighter";
 
-    if (traitsColors[traitType]) {
-      const traitLevels = Object.keys(traitsColors[traitType]).map(Number).sort((a, b) => a - b);
+    if (traitsColors[normalizedType]) {
+      const traitLevels = Object.keys(traitsColors[normalizedType]).map(Number).sort((a, b) => a - b);
       for (let i = traitLevels.length - 1; i >= 0; i--) {
         if (traitLevel >= traitLevels[i]) {
-          return traitsColors[traitType][traitLevels[i]];
+          return { image: traitsColors[normalizedType][traitLevels[i]], threshold: traitLevels[i] };
         }
       }
     }
-    return "hex-default.webp";
+    return { image: "hex-default.webp", threshold: traitLevel };
+  }
+
+  function findClosestTraitImage(traitType, traitLevel) {
+    return findClosestTraitInfo(traitType, traitLevel).image;
   }
 
   const renderHexagons = () => {
@@ -674,17 +679,17 @@ const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false }) => 
       <div className={style.containerTraitsShow}>
         {Object.keys(synergiesCount).map((trait, idx) => {
           const count = synergiesCount[trait].count || 1;
-          const traitSVG = findClosestTraitImage(trait.replace(" ", ""), count);
+          const { image: traitSVG, threshold } = findClosestTraitInfo(trait.replace(" ", ""), count);
           if (traitSVG === "hex-default.webp") return null;
           const iconUrl = synergiesCount[trait]?.icon?.startsWith("http")
             ? synergiesCount[trait]?.icon.toLowerCase().replace(".tex", ".png")
             : getLocalTftImage(synergiesCount[trait]?.icon, 'traits', versionNumber);
 
           return (
-            <div key={idx} className={style.containerSinergiaHexShow}>
+            <div key={idx} className={style.containerSinergiaHexShow} title={`${trait} (${count})`}>
               <span className={style.borderHexShow} style={checkColor(traitSVG)}></span>
               <img className={style.imgSinergiaShow} src={iconUrl} alt={trait} />
-              <div className={style.infoSinergiaShow}>{count}</div>
+              <div className={style.infoSinergiaShow}>{threshold}</div>
             </div>
           )
         })}
