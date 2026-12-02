@@ -27,9 +27,11 @@ import PaginaSinergia from "@components/TFT/meta/PaginaSinergia.astro";
 import PaginaItem from "@components/TFT/meta/PaginaItem.astro";
 
 export async function getStaticPaths() {
-  // Orden ascendente de sets configurados: el último siempre es el set más nuevo y prevalece en URLs repetidas
+  // Sets históricos que queremos conservar como páginas SEO (ej. /riftbeast del Set 18)
+  // Orden ascendente: el set más nuevo (ej. 19) siempre prevalece en URLs repetidas (ej. /graves)
+  const HISTORICAL_ENTITY_SETS = ["18"];
   const CONFIGURED_SETS = Array.from(
-    new Set([String(setNumberLatest), String(setNumberPBE)])
+    new Set([...HISTORICAL_ENTITY_SETS, String(setNumberLatest), String(setNumberPBE)])
   )
     .filter((s) => s && !Number.isNaN(Number(s)))
     .sort((a, b) => Number(a) - Number(b));

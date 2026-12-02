@@ -982,24 +982,6 @@ const AdminTFTItemizacion = () => {
         </div>
 
         <div className={style.topControls}>
-          {/* Selector de Set */}
-          <div className={style.segmentedGroup}>
-            <button
-              type="button"
-              className={`${style.segBtn} ${currentVersion === 'latest' ? style.segBtnLatestActive : ''}`}
-              onClick={() => handleSwitchVersion('latest')}
-            >
-              Set {setNumberLatest} (Latest)
-            </button>
-            <button
-              type="button"
-              className={`${style.segBtn} ${currentVersion === 'pbe' ? style.segBtnPbeActive : ''}`}
-              onClick={() => handleSwitchVersion('pbe')}
-            >
-              Set {setNumberPBE} (PBE)
-            </button>
-          </div>
-
           {/* Switch Vista: Tabla vs Infografía (Opción A) */}
           <div className={style.segmentedGroup}>
             <button
