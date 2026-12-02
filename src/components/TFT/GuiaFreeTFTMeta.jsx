@@ -144,61 +144,58 @@ const Header1 = ({comp, allChampionsTFT, allItemsTFT, allAugmentsTFT, allTraitsT
         </div>
       </div>
       
-      {/* Condicion OP */}
-      <div className={`${style.blockBestRadiant} ${style.borderBlock}`}>
-          <h4>Condiciones OP</h4>
-          <div className={style.containerCondicion}>
-            {condicionOP && (() => {
-              const condicionGrande= condicionOP.apiNameGrande;
-              const condicionPequeno = condicionOP.ApiNamePequeno;
-              const isCondicionGrandeAugment = allAugmentsTFT?.some((item) => item.apiName === condicionGrande);
-              const isCondicionPequenoAugment = allAugmentsTFT?.some((item) => item.apiName === condicionPequeno);
-              const isCondicionGrandeItem = allItemsTFT?.some((item) => item.apiName === condicionGrande);
-              const isCondicionPequenoItem = allItemsTFT?.some((item) => item.apiName === condicionPequeno);
-              const isCondicionGrandeChamp = allChampionsTFT?.some((item) => item.apiName === condicionGrande);
-              const isCondicionPequenoChamp = allChampionsTFT?.some((item) => item.apiName === condicionPequeno);
-              const isCondicionGrandeSinergia = allTraitsTFT?.some((item) => item.apiName === condicionGrande);
-              const isCondicionPequenoSinergia = allTraitsTFT?.some((item) => item.apiName === condicionPequeno);
-              const extras = [
-                { apiName:"Win Streak", img:"/tft/assets/WinStreak.webp" },
-                { apiName:"Loss Streak", img:"/tft/assets/LossStreak.webp" },
-                { apiName:"orbedecampeon", img:"/tft/assets/Orbe.webp" },
-                { apiName:"3 estrellas", img:"/tft/assets/3estrellas.webp" },
-                { apiName:"4 estrellas", img:"/tft/assets/4estrellas.webp" }
-              ];
-              const isCondicionGrandeExtra = extras.some((item) => item.apiName === condicionGrande);
-              const isCondicionPequenoExtra = extras.some((item) => item.apiName === condicionPequeno);
+      {/* Condicion OP (solo se renderiza si existe condicionOP y se oculta al capturar PNG) */}
+      {condicionOP && (
+        <div className={`${style.blockBestRadiant} ${style.borderBlock} hideForCapture`}>
+            <h4>Condiciones OP</h4>
+            <div className={style.containerCondicion}>
+              {(() => {
+                const condicionGrande= condicionOP.apiNameGrande;
+                const condicionPequeno = condicionOP.ApiNamePequeno;
+                const isCondicionGrandeAugment = allAugmentsTFT?.some((item) => item.apiName === condicionGrande);
+                const isCondicionPequenoAugment = allAugmentsTFT?.some((item) => item.apiName === condicionPequeno);
+                const isCondicionGrandeItem = allItemsTFT?.some((item) => item.apiName === condicionGrande);
+                const isCondicionPequenoItem = allItemsTFT?.some((item) => item.apiName === condicionPequeno);
+                const isCondicionGrandeChamp = allChampionsTFT?.some((item) => item.apiName === condicionGrande);
+                const isCondicionPequenoChamp = allChampionsTFT?.some((item) => item.apiName === condicionPequeno);
+                const isCondicionGrandeSinergia = allTraitsTFT?.some((item) => item.apiName === condicionGrande);
+                const isCondicionPequenoSinergia = allTraitsTFT?.some((item) => item.apiName === condicionPequeno);
+                const extras = [
+                  { apiName:"Win Streak", img:"/tft/assets/WinStreak.webp" },
+                  { apiName:"Loss Streak", img:"/tft/assets/LossStreak.webp" },
+                  { apiName:"orbedecampeon", img:"/tft/assets/Orbe.webp" },
+                  { apiName:"3 estrellas", img:"/tft/assets/3estrellas.webp" },
+                  { apiName:"4 estrellas", img:"/tft/assets/4estrellas.webp" }
+                ];
+                const isCondicionGrandeExtra = extras.some((item) => item.apiName === condicionGrande);
+                const isCondicionPequenoExtra = extras.some((item) => item.apiName === condicionPequeno);
 
-              return (
-                <div className={style.condicionOpEarly}>
-                  {condicionGrande && (
-                    <div className={style.condicionGrandeImg}>
-                      {isCondicionGrandeAugment && <ImgAugment augment={allAugmentsTFT?.find((item) => item.apiName === condicionGrande)}/>}
-                      {isCondicionGrandeItem && <ImgItem item={allItemsTFT?.find((item) => item.apiName === condicionGrande)}/>}
-                      {isCondicionGrandeChamp && <ImgCampeon championData={allChampionsTFT?.find((item) => item.apiName === condicionGrande)}/>}
-                      {isCondicionGrandeSinergia && <ImgTrait trait={allTraitsTFT?.find((item) => item.apiName === condicionGrande)} />}
-                      {isCondicionGrandeExtra && <img src={extras.find((item) => item.apiName === condicionGrande)?.img} alt="" style={{width:"100%"}}/>}
-                    </div>
-                  )}
-                  {condicionPequeno && (
-                    <div className={style.condicionPequenoImg}>
-                      {isCondicionPequenoAugment && <ImgAugment augment={allAugmentsTFT?.find((item) => item.apiName === condicionPequeno)}/>}
-                      {isCondicionPequenoItem && <ImgItem item={allItemsTFT?.find((item) => item.apiName === condicionPequeno)}/>}
-                      {isCondicionPequenoChamp && <ImgCampeon championData={allChampionsTFT?.find((item) => item.apiName === condicionPequeno)} showName={false}/>}
-                      {isCondicionPequenoSinergia && <ImgTrait trait={allTraitsTFT?.find((item) => item.apiName === condicionPequeno)} showName={false} />} 
-                      {isCondicionPequenoExtra && <img src={extras.find((item) => item.apiName === condicionPequeno)?.img} alt="" style={{width:"100%"}} />}
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-            <div className={style.condicionOpEarly}>
-              <Tooltip type="default" text="Todas las condiciones de objetos radiantes, emblemas y artefactos rotos en: TFT Master Plan">
-              <img src="/web/logoGPMP.webp" alt="Master Plan" className={style.imgMasterPlan}/>
-              </Tooltip>
+                return (
+                  <div className={style.condicionOpEarly}>
+                    {condicionGrande && (
+                      <div className={style.condicionGrandeImg}>
+                        {isCondicionGrandeAugment && <ImgAugment augment={allAugmentsTFT?.find((item) => item.apiName === condicionGrande)}/>}
+                        {isCondicionGrandeItem && <ImgItem item={allItemsTFT?.find((item) => item.apiName === condicionGrande)}/>}
+                        {isCondicionGrandeChamp && <ImgCampeon championData={allChampionsTFT?.find((item) => item.apiName === condicionGrande)}/>}
+                        {isCondicionGrandeSinergia && <ImgTrait trait={allTraitsTFT?.find((item) => item.apiName === condicionGrande)} />}
+                        {isCondicionGrandeExtra && <img src={extras.find((item) => item.apiName === condicionGrande)?.img} alt="" style={{width:"100%"}}/>}
+                      </div>
+                    )}
+                    {condicionPequeno && (
+                      <div className={style.condicionPequenoImg}>
+                        {isCondicionPequenoAugment && <ImgAugment augment={allAugmentsTFT?.find((item) => item.apiName === condicionPequeno)}/>}
+                        {isCondicionPequenoItem && <ImgItem item={allItemsTFT?.find((item) => item.apiName === condicionPequeno)}/>}
+                        {isCondicionPequenoChamp && <ImgCampeon championData={allChampionsTFT?.find((item) => item.apiName === condicionPequeno)} showName={false}/>}
+                        {isCondicionPequenoSinergia && <ImgTrait trait={allTraitsTFT?.find((item) => item.apiName === condicionPequeno)} showName={false} />} 
+                        {isCondicionPequenoExtra && <img src={extras.find((item) => item.apiName === condicionPequeno)?.img} alt="" style={{width:"100%"}} />}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
-          </div>
-      </div>
+        </div>
+      )}
 
       {/* Items Prio */}
       <div className={`${style.blockItems} ${style.borderBlock}`}>
@@ -311,10 +308,10 @@ const Header2 = ({comp, setHoveredAugment, augmentRef,  allChampionsTFT, allItem
 
   return (
     <div className={`${style.blockBody} ${style.containerAugmentsPosition}`}>
-      <div className={`${style.containerSideBlock}`}> 
+      <div className={`${style.containerSideBlock} hideForCapture`}> 
 
 
-        <div className={`${style.borderBlock} ${style.blockColumn}`}>
+        <div className={`${style.borderBlock} ${style.blockColumn} hideForCapture`}>
         
           <h4>Aumentos 2-1</h4>
           <div ref={augmentRef} className={style.containerAugments} style={{display:"flex", gap:"5px", flexWrap:"wrap", alignItems:"center"}}>
@@ -348,93 +345,13 @@ const Header2 = ({comp, setHoveredAugment, augmentRef,  allChampionsTFT, allItem
               })
             }
             
-            <div className={style.augmentContainer}>
+            {/* <div className={style.augmentContainer}>
               <Tooltip type="default" text="Todos los aumentos recomendados por ronda en: TFT Master Plan">
                 <img src={"/web/logoGPMP.webp"} className={style.imgMasterPlan}/>
               </Tooltip>
-            </div>
+            </div> */}
           </div>
         </div>
-        {/* <div className={`${style.borderBlock} ${style.blockColumn}`}>
-          <h4>Condiciones OP</h4>
-          <div className={style.containerCondicionesOP}>
-
-            {condicionOP && (() => {
-              let busquedaGrande;
-              let busquedaPequeno;
-              let tipoGrande;
-              let tipoPequeno;
-              let isAugmentGrande;
-              let isItemGrande;
-              let isChampionGrande;
-              let isAugmentPequeno;
-              let isItemPequeno;
-              let isChampionPequeno;
-              const extras = ["Win Streak","Loss Streak","Orbe"];
-              
-              // API NAME GRANDE
-              if(extras.includes(condicionOP.apiNameGrande)){
-                busquedaGrande = `/tft/assets/${condicionOP.apiNameGrande.replace(" ","")}.webp`;
-              }else{
-                isAugmentGrande = allAugmentsTFT.find((x) => x.apiName === condicionOP.apiNameGrande);
-                isItemGrande = allItemsTFT.find((x) => x.apiName === condicionOP.apiNameGrande);
-                isChampionGrande = allChampionsTFT.find((x) => x.apiName === condicionOP.apiNameGrande);
-                tipoGrande = isAugmentGrande ? "augment" : isItemGrande ? "item" : isChampionGrande ? "champion" : "";
-                const filtradoGrande = (isItemGrande || isChampionGrande || isAugmentGrande)?.icon;
-                busquedaGrande = filtradoGrande ? getLocalTftImage(filtradoGrande, 'augments/choiceui') : "";
-              }
-              
-              // API NAME PEQUENO
-              if(extras.includes(condicionOP.apiNamePequeno)){
-                busquedaPequeno = `/tft/assets/${condicionOP.apiNamePequeno.replace(" ","")}.webp`;
-              }else{
-                isAugmentPequeno = allAugmentsTFT.find((x) => x.apiName === condicionOP.apiNamePequeno);
-                isItemPequeno = allItemsTFT.find((x) => x.apiName === condicionOP.apiNamePequeno);
-                isChampionPequeno = allChampionsTFT.find((x) => x.apiName === condicionOP.apiNamePequeno);
-                tipoPequeno = isAugmentPequeno ? "augment" : isItemPequeno ? "item" : isChampionPequeno ? "champion" : "";
-                const filtradoPequeno = (isItemPequeno || isChampionPequeno || isAugmentPequeno)?.icon;
-                busquedaPequeno = filtradoPequeno ? getLocalTftImage(filtradoPequeno, 'augments/choiceui') : "";
-              }
-
-              return (
-                <div className={style.containerOp}>
-                  {condicionOP.apiNameGrande && busquedaGrande &&
-                  <div className={style.condicionGrandeImg}>
-                    {
-                      tipoGrande === "augment" && <ImgAugment augment={isAugmentGrande}/> ||
-                      tipoGrande === "item" && <ImgItem item={isItemGrande}/> ||
-                      tipoGrande === "champion" && <ImgCampeon championData={isChampionGrande}/>
-                    }
-                  </div>
-                  }
-                  {condicionOP.apiNamePequeno && busquedaPequeno &&
-                  <div className={style.condicionPequenoImg}>
-                    {
-                      tipoPequeno === "augment" && <ImgAugment augment={isAugmentPequeno}/> ||
-                      tipoPequeno === "item" && <ImgItem item={isItemPequeno}/> ||
-                      tipoPequeno === "champion" && <ImgCampeon championData={isChampionPequeno} showName={false}/>
-                    }
-                  </div>
-                  }
-                </div>
-              );
-            })()}
-            <a href={typeof window !== 'undefined' ? `/login?redirect=${window.location.pathname}` : "/login"} target="_blank" className={style.containerOp}>
-              <Tooltip type="default" text="Master Plan">
-              <img src="/web/logoGPMP.webp" alt="Master Plan" className={style.imgMasterPlan}/>
-              </Tooltip>
-            </a>
-          </div>
-        </div> */}
-        {/* boton de plan B */}
-        {/* <div className={`${style.borderBlock} ${style.blockRow}`}>
-          <h4>Plan B</h4>
-          <a href={typeof window !== 'undefined' ? `/login?redirect=${window.location.pathname}` : "/login"} target="_blank" className={style.planBContainer}>
-            <Tooltip type="default" text="Master Plan">
-            <img src="/web/logoGPMP.webp" alt="Master Plan" className={style.imgMasterPlan}/>
-            </Tooltip>
-          </a>
-        </div> */}
       </div>
       <Posicionamiento comp={comp} activeTableroIndex={activeTableroIndex} setActiveTableroIndex={setActiveTableroIndex} />
 
@@ -460,7 +377,7 @@ const Posicionamiento = ({comp, activeTableroIndex=0, setActiveTableroIndex})=>{
     if (comp.posicionamiento.length <= 1) return null;
 
     return (
-      <div className={style.containerTableros}>
+      <div className={`${style.containerTableros} hideForCapture`}>
         {comp.posicionamiento.map((pos, index) => {
           const condicion = pos.condicionExtra;
           let imgUrl = null;
@@ -657,7 +574,7 @@ const FooterBuild = ({comp})=>{
   const visibleBestBuild = filterDeletedCombosFromBestBuild(comp?.bestBuild || [], setItemizacionMap);
 
   return (
-    <div className={`${style.containerFooterBuild} ${style.borderBlock} ${style.blockColumn}`}>
+    <div className={`${style.containerFooterBuild} ${style.borderBlock} ${style.blockColumn} hideForCapture`}>
       <h4>Mejores Builds/Objetos para Carry y Tanque</h4>
       <div className={style.containerBuilders}>
       {
@@ -712,11 +629,11 @@ const FooterBuild = ({comp})=>{
           )
         })
       }
-      <div className={`${style.containerVerMasBuilds} ${style.containerBuild}`}>
+      {/* <div className={`${style.containerVerMasBuilds} ${style.containerBuild}`}>
         <Tooltip type="default" text="Todas las Builds completas con variaciones, artefactos, radiantes y emblemas en: TFT Master Plan">
           <img src="/web/logoGPMP.webp" alt="Logo Guiadeparche Master Plan" className={`${style.imgMasterPlan}`} />
         </Tooltip>
-      </div>
+      </div> */}
       </div>
     </div>
   )

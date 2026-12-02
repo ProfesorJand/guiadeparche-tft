@@ -50,6 +50,127 @@
     gap: 7px;
 }
 
+/* ==================== HERO HEADER EXCLUSIVO PARA DESCARGA PNG ==================== */
+.captureHeroBanner {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #130e2b 0%, #1d1542 100%);
+    border: 1.5px solid rgba(56, 182, 255, 0.45);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding-bottom:20px;
+}
+
+.captureTier-S {
+    border-color: rgba(255, 77, 77, 0.6);
+}
+
+.captureTier-A {
+    border-color: rgba(255, 200, 50, 0.6);
+}
+
+.captureHeroSplash {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 58%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    z-index: 1;
+}
+
+.captureHeroOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+        95deg,
+        #130e2b 0%,
+        #181136 38%,
+        rgba(24, 17, 54, 0.86) 49%,
+        rgba(24, 17, 54, 0.25) 74%,
+        rgba(19, 14, 43, 0.08) 100%
+    );
+}
+
+.captureHeroContent {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 24px;
+    max-width: 68%;
+    box-sizing: border-box;
+}
+
+.captureHeroEyebrow {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-highlight, #38b6ff);
+}
+
+.captureHeroTitleRow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.captureHeroTier {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 54px;
+    height: 54px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 32px;
+    font-weight: 900;
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+}
+
+.captureHeroTitle {
+    font-size: 48px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.05;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
+    white-space: nowrap;
+}
+
+.captureHeroPills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.captureHeroPills .captureHeroPill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #0b0d17;
+    letter-spacing: 0.04em;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
 /* .container:hover {
     border-color: rgba(123, 97, 255, 0.5);
     transform: translateY(-2px);
