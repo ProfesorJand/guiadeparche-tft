@@ -356,7 +356,7 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
               <div className={style.captureHeroOverlay} />
               <div className={style.captureHeroContent}>
                 <span className={style.captureHeroEyebrow}>
-                  TFT SET {compSetNumber}{compPatchVersion ? ` · ${compPatchVersion}` : ""}
+                  TFT SET {compSetNumber}{compPatchVersion ? ` · parche ${compPatchVersion}` : ""}
                 </span>
                 <div className={style.captureHeroTitleRow}>
                   <span className={`${style.captureHeroTier} ${style[`tier-card-${comp?.tier}`]}`}>

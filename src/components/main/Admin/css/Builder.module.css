@@ -262,6 +262,16 @@
     z-index: 2;
 }
 
+/* Estrellas más grandes y visibles solo durante la captura PNG */
+:global(.isDownloadingCapture) .estrellas2::after,
+:global(.isDownloadingCapture) .estrellas3::after,
+:global(.isDownloadingCapture) .estrellas4::after {
+    font-size: 40px;
+    top: 15%;
+    letter-spacing: -1px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.9);
+}
+
 .powerUp{
     filter: drop-shadow(0 0 5px rgba(212, 4, 240, 0.842));
 }

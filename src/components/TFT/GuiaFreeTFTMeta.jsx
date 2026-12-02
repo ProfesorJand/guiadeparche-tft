@@ -652,17 +652,18 @@ const FooterLogos = ({edit, comp})=>{
           : setNumberLatest)
   );
 
-  const [logos, setLogos] = useState([{
-    label: "Jupeson",
-    url:"/Jupeson_LOGO_Sin_Publicidad_Sin_Bordes.png",
-    show: true
-  },{
+  const [logos, setLogos] = useState([
+    {
     label: "Movilnet",
     url:"/tft/assets/logoMovilnet-e-letras-blancas.png",
     show: false
   },{
     label: "SetTFT",
     url:`/tft/sets/${setNumber}/logo2.webp`,
+    show: true
+  },{
+    label: "Jupeson",
+    url:"/Jupeson_LOGO_Sin_Publicidad_Sin_Bordes.png",
     show: true
   },{
     label: "Guiadeparche",
