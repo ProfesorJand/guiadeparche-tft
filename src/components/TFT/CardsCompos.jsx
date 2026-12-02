@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import style from "./css/CardsCompos.module.css";
-import { composMetaJSON, dataTFTAllItems, teamPlannerCode, versionTFT, setMutatorPBE, setMutatorLatest, setNumberPBE, setNumberLatest, dataTFTChampions, compActiveId, buildTeamPlannerCode, EXCLUDED_API_NAMES } from "@stores/dataTFT";
+import { composMetaJSON, constantesTFT, dataTFTAllItems, teamPlannerCode, versionTFT, setMutatorPBE, setMutatorLatest, setNumberPBE, setNumberLatest, dataTFTChampions, compActiveId, buildTeamPlannerCode, EXCLUDED_API_NAMES } from "@stores/dataTFT";
 import { getLocalTftImage } from "@utils/images";
 import GuiaFreeTFTMeta from "./GuiaFreeTFTMeta.jsx";
 import { navigate } from "astro:transitions/client";
@@ -14,6 +14,7 @@ import ImgItem from "./ImgItem.jsx";
 
 const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = false, compactInfografia = false, isIndividual = false, expandInline = false, hideToggleButton = false, hideRightContainer = false, preventScroll = false, h4Title = false }) => {
   const currentVersion = useStore(versionTFT);
+  const constantes = useStore(constantesTFT);
   const codeOfChampions = useStore(teamPlannerCode);
   const championsTFT = useStore(dataTFTChampions);
   const allItemsTFT = useStore(dataTFTAllItems);
@@ -319,6 +320,8 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
   const compSetNumber = String(
     comp?.set_number || (currentVersion === "pbe" ? setNumberPBE : setNumberLatest)
   );
+  const compPatchVersion =
+    currentVersion === "pbe" ? constantes?.MetaCompVersionPBE : constantes?.MetaCompVersion;
   const metaChampData = (championsTFT || []).find(
     (c) => c.apiName === comp?.campeonMeta?.apiNameCampeon
   );
@@ -353,7 +356,7 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
               <div className={style.captureHeroOverlay} />
               <div className={style.captureHeroContent}>
                 <span className={style.captureHeroEyebrow}>
-                  TFT SET {compSetNumber}
+                  TFT SET {compSetNumber}{compPatchVersion ? ` · ${compPatchVersion}` : ""}
                 </span>
                 <div className={style.captureHeroTitleRow}>
                   <span className={`${style.captureHeroTier} ${style[`tier-card-${comp?.tier}`]}`}>
