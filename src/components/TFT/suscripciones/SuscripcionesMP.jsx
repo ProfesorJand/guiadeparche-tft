@@ -639,17 +639,18 @@ const SuscripcionesMP = () => {
 
                     {!isInternational ? (
                       <>
-                        {/* Old price ARS */}
-                        {couponStates[plan.id]?.status === 'success' ? (
-                          <span className={style.oldPrice} style={{ marginRight: 0, color: '#a0a6b8' }}>
-                            ${oldPriceFormatted} ARS
-                          </span>
-                        ) : (
-                          hasDiscount && (
+                        {/* Old price ARS + etiqueta de descuento a la derecha */}
+                        {(couponStates[plan.id]?.status === 'success' || hasDiscount) && (
+                          <div className={style.oldPriceRow}>
                             <span className={style.oldPrice} style={{ marginRight: 0, color: '#a0a6b8' }}>
                               ${oldPriceFormatted} ARS
                             </span>
-                          )
+                            {hasDiscount && (
+                              <span className={style.discountLabel}>
+                                🏷️ -{discountPct}% OFF
+                              </span>
+                            )}
+                          </div>
                         )}
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
@@ -670,16 +671,17 @@ const SuscripcionesMP = () => {
                       </>
                     ) : (
                       <>
-                        {couponStates[plan.id]?.status === 'success' ? (
-                          <span className={style.oldPrice} style={{ marginRight: 0, color: '#a0a6b8' }}>
-                            ${parseFloat(plan.amount_usd_base || plan.amount_usd).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD
-                          </span>
-                        ) : (
-                          plan.amount_usd_base && parseFloat(plan.amount_usd_base) > parseFloat(plan.amount_usd) && (
+                        {(couponStates[plan.id]?.status === 'success' || (plan.amount_usd_base && parseFloat(plan.amount_usd_base) > parseFloat(plan.amount_usd))) && (
+                          <div className={style.oldPriceRow}>
                             <span className={style.oldPrice} style={{ marginRight: 0, color: '#a0a6b8' }}>
-                              ${parseFloat(plan.amount_usd_base).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD
+                              ${parseFloat(plan.amount_usd_base || plan.amount_usd).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD
                             </span>
-                          )
+                            {hasDiscount && (
+                              <span className={style.discountLabel}>
+                                🏷️ -{discountPct}% OFF
+                              </span>
+                            )}
+                          </div>
                         )}
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
@@ -699,11 +701,6 @@ const SuscripcionesMP = () => {
                       </>
                     )}
                   </div>
-                  {hasDiscount && (
-                    <div className={style.discountLabel}>
-                      🏷️ Descuento especial: -{discountPct}% OFF
-                    </div>
-                  )}
 
                   <ul className={style.featuresList}>
                     {features.map((feature, i) => (
