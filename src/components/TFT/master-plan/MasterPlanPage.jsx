@@ -711,6 +711,13 @@ export default function MasterPlanPage() {
         });
       }
 
+      const resolveAugmentResultIcon = (iconPath) => {
+        if (!iconPath) return null;
+        if (iconPath.startsWith('http')) return iconPath.replace('.tex', '.png').toLowerCase();
+        if (iconPath.startsWith('/')) return iconPath;
+        return getLocalTftImage(iconPath, 'augments/choiceui', versionNumber);
+      };
+
       if (selectedAumentoResAleatorio.length > 0) {
         const compoAugments = (compo.aumentos || []).map(a => typeof a === 'object' ? a.apiName : a).filter(Boolean);
         selectedAumentoResAleatorio.forEach(apiName => {
@@ -718,7 +725,7 @@ export default function MasterPlanPage() {
           if (matchAugAleatorio) {
             matchCount++;
             const augObj = condicionesGrandeAumentoResAleatorio.find(a => a.apiName === apiName);
-            matchedFilters.push({ type: 'aumentoresaleatorio', apiName: apiName, icon: augObj?.icon || null, name: augObj?.name || apiName });
+            matchedFilters.push({ type: 'aumentoresaleatorio', apiName: apiName, icon: resolveAugmentResultIcon(augObj?.icon), name: augObj?.name || apiName });
           }
         });
       }
@@ -730,7 +737,7 @@ export default function MasterPlanPage() {
           if (matchAugEspecifico) {
             matchCount++;
             const augObj = condicionesGrandeAumentoEspecifico.find(a => a.apiName === apiName);
-            matchedFilters.push({ type: 'aumentoespecifico', apiName: apiName, icon: augObj?.icon || null, name: augObj?.name || apiName });
+            matchedFilters.push({ type: 'aumentoespecifico', apiName: apiName, icon: resolveAugmentResultIcon(augObj?.icon), name: augObj?.name || apiName });
           }
         });
       }
@@ -741,7 +748,7 @@ export default function MasterPlanPage() {
           const matchAug = compoAugments.includes(aug.apiName) || (compo.condiciones || []).some(c => c.apiNameGrande === aug.apiName || c.ApiNamePequeno === aug.apiName);
           if (matchAug) {
             matchCount++;
-            matchedFilters.push({ type: 'hardaugment', apiName: aug.apiName, icon: (aug.icon && aug.icon.includes('.tex')) ? getLocalTftImage(aug.icon, 'augments/choiceui') : aug.icon, name: aug.name });
+            matchedFilters.push({ type: 'hardaugment', apiName: aug.apiName, icon: resolveAugmentResultIcon(aug.icon), name: aug.name });
           }
         });
       }
