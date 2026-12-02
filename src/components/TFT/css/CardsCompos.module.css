@@ -112,9 +112,10 @@
 }
 
 .captureHeroEyebrow {
-    font-size: 15px;
+    font-size: 30px;
+    line-height: 1.05;
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-text-highlight, #38b6ff);
 }
