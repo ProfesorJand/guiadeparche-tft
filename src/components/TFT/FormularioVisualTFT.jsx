@@ -30,7 +30,7 @@ const DatosBasicosVisual = ({ gruposSalidasEarly }) => {
     <div className={`${style.cBoxTitleInfo} ${localStyle.styleBox1}`}>
       <span className={style.tBox}>Datos Básicos</span>
       
-      {/* Selector de versión Set 17 (Latest) vs Set 18 (PBE) */}
+      {/* Indicador fijo del Set activo (Set 19 por defecto, sin botón de cambio de versión) */}
       <div style={{
           display: 'flex',
           gap: '8px',
@@ -45,50 +45,17 @@ const DatosBasicosVisual = ({ gruposSalidasEarly }) => {
           <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#ccc', letterSpacing: '0.5px' }}>
             SET ACTIVO:
           </span>
-          <div style={{ display: 'flex', gap: '6px' }}>
-            <button
-              type="button"
-              onClick={() => {
-                swapVersionTFT("latest");
-                actualizarComposicionTFT({ version: "latest" });
-              }}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '6px',
-                border: currentVersion === 'latest' ? '1px solid #00ffc4' : '1px solid rgba(255,255,255,0.15)',
-                background: currentVersion === 'latest' ? 'rgba(0, 255, 196, 0.15)' : '#1a1a24',
-                color: currentVersion === 'latest' ? '#00ffc4' : '#888',
-                fontWeight: currentVersion === 'latest' ? '700' : '500',
-                fontSize: '12px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                boxShadow: currentVersion === 'latest' ? '0 0 10px rgba(0, 255, 196, 0.25)' : 'none'
-              }}
-            >
-              {`Set ${setNumberLatest} (Latest)`}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                swapVersionTFT("pbe");
-                actualizarComposicionTFT({ version: "pbe" });
-              }}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '6px',
-                border: currentVersion === 'pbe' ? '1px solid #ff00a0' : '1px solid rgba(255,255,255,0.15)',
-                background: currentVersion === 'pbe' ? 'rgba(255, 0, 160, 0.15)' : '#1a1a24',
-                color: currentVersion === 'pbe' ? '#ff00a0' : '#888',
-                fontWeight: currentVersion === 'pbe' ? '700' : '500',
-                fontSize: '12px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                boxShadow: currentVersion === 'pbe' ? '0 0 10px rgba(255, 0, 160, 0.25)' : 'none'
-              }}
-            >
-              {`Set ${setNumberPBE} (PBE)`}
-            </button>
-          </div>
+          <span style={{
+            padding: '6px 14px',
+            borderRadius: '6px',
+            border: '1px solid #38b6ff',
+            background: 'rgba(56, 182, 255, 0.15)',
+            color: '#38b6ff',
+            fontWeight: '700',
+            fontSize: '12px',
+          }}>
+            {`Set ${currentVersion === 'pbe' ? setNumberPBE : setNumberLatest}`}
+          </span>
         </div>
 
       <div className={style.cBoxRow}>

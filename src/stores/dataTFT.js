@@ -20,11 +20,11 @@ export const initialTFT_SET = (typeof window !== 'undefined' && window.INITIAL_T
 
 export const setNumberPBE = "19"; // Cambiar a "19" cuando se active Prismatic Tour en el selector
 export const setMutatorPBE = "TFTSet19"; // Cambiar a "TFTSet19" para el Set 19
-export const setNumberLatest = "18";
-export const setMutatorLatest = "TFTSet18";
+export const setNumberLatest = "19";
+export const setMutatorLatest = "TFTSet19";
 export const nameOfSet = {
   "pbe": "Prismatic Tour", // Set 19: "Prismatic Tour"
-  "latest": "Enchanted Wilds"
+  "latest": "Prismatic Tour"
 }
 
 const orderedBaseItems = [

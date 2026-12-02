@@ -41,11 +41,13 @@ const {
 
 const defaultSetNumber = initialTFT_SET === "pbe" ? setNumberPBE : setNumberLatest;
 const defaultSet = activeComp?.set_number || allComps.find(c => c.urlSEO === activeId)?.set_number || defaultSetNumber;
-const isCurrentSetPBE = defaultSet === setNumberPBE;
+const hasDistinctPBE = String(setNumberPBE) !== String(setNumberLatest);
+const isCurrentSetPBE = hasDistinctPBE && String(defaultSet) === String(setNumberPBE);
 
 const replaceDynamicData = (text, setId) => {
   if (!text) return "";
-  const version = setId === setNumberPBE ? constantes.MetaCompVersionPBE : constantes.MetaCompVersion;
+  const isPbe = hasDistinctPBE && String(setId) === String(setNumberPBE);
+  const version = isPbe ? constantes.MetaCompVersionPBE : constantes.MetaCompVersion;
   return text.replaceAll("[numeroDelSet]", setId).replaceAll("[numeroDelParche]", version || "");
 };
 
@@ -54,10 +56,16 @@ const titleMain = replaceDynamicData(titleMainRaw, defaultSet);
 
 const descriptionRaw = Astro.props.description || (isCurrentSetPBE ? constantes.h1IntroPBE : constantes.h1Intro) || `Descubre las mejores TFT comps y composiciones TFT del Set [numeroDelSet] actualizadas para el parche [numeroDelParche]. Aquí encontrarás builds, objetos BIS, aumentos y estrategias para jugar las compos más fuertes del meta de Teamfight Tactics y subir elo más rápido.`;
 const description = replaceDynamicData(descriptionRaw, defaultSet);
-const sets = [
-  { id: setNumberLatest, name: `Set ${setNumberLatest} (Latest)` },
-  { id: setNumberPBE, name: `Set ${setNumberPBE} (PBE)` }
-];
+
+// Deduplicar sets cuando Latest y PBE apuntan al mismo Set (evita duplicar set-content-19 y toc-list)
+const sets = hasDistinctPBE
+  ? [
+      { id: setNumberLatest, name: `Set ${setNumberLatest} (Latest)` },
+      { id: setNumberPBE, name: `Set ${setNumberPBE} (PBE)` }
+    ]
+  : [
+      { id: setNumberLatest, name: `Set ${setNumberLatest}` }
+    ];
 
 const tiersInfo = [
   {
@@ -278,12 +286,12 @@ const tableOfContentIndividual = [
               !isIndividual && (
                 <>
                   <h2 id={`tierlist-${setObj.id}`} class="titulo">
-                    {replaceDynamicData(setObj.id === setNumberPBE ? (constantes.h2TierListTitlePBE || `TFT Tier List (Parche [numeroDelParche])`) : (constantes.h2TierListTitle || `TFT Tier List (Parche [numeroDelParche])`), setObj.id)}
-                    <InlineSEOEditor client:load textKey={setObj.id === setNumberPBE ? "h2TierListTitlePBE" : "h2TierListTitle"} currentText={setObj.id === setNumberPBE ? constantes.h2TierListTitlePBE : constantes.h2TierListTitle} />
+                    {replaceDynamicData((hasDistinctPBE && setObj.id === setNumberPBE) ? (constantes.h2TierListTitlePBE || `TFT Tier List (Parche [numeroDelParche])`) : (constantes.h2TierListTitle || `TFT Tier List (Parche [numeroDelParche])`), setObj.id)}
+                    <InlineSEOEditor client:load textKey={(hasDistinctPBE && setObj.id === setNumberPBE) ? "h2TierListTitlePBE" : "h2TierListTitle"} currentText={(hasDistinctPBE && setObj.id === setNumberPBE) ? constantes.h2TierListTitlePBE : constantes.h2TierListTitle} />
                   </h2>
                   <p>
-                    {replaceDynamicData(setObj.id === setNumberPBE ? (constantes.h2TierListIntroPBE || `Las compos están ordenadas por fuerza dentro del meta actual, desde las mejores opciones para subir elo hasta alternativas viables según tu spot.`) : (constantes.h2TierListIntro || `Las compos están ordenadas por fuerza dentro del meta actual, desde las mejores opciones para subir elo hasta alternativas viables según tu spot.`), setObj.id)}
-                    <InlineSEOEditor client:load textKey={setObj.id === setNumberPBE ? "h2TierListIntroPBE" : "h2TierListIntro"} currentText={setObj.id === setNumberPBE ? constantes.h2TierListIntroPBE : constantes.h2TierListIntro} />
+                    {replaceDynamicData((hasDistinctPBE && setObj.id === setNumberPBE) ? (constantes.h2TierListIntroPBE || `Las compos están ordenadas por fuerza dentro del meta actual, desde las mejores opciones para subir elo hasta alternativas viables según tu spot.`) : (constantes.h2TierListIntro || `Las compos están ordenadas por fuerza dentro del meta actual, desde las mejores opciones para subir elo hasta alternativas viables según tu spot.`), setObj.id)}
+                    <InlineSEOEditor client:load textKey={(hasDistinctPBE && setObj.id === setNumberPBE) ? "h2TierListIntroPBE" : "h2TierListIntro"} currentText={(hasDistinctPBE && setObj.id === setNumberPBE) ? constantes.h2TierListIntroPBE : constantes.h2TierListIntro} />
                   </p>
                 </>
               )

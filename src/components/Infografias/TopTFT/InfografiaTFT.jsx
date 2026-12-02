@@ -6,7 +6,6 @@ import SliderButtomLogoGuiadeparche from "@components/inputs/SliderButtomLogoGui
 import { metaCompsTFT, versionTFT, setNumberPBE, setNumberLatest, dataTFTChampions, loadDataTFTFromAPI } from "@stores/dataTFT";
 import { useStore } from "@nanostores/react";
 import CampeonImgInTierList from "@components/TFT/meta/CampeonImgInTierList"
-import SelectVersion from "@components/versionTFT/SelectVersion.jsx";
 import style from "./css/InfografiaTFT.module.css";
 const InfografiaTFT = ()=>{
   const backgroundRef = useRef(null);
@@ -121,7 +120,6 @@ const InfografiaTFT = ()=>{
 
   return (
     <div className={style.wrapper}>
-      <SelectVersion />
       {/* Seleccionar las compos que van en la infografia */}
       {['S', 'A', 'B', 'C'].map(tierLetter => {
         const tierComps = filteredMetaComps.filter(c => c.tier === tierLetter);

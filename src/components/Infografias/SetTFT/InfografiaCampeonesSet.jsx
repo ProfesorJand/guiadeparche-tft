@@ -278,26 +278,6 @@ const InfografiaCampeonesSet = () => {
       {/* PANEL DE CONTROLES */}
       <div className={style.controlsPanel}>
         <div className={style.controlsRow}>
-          {/* Selector de Set */}
-          <div className={style.controlGroup}>
-            <span className={style.controlLabel}>Set de TFT</span>
-            <div className={style.pillGroup}>
-              {availableSets.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`${style.pillBtn} ${selectedSet === s ? style.pillBtnActive : ''}`}
-                  onClick={() => {
-                    setSelectedSet(s);
-                    setSelectedCost('all');
-                  }}
-                >
-                  Set {s}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* Selector visual e instantáneo de Cuadrícula (Columnas × Filas para todas las infografías) */}
           <div className={style.controlGroup}>
             <span className={style.controlLabel}>
