@@ -34,6 +34,7 @@ import AdminNoticias from "./AdminNoticias.jsx";
 import AdminSlider from "./AdminSlider.jsx";
 import AdminTFTItemizacion from "./AdminTFTItemizacion.jsx";
 import AdminTFTInfografiasSet from "./AdminTFTInfografiasSet.jsx";
+import AdminTFTParches from "./AdminTFTParches.jsx";
 import { confirmLeaveUnsavedItemizacion } from "@stores/tft/itemizacionCampeones";
 
 const AdminPanel = ()=>{
@@ -57,6 +58,7 @@ const AdminPanel = ()=>{
           { nombre: "Aumentos", admin: true, superAdmin: true },
           { nombre: "Campeones Early", admin: true, superAdmin: true },
           { nombre: "Itemizacion Campeones", admin: true, superAdmin: true },
+          { nombre: "Notas de Parche", admin: true, superAdmin: true },
           { nombre: "Deploy", admin: false, superAdmin: true },
         ],
         admin: true,
@@ -323,6 +325,7 @@ const AdminPanel = ()=>{
                 {action === "TFT-Aumentos" && <AdminTFTAumentos />}
                 {action === "TFT-Campeones Early" && <AdminTFTCampeonesEarly />}
                 {action === "TFT-Itemizacion Campeones" && <AdminTFTItemizacion />}
+                {action === "TFT-Notas de Parche" && <AdminTFTParches />}
                 {action === "TFT-Páginas Meta TFT" && <AdminCrearPaginaMetaTFT />}
                 {action === "TFT-Deploy" && (() => {
                   const versionLabel = currentVersion === "pbe" ? (constantes?.MetaCompVersionPBE || "") : (constantes?.MetaCompVersion || "");
