@@ -1,0 +1,760 @@
+.viewerWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ==================== HISTORIAL DE PARCHES Y HOTFIXES ==================== */
+.historyBar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(56, 182, 255, 0.25);
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.historyTitle {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  letter-spacing: 0.02em;
+}
+
+.historyCount {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.historyChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.historyChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #cbd5e1;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.historyChip:hover {
+  border-color: var(--color-text-highlight, #38b6ff);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.historyChipActive {
+  background: linear-gradient(135deg, rgba(56, 182, 255, 0.25), rgba(124, 58, 237, 0.3));
+  border-color: var(--color-text-highlight, #38b6ff);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(56, 182, 255, 0.25);
+}
+
+.historyChipVersion {
+  font-weight: 800;
+}
+
+.hotfixTag {
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.25);
+  color: #fdba74;
+  border: 1px solid rgba(249, 115, 22, 0.45);
+}
+
+.currentTag {
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(56, 182, 255, 0.22);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 182, 255, 0.45);
+}
+
+/* ==================== BANNER DEL PARCHE ACTIVO ==================== */
+.patchBanner {
+  background: linear-gradient(145deg, rgba(19, 25, 48, 0.92), rgba(29, 21, 66, 0.88));
+  border: 1px solid rgba(123, 97, 255, 0.35);
+  border-radius: 16px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.patchBannerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.patchBadgesRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.versionPill {
+  background: var(--color-text-highlight, #38b6ff);
+  color: #0b1120;
+  font-size: 0.82rem;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.setPill {
+  background: rgba(124, 58, 237, 0.25);
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  color: #ddd6fe;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.hotfixBannerPill {
+  background: rgba(249, 115, 22, 0.2);
+  border: 1px solid rgba(251, 146, 60, 0.5);
+  color: #fed7aa;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.datePill {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.sourceLink {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text-highlight, #38b6ff);
+  text-decoration: none;
+}
+
+.sourceLink:hover {
+  text-decoration: underline;
+}
+
+.patchTitle {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.patchIntro {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #cbd5e1;
+  white-space: pre-line;
+}
+
+/* ==================== VIDEO ==================== */
+.videoSection {
+  width: 100%;
+}
+
+.videoWrapper {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 182, 255, 0.25);
+  background: #0b0f19;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* ==================== CONTROLES Y FILTROS ==================== */
+.controlsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.trendFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trendFilterBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.trendFilterBtn:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+.trendFilterActive {
+  background: rgba(56, 182, 255, 0.2);
+  border-color: var(--color-text-highlight, #38b6ff);
+  color: #ffffff;
+}
+
+.filterBuff.trendFilterActive {
+  background: rgba(34, 197, 94, 0.22);
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+.filterNerf.trendFilterActive {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+.filterAjuste.trendFilterActive {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+
+.filterEspecial.trendFilterActive {
+  background: rgba(56, 182, 255, 0.22);
+  border-color: #38b6ff;
+  color: #bae6fd;
+}
+
+.categoryAndSearchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.categoryTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.categoryTab {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.categoryTab:hover {
+  color: #ffffff;
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+.categoryTabActive {
+  background: rgba(123, 97, 255, 0.28);
+  border-color: #8b5cf6;
+  color: #ffffff;
+}
+
+.searchInput {
+  min-width: 220px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #f8fafc;
+  font-size: 0.86rem;
+  outline: none;
+}
+
+.searchInput:focus {
+  border-color: var(--color-text-highlight, #38b6ff);
+}
+
+/* ==================== GRID DE CARDS ==================== */
+.cardsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-left-width: 5px;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.card_buff {
+  border-left-color: #22c55e;
+}
+
+.card_nerf {
+  border-left-color: #ef4444;
+}
+
+.card_ajuste {
+  border-left-color: #f59e0b;
+}
+
+.card_nuevo {
+  border-left-color: #38b6ff;
+}
+
+.card_eliminado {
+  border-left-color: #94a3b8;
+}
+
+.cardLeftCol {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 215px;
+  flex-shrink: 0;
+}
+
+.entityInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.trendBadgeMobile {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.entityAvatarWrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  border: 2px solid rgba(56, 182, 255, 0.5);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #0b1120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.traitAvatarWrap {
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.entityAvatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.traitAvatar {
+  object-fit: contain;
+}
+
+.entityFallbackIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: rgba(56, 182, 255, 0.14);
+  border: 1px solid rgba(56, 182, 255, 0.35);
+  color: #7dd3fc;
+  font-weight: 900;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.entityMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.entityName,
+.entityNameLink {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.entityNameLink:hover {
+  color: var(--color-text-highlight, #38b6ff);
+}
+
+.entityCategoryTag {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.trendBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.trend_buff {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+}
+
+.trend_nerf {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+.trend_ajuste {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.trend_nuevo {
+  background: rgba(56, 182, 255, 0.2);
+  color: #38b6ff;
+  border: 1px solid rgba(56, 182, 255, 0.45);
+}
+
+.trend_eliminado {
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ==================== BLOQUE DE HABILIDAD ==================== */
+.abilityBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(56, 182, 255, 0.2);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.abilityHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.abilityIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 182, 255, 0.45);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.abilityTitleWrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.abilityEyebrow {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-highlight, #38b6ff);
+}
+
+.abilityName {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+/* ==================== FILAS DE CAMBIOS ==================== */
+.changesList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.changeRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  background: rgba(9, 13, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 9px;
+  padding: 8px 12px;
+}
+
+.changeContent {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.changeDot {
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+.dot_buff {
+  color: #4ade80;
+}
+
+.dot_nerf {
+  color: #f87171;
+}
+
+.dot_ajuste {
+  color: #fbbf24;
+}
+
+.dot_nuevo {
+  color: #38b6ff;
+}
+
+.dot_eliminado {
+  color: #94a3b8;
+}
+
+.changeLabel {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.subtypeChip {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+
+.changeValues {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.valBefore {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-decoration: line-through;
+  background: rgba(148, 163, 184, 0.1);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.valArrow {
+  color: #64748b;
+  font-weight: 900;
+}
+
+.valAfter {
+  font-size: 0.88rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.after_buff {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+}
+
+.after_nerf {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+}
+
+.after_ajuste {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+.after_nuevo {
+  background: rgba(56, 182, 255, 0.18);
+  color: #38b6ff;
+}
+
+.after_eliminado {
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
+.jupesonNote {
+  background: rgba(56, 182, 255, 0.08);
+  border-left: 3px solid var(--color-text-highlight, #38b6ff);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #dbeafe;
+}
+
+.loadingState,
+.emptyState {
+  text-align: center;
+  padding: 32px 20px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px dashed rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+/* ==================== RESPONSIVO MÓVILES ==================== */
+@media only screen and (max-width: 900px) {
+  .cardsGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .patchBanner {
+    padding: 16px;
+  }
+
+  .patchTitle {
+    font-size: 1.25rem;
+  }
+
+  .categoryAndSearchRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchInput {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .card {
+    flex-direction: column;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .cardLeftCol {
+    width: 100%;
+  }
+
+  .trendBadge {
+    display: none;
+  }
+
+  .trendBadgeMobile {
+    display: inline-flex;
+  }
+
+  .entityAvatarWrap,
+  .entityFallbackIcon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .changeValues {
+    flex-wrap: wrap;
+  }
+}

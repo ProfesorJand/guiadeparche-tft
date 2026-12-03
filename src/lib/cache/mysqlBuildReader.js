@@ -254,3 +254,89 @@ export async function queryHomeSliderFromMysql() {
     return null;
   }
 }
+
+/**
+ * Lee el parche activo y el historial de parches/hotfixes TFT (`tft_parches` y `tft_parche_cambios`)
+ */
+export async function queryPatchNotesFromMysql() {
+  const pool = await getMysqlPool();
+  if (!pool) return null;
+
+  try {
+    const [historyRows] = await pool.query(`
+      SELECT
+        p.*,
+        COUNT(c.id) AS total_cards,
+        SUM(CASE WHEN c.tendencia = 'buff' THEN 1 ELSE 0 END) AS total_buffs,
+        SUM(CASE WHEN c.tendencia = 'nerf' THEN 1 ELSE 0 END) AS total_nerfs,
+        SUM(CASE WHEN c.tendencia = 'ajuste' THEN 1 ELSE 0 END) AS total_ajustes,
+        SUM(CASE WHEN c.tendencia IN ('nuevo', 'eliminado') THEN 1 ELSE 0 END) AS total_nuevos
+      FROM tft_parches p
+      LEFT JOIN tft_parche_cambios c ON c.parche_id = p.id
+      WHERE p.publicado = 1
+      GROUP BY p.id
+      ORDER BY p.es_actual DESC, COALESCE(p.fecha_publicacion, DATE(p.created_at)) DESC, p.id DESC
+    `);
+
+    if (!Array.isArray(historyRows) || historyRows.length === 0) {
+      return { patch: null, history: [] };
+    }
+
+    const formatRow = (row) => ({
+      id: Number(row.id),
+      version: String(row.version),
+      set_number: String(row.set_number || '19'),
+      tipo: String(row.tipo || 'parche'),
+      titulo: String(row.titulo || ''),
+      resumen_intro: String(row.resumen_intro || ''),
+      video_youtube: String(row.video_youtube || ''),
+      fuente_url: String(row.fuente_url || ''),
+      fecha_publicacion: row.fecha_publicacion ? String(row.fecha_publicacion).slice(0, 10) : null,
+      publicado: Number(row.publicado) === 1,
+      es_actual: Number(row.es_actual) === 1,
+      stats: {
+        total: Number(row.total_cards || 0),
+        buffs: Number(row.total_buffs || 0),
+        nerfs: Number(row.total_nerfs || 0),
+        ajustes: Number(row.total_ajustes || 0),
+        nuevos: Number(row.total_nuevos || 0),
+      },
+    });
+
+    const history = historyRows.map(formatRow);
+    const active = history[0];
+
+    const [changeRows] = await pool.query(
+      'SELECT * FROM tft_parche_cambios WHERE parche_id = ? ORDER BY orden ASC, id ASC',
+      [active.id]
+    );
+
+    const cards = (changeRows || []).map((row) => {
+      let cambios = [];
+      try {
+        const parsed = JSON.parse(row.cambios_json || '[]');
+        if (Array.isArray(parsed)) cambios = parsed;
+      } catch {
+        cambios = [];
+      }
+      return {
+        id: Number(row.id),
+        parche_id: Number(row.parche_id),
+        categoria: String(row.categoria || 'campeon'),
+        entidad_api_name: String(row.entidad_api_name || ''),
+        entidad_nombre: String(row.entidad_nombre || ''),
+        tendencia: String(row.tendencia || 'ajuste'),
+        cambios,
+        comentario_jupeson: String(row.comentario_jupeson || ''),
+        orden: Number(row.orden || 0),
+      };
+    });
+
+    return {
+      patch: { ...active, cards },
+      history,
+    };
+  } catch {
+    return null;
+  }
+}
