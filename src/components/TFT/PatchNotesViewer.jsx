@@ -433,37 +433,6 @@ const PatchNotesViewer = ({
 
   return (
     <div className={style.viewerWrapper}>
-      {/* Barra de Historial de Parches y Hotfixes */}
-      {!isPreview && history.length > 0 && (
-        <section className={style.historyBar} aria-label="Historial de parches y hotfixes">
-          <div className={style.historyHeader}>
-            <span className={style.historyTitle}>📜 Historial de Parches y Hotfixes</span>
-            <span className={style.historyCount}>{history.length} registros</span>
-          </div>
-          <div className={style.historyChips}>
-            {history.map((item) => {
-              const isSelected = activePatch?.version === item.version;
-              return (
-                <button
-                  key={item.id || item.version}
-                  type="button"
-                  onClick={() => handleSelectVersion(item.version)}
-                  className={`${style.historyChip} ${isSelected ? style.historyChipActive : ""}`}
-                >
-                  <span className={style.historyChipVersion}>{item.version}</span>
-                  {item.tipo === "hotfix" && (
-                    <span className={style.hotfixTag}>HOTFIX</span>
-                  )}
-                  {item.es_actual && (
-                    <span className={style.currentTag}>ACTUAL</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
       {/* Encabezado del Parche Activo */}
       {activePatch ? (
         <>
@@ -612,6 +581,36 @@ const PatchNotesViewer = ({
             ? "Cargando notas del parche..."
             : errorMsg || "Todavía no hay notas de parche publicadas en el historial."}
         </div>
+      )}
+      {/* Barra de Historial de Parches y Hotfixes */}
+      {!isPreview && history.length > 0 && (
+        <section className={style.historyBar} aria-label="Historial de parches y hotfixes">
+          <div className={style.historyHeader}>
+            <span className={style.historyTitle}>📜 Historial de Parches y Hotfixes</span>
+            <span className={style.historyCount}>{history.length} registros</span>
+          </div>
+          <div className={style.historyChips}>
+            {history.map((item) => {
+              const isSelected = activePatch?.version === item.version;
+              return (
+                <button
+                  key={item.id || item.version}
+                  type="button"
+                  onClick={() => handleSelectVersion(item.version)}
+                  className={`${style.historyChip} ${isSelected ? style.historyChipActive : ""}`}
+                >
+                  <span className={style.historyChipVersion}>{item.version}</span>
+                  {item.tipo === "hotfix" && (
+                    <span className={style.hotfixTag}>HOTFIX</span>
+                  )}
+                  {item.es_actual && (
+                    <span className={style.currentTag}>ACTUAL</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
       )}
     </div>
   );
