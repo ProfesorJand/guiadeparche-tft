@@ -2,23 +2,30 @@
 import LayoutMaxWidth from "@layouts/LayoutMaxWidth.astro";
 import { crearJSONSchema } from "@json/schema/crearJSONSchema";
 import PaginaBaseMaxWidth from "@components/TFT/paginas/PaginaBaseMaxWidth.astro";
-import Youtube from "@components/youtube/Youtube.jsx";
 import Cards from "@components/TFT/como-jugar/Cards";
-import { getConstantes } from "src/lib/cache/tftCache.js";
+import PatchNotesViewer from "@components/TFT/PatchNotesViewer.jsx";
+import { getConstantes, getPatchNotes } from "src/lib/cache/tftCache.js";
 import { initialTFT_SET } from "@stores/dataTFT.js";
 
 const constantes = await getConstantes();
-const isCurrentSetPBE = initialTFT_SET === "pbe";
-const currentPatch = isCurrentSetPBE
-  ? (constantes.MetaTFTPatchPBE || constantes.MetaCompVersionPBE || "18.6")
-  : (constantes.MetaTFTPatch || constantes.MetaCompVersion || "18.6");
+const patchData = await getPatchNotes();
+const initialPatch = patchData?.patch || null;
+const initialHistory = Array.isArray(patchData?.history) ? patchData.history : [];
 
-const topTitle = `TFT Patch ${currentPatch}: Notas del Parche`;
+const isCurrentSetPBE = initialTFT_SET === "pbe";
+const fallbackPatch = isCurrentSetPBE
+  ? (constantes.MetaTFTPatchPBE || constantes.MetaCompVersionPBE || "19.1")
+  : (constantes.MetaTFTPatch || constantes.MetaCompVersion || "19.1");
+const currentPatch = initialPatch?.version || fallbackPatch;
+
+const topTitle = initialPatch?.titulo || `TFT Patch ${currentPatch}: Notas del Parche`;
 const lowerTitle = "";
 const title = `${topTitle} | Guía de Parche`;
 
-const description = `Notas del parche ${currentPatch} de Teamfight Tactics explicadas por Jupeson: mejoras a costes 4, buffs a Nidalee, nerfs a Bosqueviejo, aumentos y el nuevo cliente de TFT.`;
-const keywords = `parche tft, tft parche, notas parche tft, parche ${currentPatch} tft, tft patch ${currentPatch}, cambios tft, meta tft, tacticians crown`;
+const description = initialPatch?.resumen_intro
+  ? initialPatch.resumen_intro.slice(0, 158)
+  : `Notas del parche ${currentPatch} de Teamfight Tactics y registro de hotfixes: buffs, nerfs y ajustes a campeones, rasgos, objetos y aumentos explicados por Jupeson.`;
+const keywords = `parche tft, tft parche, notas parche tft, parche ${currentPatch} tft, tft patch ${currentPatch}, hotfix tft, cambios tft, meta tft`;
 const canonical = new URL(Astro.url.pathname, Astro.site || "https://guiadeparche.com").href;
 
 const baseSchema = JSON.parse(
@@ -53,7 +60,7 @@ const currentPath = Astro.url.pathname;
         </div>
       </div>
       <p class="introLead">
-        ¡Hola a todos! Soy <strong>Jupeson</strong> y ya tenemos entre nosotros la <strong>versión {currentPatch} de Teamfight Tactics</strong>, la versión oficial en la que se disputará el torneo más importante de todo el set: la <strong>Tactician's Crown</strong>. El objetivo principal que buscó el equipo de balance liderado por <strong>Truexy</strong> para esta actualización es buffear las unidades de <strong>coste 4</strong> para potenciar las composiciones de subir rápido a nivel 8 y abrir opciones flexibles en el meta. Además de los ajustes a campeones y aumentos, esta actualización marca un hito histórico con el lanzamiento del <strong>cliente independiente de TFT</strong>. ¡Acompañame a repasar lo más relevante y mis predicciones para que rompas tus partidas!
+        Consulta todos los <strong>buffs, nerfs y ajustes</strong> del <strong>parche {currentPatch} de Teamfight Tactics</strong> y navega el historial completo de parches y hotfixes con cada cambio agrupado por campeón, habilidad, rasgo, objeto y aumento.
       </p>
     </div>
 
@@ -62,148 +69,14 @@ const currentPath = Astro.url.pathname;
     </div>
 
     <div slot="bodyContainerMid" class="patchBodyContent">
-      <!-- Video Playlist de Análisis del Parche -->
-      <section class="patchVideoSection">
-        <div class="videoWrapper">
-          <Youtube
-            src={"https://youtube.com/playlist?list=PLxRnNvReiLMHHtPFxG2tCBzNCrIz_-rnq&si=JutNo4TolaIizyoa"}
-            client:only="react"
-          />
-        </div>
-      </section>
+      <!-- Visor Dinámico de Notas del Parche e Historial -->
+      <PatchNotesViewer
+        initialPatch={initialPatch}
+        initialHistory={initialHistory}
+        client:load
+      />
 
-      <!-- 1. Composiciones de Coste 4 -->
-      <article class="patchCard">
-        <header class="patchCardHeader">
-          <span class="patchNumberBadge">01</span>
-          <h2>Composiciones de Coste 4: El regreso del AP Flex y tanques solitarios</h2>
-        </header>
-        <p class="patchText">
-          Uno de los enfoques centrales del parche {currentPatch} es devolverle protagonismo a las mesas flexibles de nivel 8. Para lograrlo, varias fichas de coste 4 y tanques clave recibieron mejoras directas:
-        </p>
-        <ul class="patchList">
-          <li>
-            <strong>Malphite:</strong> Recibe un buff muy necesario tanto en la tasa de poder de habilidad de su escudo (pasa a <strong>750/925/2000</strong> de AP) como en el daño de su habilidad (aumenta de <strong>40/60/2000</strong> a <strong>100/150/2000</strong> de AP). En mi opinión, Malphite estaba en un muy mal lugar en el meta, pero esta mejora le permite volver a ser un excelente tanque solitario al frente en composiciones de <strong>Espina Negra (Blackthorn)</strong> o junto a Soraka y Lux en juego tardío.
-          </li>
-          <li>
-            <strong>Guardián Azul:</strong> La tasa de vida de su escudo sube del <strong>10% al 12%</strong>. Al ser el tanque default en composiciones flexibles de poder de habilidad, este incremento hace que escalar con objetos de vida como <strong>Armadura de Warmog</strong> rinda muchísimo mejor.
-          </li>
-        </ul>
-      </article>
-
-      <!-- 2. Cuidado con la Puma -->
-      <article class="patchCard">
-        <header class="patchCardHeader">
-          <span class="patchNumberBadge">02</span>
-          <h2>Cuidado con la Puma: El buff "peligroso" a Nidalee</h2>
-        </header>
-        <p class="patchText">
-          Considero que la mejora a <strong>Nidalee</strong> es una de las más delicadas y potencialmente peligrosas de toda la versión. Nidalee no estaba mal en el meta, pero con estos ajustes en ambas formas va a estar en el radar de todo el mundo:
-        </p>
-        <ul class="patchList">
-          <li>
-            <strong>Forma de daño de ataque (AD):</strong> Su curación aumenta a <strong>325/550/2000</strong> y el daño adicional en su tercer lanzamiento pasa del <strong>125% al 140%</strong>. Esto le da mucha mayor supervivencia frente a composiciones de línea trasera como Ahri y Zyra.
-          </li>
-          <li>
-            <strong>Forma de poder de habilidad (AP):</strong> Su daño de ataque potenciado sube a <strong>195/295/2000</strong> y el daño de su tercer ataque alcanza <strong>350/525/3000</strong>.
-          </li>
-        </ul>
-        <div class="patchHighlightBox">
-          <p>
-            💡 <strong>Opinión de Jupeson:</strong> En los torneos regionales ya se empezaba a ver a Nidalee acompañando a Aphelios o Sivir. Con estas mejoras, preveo que mesas como <strong>Sivir / Nidalee</strong> o <strong>Aphelios / Nidalee</strong> se convertirán en dos de las opciones <strong>Tier 1</strong> más disputadas del parche.
-          </p>
-        </div>
-      </article>
-
-      <!-- 3. Sinergias Verticales -->
-      <article class="patchCard">
-        <header class="patchCardHeader">
-          <span class="patchNumberBadge">03</span>
-          <h2>Sinergias Verticales: Nerf a Bosqueviejo (9) y buffs a Floración y Aluxe</h2>
-        </header>
-        <p class="patchText">
-          El balance de las sinergias busca premiar el juego vertical pero corregir los picos extremos de poder:
-        </p>
-        <ul class="patchList">
-          <li>
-            <strong>Bosqueviejo:</strong> La vertical de <strong>Bosqueviejo (9)</strong> estaba completamente rota si lograbas conseguir el emblema. Para ajustar su poder, se reduce la vida adicional del equipo del <strong>25% al 10%</strong>.
-          </li>
-          <li>
-            <strong>Floración:</strong> Se mejora la vertical para recompensar a quienes jueguen el rasgo al máximo con emblemas, aumentando su Daño de Ataque y Poder de Habilidad en los tramos superiores (hasta <strong>65%</strong>).
-          </li>
-          <li>
-            <strong>Aluxe:</strong> Se incrementa el AD y AP del <strong>Aluxón a distancia</strong> (pasa de <strong>15/28/33%</strong> a <strong>15/30/38%</strong>), lo que le da mayor valor a la línea trasera sin necesidad de reforjar emblemas.
-          </li>
-        </ul>
-      </article>
-
-      <!-- 4. Juego Temprano y Rerrolls -->
-      <article class="patchCard">
-        <header class="patchCardHeader">
-          <span class="patchNumberBadge">04</span>
-          <h2>Juego Temprano y Rerrolls: Kobuko, Rek'Sai y Lóbrego al rescate</h2>
-        </header>
-        <p class="patchText">
-          Para enriquecer la variedad de salidas en las primeras fases del juego, varias fichas de coste 1 y 2 recibieron mejoras de sostenimiento y daño:
-        </p>
-        <ul class="patchList">
-          <li>
-            <strong>Kobuko y Rek'Sai:</strong> Kobuko aumenta la curación de su hechizo a <strong>300/350/550</strong> y Rek'Sai mejora su curación en 2 y 3 estrellas a <strong>16 y 24</strong>. Esto fortalece las aperturas de peleadores en el juego temprano y eleva el piso de poder de composiciones de rerroll como Teemo o Veigar.
-          </li>
-          <li>
-            <strong>Lóbrego:</strong> Su ataque potenciado a 3 estrellas aumenta de <strong>160 a 180 de AD</strong>. Esto abre la puerta a jugar la composición de rerroll de coste 2 junto a <strong>Warwick</strong>, una alternativa poco explotada que ahora gana mucha fuerza si te dan los componentes adecuados.
-          </li>
-        </ul>
-      </article>
-
-      <!-- 5. Aumentos y Elementales -->
-      <article class="patchCard">
-        <header class="patchCardHeader">
-          <span class="patchNumberBadge">05</span>
-          <h2>Aumentos y Elementales: Reajustes en la economía del meta</h2>
-        </header>
-        <ul class="patchList">
-          <li>
-            <strong>Agigantar:</strong> Recibe un nerf en el bono de AD y AP para las hadas, bajando del <strong>50% al 35%</strong>.
-          </li>
-          <li>
-            <strong>Incomparable (On Rival):</strong> El aumento específico del dúo <strong>Rengar y Kha'Zix</strong> recibe un buff importante: la curación compartida de Rengar sube al <strong>50%</strong> y el maná compartido de Kha'Zix al <strong>70%</strong>.
-          </li>
-          <li>
-            <strong>Carrito de Curiosidades (Curio Car):</strong> El costo de los emblemas aumenta de <strong>15 a 17 de oro</strong>. Mi recomendación táctica: <strong>comprá el emblema únicamente si es determinante para cerrar la condición de victoria de tu mesa</strong>; si es solo un emblema secundario, no vale la pena el gasto de oro.
-          </li>
-          <li>
-            <strong>Camino Medio:</strong> Su costo base sube de <strong>4 a 5 de oro</strong> y el costo de mejora aumenta a <strong>4 de oro</strong>.
-          </li>
-        </ul>
-      </article>
-
-      <!-- 6. Nuevo Cliente Independiente -->
-      <article class="patchCard">
-        <header class="patchCardHeader">
-          <span class="patchNumberBadge">06</span>
-          <h2>Nuevo Cliente Independiente de TFT y Recompensas del Set 19</h2>
-        </header>
-        <p class="patchText">
-          Con la versión {currentPatch} se lanza oficialmente la primera iteración del <strong>cliente independiente de TFT</strong>. A partir del Set 19 (versión 19.1), los elementos estéticos como minileyendas y gestos se desarrollarán en motores separados respecto a League of Legends.
-        </p>
-        <p class="patchText">
-          Para agradecer la paciencia de la comunidad durante esta transición, Riot incluirá <strong>misiones de agradecimiento</strong> al iniciar el Set 19:
-        </p>
-        <ul class="patchList rewardsList">
-          <li>
-            <strong>Jugar 1 partida del Set 19:</strong> Otorga <strong>500 Piezas del Tesoro</strong>.
-          </li>
-          <li>
-            <strong>Jugar 20 partidas del Set 19:</strong> Otorga un <strong>Chibi Mítico aleatorio</strong> (mediante una pieza de canje para una tienda exclusiva de chibis).
-          </li>
-          <li>
-            Quienes hayan adquirido un estratega o arena mítica antes de la versión 18.7 recibirán <strong>2 Medallones Míticos</strong>.
-          </li>
-        </ul>
-      </article>
-
-      <!-- 7. CTA Final -->
+      <!-- CTA Final -->
       <section class="ctaPatchSection">
         <div class="ctaCard">
           <div class="ctaHeader">

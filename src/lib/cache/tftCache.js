@@ -7,6 +7,7 @@ import {
   querySetDataFromMysql,
   queryLastUpdateFromMysql,
   queryExcludedSeoRulesFromMysql,
+  queryPatchNotesFromMysql,
 } from './mysqlBuildReader.js';
 
 export const FETCH_HEADERS = {
@@ -554,5 +555,44 @@ export function isPathExcludedBySeoRules(pathname = '/', rules = []) {
     }
     return cleanPath === cleanPattern || cleanPath.startsWith(cleanPattern + '/');
   });
+}
+
+let patchNotesBuildCache = null;
+export async function getPatchNotes() {
+  if (patchNotesBuildCache) return patchNotesBuildCache;
+
+  if (hasMysqlEnv()) {
+    const mysqlData = await queryPatchNotesFromMysql();
+    if (mysqlData) {
+      patchNotesBuildCache = mysqlData;
+      return patchNotesBuildCache;
+    }
+  }
+
+  try {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+    const res = await fetch('https://api.guiadeparche.com/tft/patch_notes.php', {
+      headers: FETCH_HEADERS,
+      signal: controller ? controller.signal : undefined,
+    });
+    if (timer) clearTimeout(timer);
+
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.success) {
+        patchNotesBuildCache = {
+          patch: json.patch || null,
+          history: Array.isArray(json.history) ? json.history : [],
+        };
+        return patchNotesBuildCache;
+      }
+    }
+  } catch (err) {
+    console.warn('⚠️ No se pudieron cargar las notas de parche en build:', err.message);
+  }
+
+  patchNotesBuildCache = { patch: null, history: [] };
+  return patchNotesBuildCache;
 }
 
