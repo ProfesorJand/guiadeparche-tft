@@ -15,23 +15,29 @@ const menusIzquierda = [
   {
     nombre:"TFT Meta Comps",
     link:"/tft/meta-comps-tier-list-teamfight-tactics/",
-    linkPrincipal:"tft",
-    // submenus:allCompsPBE.map((comp)=>{
-    //   return {
-    //     nombre:comp.nombre,
-    //     link:`/tft/meta-comps-tier-list-teamfight-tactics/${comp.urlSEO}/`,
-    //   }
-    // })
+    linkPrincipal:"tft"
   },
   {
     nombre:"Aprender TFT",
     link:"/tft/como-jugar/",
-    linkPrincipal:"tft"
+    linkPrincipal:"tft",
+    submenus: [
+      { nombre: "Guía Desde Cero", link: "/tft/como-jugar/desde-cero/" },
+      { nombre: "Economía en TFT", link: "/tft/como-jugar/economia/" },
+      { nombre: "Elegir Composición", link: "/tft/como-jugar/elegir-composicion/" },
+      { nombre: "Guía de Objetos", link: "/tft/como-jugar/objetos/" },
+      { nombre: "Posicionamiento", link: "/tft/como-jugar/posicionamiento/" },
+      { nombre: "Diccionario TFT", link: "/tft/como-jugar/diccionario/" },
+    ],
   },
   {
     nombre:"Set 19",
     link:"/tft/set/19",
-    linkPrincipal:"tft"
+    linkPrincipal:"tft",
+    submenus: [
+      { nombre: "Todo del set", link: "/tft/set/19" },
+      { nombre: "Parche", link: "/tft/patch/" },
+    ],
   },
   // {
   //   nombre:"Set 20",
@@ -129,7 +135,7 @@ const menus = [
     <div class="menuContainer">
       {
         menusIzquierda.map((menu) => {
-          return <Menu linkPrincipal={menu.linkPrincipal} link={menu.link} img={menu.img} nombre={menu.nombre} submenus={menu?.submenus} img={menu.img} onlyAdmin={menu.onlyAdmin} client:only="react" />;
+          return <Menu linkPrincipal={menu.linkPrincipal} link={menu.link} img={menu.img} nombre={menu.nombre} submenus={menu?.submenus} onlyAdmin={menu.onlyAdmin} client:load />;
         })
       }
       <!-- <UserMenu client:only="react" /> -->
@@ -153,7 +159,7 @@ const menus = [
       <MasterPlanMobileMenu client:only="react" />
       {
         menusIzquierda.map((menu) => {
-          return <Menu linkPrincipal={menu.linkPrincipal} link={menu.link} nombre={menu.nombre} img={menu.img}  />;
+          return <Menu linkPrincipal={menu.linkPrincipal} link={menu.link} nombre={menu.nombre} img={menu.img} submenus={menu?.submenus} isMobile={true} client:load />;
         })
       }
     </div>
@@ -185,17 +191,21 @@ const menus = [
     position:fixed;
     top:0;
     right:0;
-    width: 70%;
-    max-width: 300px;
-    height: 100vh;
+    width: 75%;
+    max-width: 320px;
+    height: 100%;
+    max-height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: stretch;
     z-index: 99;
     background-color: var(--bg-main-secondary);
-    padding: 0px 10px;
+    padding: 0px 14px 24px;
     gap: 10px;
     box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+    box-sizing: border-box;
   }
   .sideMenu.hide {
     display: none !important;
