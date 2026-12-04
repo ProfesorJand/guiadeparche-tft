@@ -652,3 +652,87 @@
   width:calc((100% - (10px *2)) / 3);
   aspect-ratio: 1 / 1;
 }
+
+/* ==================== DUPLICADOR DE COMPOSICIONES (MODO CREAR) ==================== */
+.duplicateBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(56, 182, 255, 0.08);
+  border: 1px solid rgba(56, 182, 255, 0.3);
+}
+
+.duplicateHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.duplicateTitle {
+  font-size: 13px;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+
+.duplicateHint {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.duplicateControls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.duplicateSelect {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  background: #141827;
+  color: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.duplicateBtn {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: none;
+  background: var(--color-text-highlight, #38b6ff);
+  color: #0b1120;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.duplicateBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.duplicateNotice {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+@media only screen and (max-width: 900px) {
+  .duplicateControls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .duplicateBtn {
+    width: 100%;
+  }
+}

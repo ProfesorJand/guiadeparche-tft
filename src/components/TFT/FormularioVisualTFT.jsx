@@ -23,9 +23,34 @@ import Tooltip from "@components/tooltips";
 
 // -1. Datos Básicos
 import localStyle from "./css/FormularioVisualTFT.module.css";
-const DatosBasicosVisual = ({ gruposSalidasEarly }) => {
+const DatosBasicosVisual = ({
+  gruposSalidasEarly,
+  isCreateMode = false,
+  existingCompos = [],
+  loadingExistingCompos = false,
+  onDuplicateFromComp,
+  duplicatedFromName = "",
+}) => {
   const comp = useStore(datosCompos);
   const currentVersion = useStore(versionTFT);
+  const [selectedSourceId, setSelectedSourceId] = useState("");
+
+  const handleDuplicateClick = () => {
+    if (!selectedSourceId || !onDuplicateFromComp) return;
+    const source = existingCompos.find((c) => String(c.id) === String(selectedSourceId));
+    if (!source) return;
+    const hasCurrentData = Boolean((comp.nombre || "").trim() || (comp.urlSEO || "").trim());
+    if (
+      hasCurrentData &&
+      !window.confirm(
+        `Esto reemplazará los campos actuales del formulario con una copia de "${source.nombre}" (sin ID ni URL). ¿Continuar?`
+      )
+    ) {
+      return;
+    }
+    onDuplicateFromComp(source);
+  };
+
   return (
     <div className={`${style.cBoxTitleInfo} ${localStyle.styleBox1}`}>
       <span className={style.tBox}>Datos Básicos</span>
@@ -57,6 +82,52 @@ const DatosBasicosVisual = ({ gruposSalidasEarly }) => {
             {`Set ${currentVersion === 'pbe' ? setNumberPBE : setNumberLatest}`}
           </span>
         </div>
+
+      {/* Selector para duplicar una composición existente como plantilla base (solo en modo Crear) */}
+      {isCreateMode && (
+        <div className={localStyle.duplicateBox}>
+          <div className={localStyle.duplicateHeader}>
+            <span className={localStyle.duplicateTitle}>
+              📋 Duplicar desde una composición existente
+            </span>
+            <span className={localStyle.duplicateHint}>
+              Copia tablero, niveles, ítems y aumentos sin copiar el ID ni la URL.
+            </span>
+          </div>
+          <div className={localStyle.duplicateControls}>
+            <select
+              value={selectedSourceId}
+              onChange={(e) => setSelectedSourceId(e.target.value)}
+              className={localStyle.duplicateSelect}
+              disabled={loadingExistingCompos}
+            >
+              <option value="">
+                {loadingExistingCompos
+                  ? "Cargando composiciones del set..."
+                  : `-- Seleccionar composición base (${existingCompos.length}) --`}
+              </option>
+              {existingCompos.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {`[Tier ${c.tier || "?"}] ${c.nombre || c.titulo || "Sin nombre"}${c.ocultar ? " (Oculta)" : ""}`}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleDuplicateClick}
+              disabled={!selectedSourceId}
+              className={localStyle.duplicateBtn}
+            >
+              Duplicar como base
+            </button>
+          </div>
+          {duplicatedFromName && (
+            <div className={localStyle.duplicateNotice}>
+              ✅ Duplicada desde <strong>{duplicatedFromName}</strong> (nuevo ID limpio y URL vacía). Recuerda cambiar el <strong>Nombre</strong> y asignar una <strong>URL única</strong> antes de guardar.
+            </div>
+          )}
+        </div>
+      )}
 
       <div className={style.cBoxRow}>
           
@@ -1933,6 +2004,172 @@ export default function FormularioVisualTFT({
 
   const targetSet = currentVersion === "pbe" ? setNumberPBE : setNumberLatest;
   const [gruposSalidasEarly, setGruposSalidasEarly] = useState([]);
+  const [existingCompos, setExistingCompos] = useState([]);
+  const [loadingExistingCompos, setLoadingExistingCompos] = useState(false);
+  const [duplicatedFromName, setDuplicatedFromName] = useState("");
+  const isCreateMode = !compo?.id;
+
+  // Cargar composiciones existentes del set activo para ofrecer duplicación rápida en modo Crear
+  useEffect(() => {
+    if (!isCreateMode) return;
+    let cancelled = false;
+    const fetchExisting = async () => {
+      setLoadingExistingCompos(true);
+      try {
+        const res = await fetch("https://api.guiadeparche.com/tft/composicionesBD.php");
+        if (!res.ok) return;
+        const json = await res.json();
+        const list = Array.isArray(json?.data) ? json.data : [];
+        const tierRank = { S: 0, A: 1, B: 2, C: 3 };
+        const filtered = list
+          .filter((c) => !c.set_number || String(c.set_number) === String(targetSet))
+          .sort((a, b) => {
+            const ta = tierRank[a.tier] ?? 9;
+            const tb = tierRank[b.tier] ?? 9;
+            if (ta !== tb) return ta - tb;
+            return (a.nombre || "").localeCompare(b.nombre || "");
+          });
+        if (!cancelled) setExistingCompos(filtered);
+      } catch (err) {
+        console.warn("No se pudieron cargar composiciones existentes para duplicar:", err);
+      } finally {
+        if (!cancelled) setLoadingExistingCompos(false);
+      }
+    };
+    fetchExisting();
+    return () => {
+      cancelled = true;
+    };
+  }, [isCreateMode, targetSet]);
+
+  const buildMappedCompoState = (sourceComp, { isDuplicate = false } = {}) => {
+    // Copia profunda para evitar mutar referencias compartidas con la composición original
+    const cloned = JSON.parse(JSON.stringify(sourceComp || {}));
+    const baseName = cloned.nombre || cloned.titulo || "";
+
+    return {
+      id: isDuplicate ? null : cloned.id,
+      version: isDuplicate ? currentVersion : cloned.version,
+      ocultar: isDuplicate
+        ? false
+        : cloned.ocultar === 1 ||
+          cloned.ocultar === "1" ||
+          cloned.ocultar === true ||
+          cloned.ocultar === "true" ||
+          cloned.isHide === "true" ||
+          cloned.isHide === true,
+      nombre: isDuplicate ? (baseName ? `${baseName} (Copia)` : "") : baseName,
+      tier: cloned.tier || "S",
+      tierExtra: cloned.tierExtra || "N/A",
+      posicion: cloned.posicion || 1,
+      dificultad: dificultades.Es.includes(cloned.dificultad)
+        ? cloned.dificultad
+        : cloned.dificultad === "Easy"
+          ? "Facil"
+          : cloned.dificultad === "Medium"
+            ? "Medio"
+            : cloned.dificultad === "Hard"
+              ? "Dificil"
+              : dificultades.Es[0],
+      categoria: cloned.categoria || cloned.shadowCategory || categorias.Es[1],
+      campeonMeta: cloned.campeonMeta || {
+        apiNameCampeon: cloned.campeonTierList?.apiName || "",
+        apiNameItemsDelCampeon: cloned.champItem?.map((item) => item.apiName) || [],
+        estrellas: cloned.estrellas || cloned.champ3Stars ? 3 : 1,
+        aumento: cloned?.augmentTierList?.[0]?.apiName,
+        emblema: cloned?.champTrait?.[0]?.apiName,
+      },
+      tipoDeDano: cloned.tipoDeDano || dañoTipo.Es[0],
+      niveles: (cloned.niveles || []).map((nivel) => ({
+        ...nivel,
+        campeones: (nivel.campeones || []).filter((c) => c && c.apiNameCampeon !== ""),
+      })),
+      itemsPrio: (cloned.itemsPrio || (cloned?.carouselItems ? Object.values(cloned.carouselItems) : [])).map((item) => {
+        if (typeof item === "object" && item !== null) {
+          return {
+            apiName: item.apiName || "",
+            op: !!item.op,
+          };
+        }
+        return {
+          apiName: item || "",
+          op: false,
+        };
+      }),
+      itemsPrioTanque: (cloned.itemsPrioTanque || []).map((item) => {
+        if (typeof item === "object" && item !== null) {
+          return {
+            apiName: item.apiName || "",
+            op: !!item.op,
+          };
+        }
+        return {
+          apiName: item || "",
+          op: false,
+        };
+      }),
+      posicionamiento: cloned.posicionamiento,
+      tipSEO: cloned.tipSEO || cloned.tipSeo || "",
+      url: isDuplicate ? "" : cloned.url || "",
+      urlSEO: isDuplicate ? "" : cloned.urlSEO || cloned.urlSeo || cloned.compUrl || "",
+      condicionVictoria: cloned.condicionVictoria || "",
+      campeonesEarly:
+        cloned.campeonesEarly ||
+        (cloned?.boardInfo?.early?.data
+          ? Object.values(cloned.boardInfo.early.data).map((champ) => ({
+              apiNameCampeon: JSON.parse(champ.dataCampeon.campeon).apiName,
+              apiNameItemsDelCampeon: champ.dataItem || [],
+            }))
+          : []),
+      dioses: cloned.dioses || [],
+      bestBuild: (() => {
+        const compSetKey = String(cloned.set_number || targetSet);
+        const setMap = ($itemizacionPorSet.get() || {})[compSetKey] || {};
+        const rawBest =
+          cloned.bestBuild?.map((b) => ({
+            apiNameCampeon: b.apiNameCampeon,
+            apiNameItemsBisDelCampeon:
+              b.apiNameItemsBisDelCampeon ||
+              (b.apiNameItemsDelCampeon ? [b.apiNameItemsDelCampeon.slice(0, 3)] : [["", "", ""]]),
+            apiNameItemsSpecialBisDelCampeon: b.apiNameItemsSpecialBisDelCampeon || [["", "", ""]],
+          })) || [];
+        return filterDeletedCombosFromBestBuild(rawBest, setMap).map((b) => ({
+          ...b,
+          apiNameItemsBisDelCampeon: b.apiNameItemsBisDelCampeon?.length
+            ? b.apiNameItemsBisDelCampeon
+            : [["", "", ""]],
+          apiNameItemsSpecialBisDelCampeon: b.apiNameItemsSpecialBisDelCampeon?.length
+            ? b.apiNameItemsSpecialBisDelCampeon
+            : [["", "", ""]],
+        }));
+      })(),
+      condiciones: cloned.condiciones || cloned.condicion || [],
+      condicion: cloned.condicion || [],
+      aumentos: cloned.aumentos?.every((item) => typeof item === "object")
+        ? cloned.aumentos.map((aument) => ({
+            apiNameGrande: aument.apiName || aument.apiNameGrande,
+            apiNamePequeno: aument.apiNamePequeno,
+            early: aument.early,
+            midLate: aument.midLate,
+            op: aument.op,
+            tier: aument.tier,
+          }))
+        : cloned.aumentos || [],
+      encuentros: cloned.encuentros || [],
+      mejoresItems: cloned.mejoresItems,
+      proTip: cloned.proTip || {},
+      salidasEarly: cloned.salidasEarly,
+      racha: cloned.racha,
+      planB: cloned.planB || [],
+      videosYoutube: isDuplicate ? [] : cloned.videosYoutube || [],
+    };
+  };
+
+  const handleDuplicateFromComp = (sourceComp) => {
+    if (!sourceComp) return;
+    actualizarComposicionTFT(buildMappedCompoState(sourceComp, { isDuplicate: true }));
+    setDuplicatedFromName(sourceComp.nombre || sourceComp.titulo || "Composición");
+  };
 
   const fetchGruposSalidasEarly = async () => {
     try {
@@ -1976,97 +2213,10 @@ export default function FormularioVisualTFT({
 
   useEffect(() => {
     if (Object.keys(compo).length) {
-      actualizarComposicionTFT({
-        id: compo.id,
-        version: compo.version,
-        ocultar: compo.ocultar === 1 || compo.ocultar === "1" || compo.ocultar === true || compo.ocultar === "true" || compo.isHide === "true" || compo.isHide === true,
-        nombre: compo.nombre || compo.titulo || "",
-        tier: compo.tier || "S",
-        tierExtra: compo.tierExtra || "N/A",
-        posicion: compo.posicion || 1,
-        dificultad: dificultades.Es.includes(compo.dificultad) ? compo.dificultad : compo.dificultad === "Easy" ? "Facil" : compo.dificultad === "Medium" ? "Medio" : compo.dificultad === "Hard" ? "Dificil" : dificultades.Es[0],
-        categoria: compo.categoria || compo.shadowCategory || categorias.Es[1],
-        campeonMeta: compo.campeonMeta || {
-          apiNameCampeon: compo.campeonTierList?.apiName || "",
-          apiNameItemsDelCampeon: compo.champItem?.map(item => item.apiName) || [],
-          estrellas: compo.estrellas || compo.champ3Stars ? 3 : 1,
-          aumento: compo?.augmentTierList?.[0]?.apiName,
-          emblema: compo?.champTrait?.[0]?.apiName
-        },
-        tipoDeDano: compo.tipoDeDano || dañoTipo.Es[0],
-        niveles: (compo.niveles || []).map(nivel => ({
-          ...nivel,
-          campeones: (nivel.campeones || []).filter(c => c && c.apiNameCampeon !== "")
-        })),
-        itemsPrio: (compo.itemsPrio || (compo?.carouselItems ? Object.values(compo.carouselItems) : [])).map(item => {
-          if (typeof item === 'object' && item !== null) {
-            return {
-              apiName: item.apiName || "",
-              op: !!item.op
-            };
-          }
-          return {
-            apiName: item || "",
-            op: false
-          };
-        }),
-        itemsPrioTanque: (compo.itemsPrioTanque || []).map(item => {
-          if (typeof item === 'object' && item !== null) {
-            return {
-              apiName: item.apiName || "",
-              op: !!item.op
-            };
-          }
-          return {
-            apiName: item || "",
-            op: false
-          };
-        }),
-        posicionamiento: compo.posicionamiento,
-        tipSEO: compo.tipSEO || compo.tipSeo || "",
-        urlSEO: compo.urlSEO || compo.urlSeo || compo.compUrl || "",
-        campeonesEarly: compo.campeonesEarly || (compo?.boardInfo?.early?.data ? Object.values(compo.boardInfo.early.data).map(champ => {
-          return {
-            apiNameCampeon: JSON.parse(champ.dataCampeon.campeon).apiName,
-            apiNameItemsDelCampeon: champ.dataItem || []
-          };
-        }) : []),
-        dioses: compo.dioses || [],
-        bestBuild: (() => {
-          const compSetKey = String(compo.set_number || targetSet);
-          const setMap = ($itemizacionPorSet.get() || {})[compSetKey] || {};
-          const rawBest = compo.bestBuild?.map(b => ({
-            apiNameCampeon: b.apiNameCampeon,
-            apiNameItemsBisDelCampeon: b.apiNameItemsBisDelCampeon || (b.apiNameItemsDelCampeon ? [b.apiNameItemsDelCampeon.slice(0, 3)] : [["", "", ""]]),
-            apiNameItemsSpecialBisDelCampeon: b.apiNameItemsSpecialBisDelCampeon || [["", "", ""]]
-          })) || [];
-          return filterDeletedCombosFromBestBuild(rawBest, setMap).map(b => ({
-            ...b,
-            apiNameItemsBisDelCampeon: b.apiNameItemsBisDelCampeon?.length ? b.apiNameItemsBisDelCampeon : [["", "", ""]],
-            apiNameItemsSpecialBisDelCampeon: b.apiNameItemsSpecialBisDelCampeon?.length ? b.apiNameItemsSpecialBisDelCampeon : [["", "", ""]]
-          }));
-        })(),
-        condiciones: compo.condiciones || compo.condicion || [],
-        condicion: compo.condicion || [],
-        aumentos: compo.aumentos?.every(item => typeof item === 'object') ? compo.aumentos.map(aument => {
-          return {
-            apiNameGrande: aument.apiName || aument.apiNameGrande,
-            apiNamePequeno: aument.apiNamePequeno,
-            early: aument.early,
-            midLate: aument.midLate,
-            op: aument.op,
-            tier: aument.tier
-          };
-        }) : compo.aumentos || [],
-        encuentros: compo.encuentros || [],
-        mejoresItems: compo.mejoresItems,
-        proTip: compo.proTip || {},
-        salidasEarly:compo.salidasEarly,
-        racha:compo.racha,
-        planB: compo.planB || [],
-      });
+      actualizarComposicionTFT(buildMappedCompoState(compo, { isDuplicate: false }));
     } else {
       reiniciarComposicionTFT();
+      setDuplicatedFromName("");
     }
   }, [compo.id]);
   function generadorID() {
@@ -2079,6 +2229,11 @@ export default function FormularioVisualTFT({
   const guardarComposicion = async () => {
     try {
       const targetSet = currentVersion === "latest" ? setNumberLatest : setNumberPBE;
+      const cleanUrl = (comp.urlSEO || "").toLowerCase().trim();
+      if (!cleanUrl) {
+        alert("Debes ingresar una URL de la Composición antes de guardar.");
+        return;
+      }
       
       // 1. Chequear si la URL ya existe en otra composición
       const resCheck = await fetch("https://api.guiadeparche.com/tft/composicionesBD.php");
@@ -2155,7 +2310,14 @@ export default function FormularioVisualTFT({
       <div className={localStyle.styleBox75}>
         <div className={`${style.cardsMPCompContainer} ${localStyle.styleBox76}`}>
           <div className={style.cBoxRow}>
-            <DatosBasicosVisual gruposSalidasEarly={gruposSalidasEarly} />
+            <DatosBasicosVisual
+              gruposSalidasEarly={gruposSalidasEarly}
+              isCreateMode={isCreateMode}
+              existingCompos={existingCompos}
+              loadingExistingCompos={loadingExistingCompos}
+              onDuplicateFromComp={handleDuplicateFromComp}
+              duplicatedFromName={duplicatedFromName}
+            />
           </div>
           <div className={style.cBoxRow}>
             <CampeonMetaVisual />
