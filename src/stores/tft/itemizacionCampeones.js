@@ -259,3 +259,6 @@ export const syncItemizacionFromComp = async (setNumber, bestBuild = []) => {
 
   return data;
 };
+
+// Reutilizado por el importador de MetaTFT (FormularioVisualTFT)
+export { getAuthHeaders as getItemizacionAuthHeaders, getAdminEmail as getItemizacionAdminEmail };
