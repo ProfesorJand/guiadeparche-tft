@@ -2,7 +2,9 @@ import React, { useState, useEffect } from "react";
 import style from "./master-plan/css/InfografiaMPTFT.module.css";
 import styleForm from "./css/FormularioCrearCompoTFT.module.css";
 import { dataTFTAllAugments, dataTFTAllItems, dataTFTChampions, dataTFTTraits, versionTFT, swapVersionTFT, setNumberLatest, setNumberPBE, AllCraftableItems } from "@stores/dataTFT";
-import { $itemizacionPorSet, loadItemizacionBySet, syncItemizacionFromComp } from "@stores/tft/itemizacionCampeones";
+import { $itemizacionPorSet, loadItemizacionBySet, syncItemizacionFromComp, getItemizacionAuthHeaders } from "@stores/tft/itemizacionCampeones";
+import { atom } from "nanostores";
+import { METATFT_CATEGORIES, METATFT_DEFAULTS, METATFT_RANK_OPTIONS, applyMetaTFTToBestBuild, fetchMetaTFTBuilds, getStoredMetaTFTSource, isMetaTFTExplorerUrl } from "@utils/metaTFTBuilds";
 import { buildCraftableApiSet, deriveMejoresItemsFromBestBuild, filterDeletedCombosFromBestBuild, findChampionItemizacion, normalizeTriplet } from "@utils/tftItemClassifier";
 import { useStore } from "@nanostores/react";
 import ImgItem from "./ImgItem";
@@ -23,6 +25,10 @@ import Tooltip from "@components/tooltips";
 
 // -1. Datos Básicos
 import localStyle from "./css/FormularioVisualTFT.module.css";
+
+// Si está desactivado, las filas de Mejores Builds importadas desde MetaTFT se guardan SOLO en la composición
+// (no se copian a Admin > TFT > Itemización Campeones al guardar).
+const $metaTFTSyncGlobal = atom(false);
 const DatosBasicosVisual = ({
   gruposSalidasEarly,
   isCreateMode = false,
@@ -1813,8 +1819,188 @@ const BestBuildYMejoresItemsVisual = () => {
     handleMejoresItemsUpdate(newMejoresItems);
   };
 
+  // ---------------- Importar builds desde MetaTFT ----------------
+  const storedMetaSource = getStoredMetaTFTSource(bestBuild);
+  const syncGlobal = useStore($metaTFTSyncGlobal);
+  const [metaUrl, setMetaUrl] = useState(storedMetaSource?.url || "");
+  const [metaMinCount, setMetaMinCount] = useState(storedMetaSource?.minCount ?? METATFT_DEFAULTS.minCount);
+  const [metaDays, setMetaDays] = useState(storedMetaSource?.days ?? METATFT_DEFAULTS.days);
+  const [metaMinRank, setMetaMinRank] = useState(storedMetaSource?.minRank || METATFT_DEFAULTS.minRank);
+  const [metaLoading, setMetaLoading] = useState(false);
+  const [metaMensajes, setMetaMensajes] = useState([]);
+  const [metaStatsAbiertas, setMetaStatsAbiertas] = useState({});
+
+  // Al abrir una compo existente para editar, precargar la última URL / Min Count usados
+  useEffect(() => {
+    if (!storedMetaSource) return;
+    setMetaUrl((prev) => prev || storedMetaSource.url || "");
+    if (storedMetaSource.minCount) setMetaMinCount(storedMetaSource.minCount);
+    if (storedMetaSource.days) setMetaDays(storedMetaSource.days);
+    if (storedMetaSource.minRank) setMetaMinRank(storedMetaSource.minRank);
+  }, [storedMetaSource?.fetchedAt]);
+
+  const importarDesdeMetaTFT = async () => {
+    const url = metaUrl.trim();
+    if (!isMetaTFTExplorerUrl(url)) {
+      setMetaMensajes(["Pegá una URL del Data Explorer de MetaTFT (https://www.metatft.com/explorer?tab=builds...)."]);
+      return;
+    }
+    const champions = [...new Set(bestBuild.map((b) => b?.apiNameCampeon).filter(Boolean))];
+    if (champions.length === 0) {
+      setMetaMensajes(['Primero añadí y seleccioná los campeones con "+ Añadir Campeón a Best Build".']);
+      return;
+    }
+
+    setMetaLoading(true);
+    setMetaMensajes([]);
+    try {
+      const response = await fetchMetaTFTBuilds(
+        { url, champions, setNumber: targetSet, minCount: metaMinCount, days: metaDays, minRank: metaMinRank },
+        getItemizacionAuthHeaders()
+      );
+      const { bestBuild: nuevo, avisos, actualizados } = applyMetaTFTToBestBuild(
+        bestBuild,
+        response,
+        allItemsTFT || [],
+        targetSet
+      );
+      commitBestBuild(nuevo);
+      const src = response.source || {};
+      setMetaMensajes([
+        `✅ ${actualizados} campeón(es) actualizados · ${src.totalGames?.toLocaleString?.() ?? src.totalGames} partidas analizadas · Parche ${src.patch || "?"} · Min Count ${src.minCount}`,
+        ...avisos,
+      ]);
+    } catch (err) {
+      setMetaMensajes([`❌ ${err.message}`]);
+    } finally {
+      setMetaLoading(false);
+    }
+  };
+
+  const fmtSigned = (v) => (typeof v === "number" ? `${v > 0 ? "+" : ""}${v.toFixed(2)}` : "-");
+
+  const renderMetaStats = (build, rowIndex) => {
+    const meta = build?.metaTFT;
+    if (!meta?.builds) return null;
+    const abierta = !!metaStatsAbiertas[rowIndex];
+    const sinEquivalente = Array.isArray(meta.sinEquivalente) ? meta.sinEquivalente : [];
+    return (
+      <div style={{ marginTop: '8px', background: 'rgba(0,0,0,0.25)', borderRadius: '6px', padding: '6px 8px' }}>
+        {sinEquivalente.length > 0 && (
+          <div style={{ marginBottom: '6px', padding: '6px 8px', border: '1px solid #b45309', background: 'rgba(180,83,9,0.15)', borderRadius: '4px', fontSize: '12px', color: '#fbbf24' }}>
+            <strong>⚠ Ítems de MetaTFT sin equivalente en tu catálogo</strong>
+            <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
+              {sinEquivalente.map((it) => (
+                <li key={it.metaApi}>
+                  <code style={{ color: '#fff' }}>{it.metaApi}</code>
+                  {it.name && it.name !== it.metaApi ? <> — nombre en MetaTFT: <strong style={{ color: '#fff' }}>{it.name}</strong></> : null}
+                </li>
+              ))}
+            </ul>
+            <span style={{ fontSize: '11px', color: '#ccc' }}>Corregilo en <code>METATFT_ITEM_ALIASES</code> (src/utils/metaTFTBuilds.js) y volvé a traer las builds.</span>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => setMetaStatsAbiertas((p) => ({ ...p, [rowIndex]: !p[rowIndex] }))}
+          style={{ background: 'transparent', color: '#7dd3fc', border: 'none', cursor: 'pointer', fontSize: '12px', padding: 0 }}
+        >
+          {abierta ? '▾' : '▸'} Stats MetaTFT ({meta.metaUnit}) · Min Count {meta.source?.minCount} · {meta.source?.fetchedAt ? new Date(meta.source.fetchedAt).toLocaleString() : ''}
+        </button>
+        {abierta && METATFT_CATEGORIES.map(({ key, label }) => {
+          const lista = meta.builds[key] || [];
+          if (lista.length === 0) return null;
+          return (
+            <div key={key} style={{ marginTop: '6px' }}>
+              <strong style={{ fontSize: '12px', color: '#e5c07b' }}>{label}</strong>
+              <table style={{ width: '100%', fontSize: '11px', borderCollapse: 'collapse', color: '#ddd' }}>
+                <thead>
+                  <tr style={{ textAlign: 'left', color: '#999' }}>
+                    <th>Build</th><th>Avg Place</th><th>Place Change</th><th>Top 4</th><th>Win</th><th>Frecuencia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lista.map((b, i) => (
+                    <tr key={i} style={{ borderTop: '1px solid #333' }}>
+                      <td style={{ display: 'flex', gap: '2px', alignItems: 'center', padding: '2px 0' }}>
+                        {(b.items || []).map((api, j) => {
+                          const itemData = allItemsTFT?.find((it) => it.apiName === api);
+                          const img = itemData?.icon ? (itemData.icon.includes("http") ? itemData.icon.toLowerCase().replace(".tex", ".png") : getLocalTftImage(itemData.icon, 'items')) : null;
+                          return img
+                            ? <img key={j} src={img} alt={api} title={b.itemNames?.[j] || api} style={{ width: '22px', height: '22px' }} />
+                            : <span key={j} title={api} style={{ fontSize: '10px', color: '#f87171' }}>{b.itemNames?.[j] || api}</span>;
+                        })}
+                      </td>
+                      <td>{b.avgPlace?.toFixed?.(2) ?? b.avgPlace}</td>
+                      <td style={{ color: b.placeChange < 0 ? '#4ade80' : b.placeChange > 0 ? '#f87171' : '#ddd' }}>{fmtSigned(b.placeChange)}</td>
+                      <td>{b.top4Rate}%</td>
+                      <td>{b.winRate}%</td>
+                      <td>{b.frequency}{b.frequencyPct != null ? ` (${b.frequencyPct}%)` : ''}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   return <div className={`${style.cBoxTitleInfo} ${style.cBestItems}`}>
       <span className={style.tBox}>Mejores Builds y Objetos Extra</span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'flex-end', padding: '10px', margin: '8px 0', background: 'rgba(14,116,144,0.15)', border: '1px solid #0e7490', borderRadius: '8px' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', flex: '1 1 360px', fontSize: '12px', color: '#ccc' }}>
+          URL de MetaTFT (Data Explorer → Builds)
+          <input
+            type="url"
+            value={metaUrl}
+            onChange={(e) => setMetaUrl(e.target.value)}
+            placeholder="https://www.metatft.com/explorer?tab=builds&unit=..."
+            style={{ padding: '6px 8px', background: '#111', color: '#fff', border: '1px solid #444', borderRadius: '4px' }}
+          />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', width: '90px', fontSize: '12px', color: '#ccc' }}>
+          Min Count
+          <input
+            type="number"
+            min="1"
+            value={metaMinCount}
+            onChange={(e) => setMetaMinCount(e.target.value)}
+            style={{ padding: '6px 8px', background: '#111', color: '#fff', border: '1px solid #444', borderRadius: '4px' }}
+          />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', width: '80px', fontSize: '12px', color: '#ccc' }}>
+          Días
+          <select value={metaDays} onChange={(e) => setMetaDays(Number(e.target.value))} style={{ padding: '6px', background: '#111', color: '#fff', border: '1px solid #444', borderRadius: '4px' }}>
+            {[1, 2, 3, 4, 5, 6, 7].map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', width: '110px', fontSize: '12px', color: '#ccc' }}>
+          Rango
+          <select value={metaMinRank} onChange={(e) => setMetaMinRank(e.target.value)} style={{ padding: '6px', background: '#111', color: '#fff', border: '1px solid #444', borderRadius: '4px' }}>
+            {METATFT_RANK_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+          </select>
+        </label>
+        <button
+          type="button"
+          onClick={importarDesdeMetaTFT}
+          disabled={metaLoading}
+          title="Trae el Top 5 por tipo de ítem (normales, radiantes, artefactos y emblemas) de los campeones seleccionados abajo"
+          style={{ padding: '8px 14px', background: metaLoading ? '#444' : '#0e7490', color: '#fff', border: 'none', borderRadius: '4px', cursor: metaLoading ? 'wait' : 'pointer', fontWeight: 'bold' }}
+        >
+          {metaLoading ? 'Consultando MetaTFT…' : '⬇ Traer builds de MetaTFT'}
+        </button>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#ccc', width: '100%' }}>
+          <input type="checkbox" checked={syncGlobal} onChange={(e) => $metaTFTSyncGlobal.set(e.target.checked)} />
+          Al guardar, copiar también las builds importadas a "Itemización Campeones" (general). Si está desmarcado se guardan solo en esta composición.
+        </label>
+        {metaMensajes.length > 0 && (
+          <div style={{ width: '100%', fontSize: '12px', color: '#ddd', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            {metaMensajes.map((m, i) => <span key={i}>{m}</span>)}
+          </div>
+        )}
+      </div>
       <div className={`${style.cBestItemsInfo} ${localStyle.styleBox53}`}>
         
         {bestBuild.map((build, rowIndex) => {
@@ -1868,7 +2054,7 @@ const BestBuildYMejoresItemsVisual = () => {
                       const item = e.dataTransfer.getData("item");
                       if (item) updateBestBuildItem(rowIndex, "apiNameItemsBisDelCampeon", listIdx, itemIndex, JSON.parse(item).apiName);
                     }} onDoubleClick={() => updateBestBuildItem(rowIndex, "apiNameItemsBisDelCampeon", listIdx, itemIndex, "")} className={localStyle.styleBox62}>
-                              {itemImgUrl && <img src={itemImgUrl} alt={apiNameItem} className={localStyle.styleBox45} />}
+                              {itemImgUrl ? <img src={itemImgUrl} alt={apiNameItem} className={localStyle.styleBox45} /> : apiNameItem ? <span title={`Ítem de MetaTFT sin equivalente en tu catálogo: ${apiNameItem}`} style={{ fontSize: '8px', lineHeight: '9px', color: '#fbbf24', wordBreak: 'break-all', textAlign: 'center', padding: '2px', overflow: 'hidden' }}>⚠ {apiNameItem}</span> : null}
                             </div>;
                   })}
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginLeft: '5px' }}>
@@ -1898,7 +2084,7 @@ const BestBuildYMejoresItemsVisual = () => {
                       const item = e.dataTransfer.getData("item");
                       if (item) updateBestBuildItem(rowIndex, "apiNameItemsSpecialBisDelCampeon", listIdx, itemIndex, JSON.parse(item).apiName);
                     }} onDoubleClick={() => updateBestBuildItem(rowIndex, "apiNameItemsSpecialBisDelCampeon", listIdx, itemIndex, "")} className={localStyle.styleBox62}>
-                              {itemImgUrl && <img src={itemImgUrl} alt={apiNameItem} className={localStyle.styleBox45} />}
+                              {itemImgUrl ? <img src={itemImgUrl} alt={apiNameItem} className={localStyle.styleBox45} /> : apiNameItem ? <span title={`Ítem de MetaTFT sin equivalente en tu catálogo: ${apiNameItem}`} style={{ fontSize: '8px', lineHeight: '9px', color: '#fbbf24', wordBreak: 'break-all', textAlign: 'center', padding: '2px', overflow: 'hidden' }}>⚠ {apiNameItem}</span> : null}
                             </div>;
                   })}
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginLeft: '5px' }}>
@@ -1963,7 +2149,7 @@ const BestBuildYMejoresItemsVisual = () => {
                         copy.splice(i, 1);
                         updateMejoresItems(cat, build.apiNameCampeon, copy);
                       }} title="Doble clic o arrastrar fuera para quitar" className={localStyle.styleBox73}>
-                                  {itemImgUrl && <img src={itemImgUrl} alt={apiName} className={localStyle.styleBox45} />}
+                                  {itemImgUrl ? <img src={itemImgUrl} alt={apiName} className={localStyle.styleBox45} /> : apiName ? <span title={`Ítem de MetaTFT sin equivalente en tu catálogo: ${apiName}`} style={{ fontSize: '8px', lineHeight: '9px', color: '#fbbf24', wordBreak: 'break-all', textAlign: 'center', padding: '2px', overflow: 'hidden' }}>⚠ {apiName}</span> : null}
                                 </div>;
                     })}
                           </div>
@@ -1971,6 +2157,7 @@ const BestBuildYMejoresItemsVisual = () => {
               })}
                   </div>
                 </div>}
+              {renderMetaStats(build, rowIndex)}
             </div>;
       })}
         <button onClick={addBestBuildRow} className={localStyle.styleBox48}>+ Añadir Campeón a Best Build</button>
@@ -2128,6 +2315,7 @@ export default function FormularioVisualTFT({
         const rawBest =
           cloned.bestBuild?.map((b) => ({
             apiNameCampeon: b.apiNameCampeon,
+            ...(b.metaTFT ? { metaTFT: b.metaTFT } : {}),
             apiNameItemsBisDelCampeon:
               b.apiNameItemsBisDelCampeon ||
               (b.apiNameItemsDelCampeon ? [b.apiNameItemsDelCampeon.slice(0, 3)] : [["", "", ""]]),
@@ -2294,7 +2482,10 @@ export default function FormularioVisualTFT({
 
       // Sincronizar nuevas combinaciones de 3 ítems hacia la BD de Itemización de Campeones (solo upsert, nunca borra)
       try {
-        await syncItemizacionFromComp(targetSet, payload.bestBuild || []);
+        const bestBuildParaSync = $metaTFTSyncGlobal.get()
+          ? (payload.bestBuild || [])
+          : (payload.bestBuild || []).filter((b) => !b?.metaTFT);
+        await syncItemizacionFromComp(targetSet, bestBuildParaSync.map(({ metaTFT, ...rest }) => rest));
       } catch (syncErr) {
         console.warn("No se pudo sincronizar itemización de campeones desde la composición:", syncErr);
       }
