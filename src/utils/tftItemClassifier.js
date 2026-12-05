@@ -258,6 +258,8 @@ export const filterDeletedCombosFromBestBuild = (bestBuild = [], setItemizacionM
   if (!setItemizacionMap || Object.keys(setItemizacionMap).length === 0) return bestBuild;
 
   return bestBuild.map((buildRow) => {
+    // Las filas importadas desde MetaTFT viven solo en la composición: no dependen de la Itemización general
+    if (buildRow?.metaTFT) return buildRow;
     const champApi = buildRow?.apiNameCampeon;
     const record = findChampionItemizacion(setItemizacionMap, champApi);
     if (!record || !record.deleted_keys) return buildRow;

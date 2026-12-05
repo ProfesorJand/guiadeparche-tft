@@ -582,9 +582,21 @@ const FooterBuild = ({comp})=>{
         visibleBestBuild.map((data,index)=>{
           const buildChampionData = safeChampionsTFT.find(c => c.apiName === data?.apiNameCampeon);
           
-          // Tomar la primera fila activa (no vacía) de BIS y Special BIS para mostrar en el Footer
-          const firstBisRow = (data.apiNameItemsBisDelCampeon || []).find((row) => Array.isArray(row) && row.some(Boolean)) || [];
-          const firstSpecialRow = (data.apiNameItemsSpecialBisDelCampeon || []).find((row) => Array.isArray(row) && row.some(Boolean)) || [];
+          // Si la fila viene de MetaTFT: BIS = build normal más jugada (con Place Change <= 0) y
+          // Special = la build de radiante/artefacto/emblema más jugada. Si no, primera fila activa.
+          const meta = data?.metaTFT?.builds || null;
+          const metaBis = meta?.normales?.[0] || null;
+          const metaSpecial = meta
+            ? [...(meta.radiantes || []), ...(meta.artefactos || []), ...(meta.emblemas || [])]
+                .sort((a, b) => (b.frequency || 0) - (a.frequency || 0))[0] || null
+            : null;
+          const firstBisRow = metaBis?.items
+            || (data.apiNameItemsBisDelCampeon || []).find((row) => Array.isArray(row) && row.some(Boolean)) || [];
+          const firstSpecialRow = metaSpecial?.items
+            || (data.apiNameItemsSpecialBisDelCampeon || []).find((row) => Array.isArray(row) && row.some(Boolean)) || [];
+          const statsTexto = (b) => b
+            ? `Avg ${Number(b.avgPlace).toFixed(2)} · Top4 ${b.top4Rate}% · Win ${b.winRate}% · ${b.frequency} partidas (MetaTFT)`
+            : undefined;
           const bisItemsData = firstBisRow.slice(0, 3).map(itemName => safeItemsTFT.find(i => i.apiName === itemName)).filter(Boolean);
           const specialBisItemsData = firstSpecialRow.slice(0, 3).map(itemName => safeItemsTFT.find(i => i.apiName === itemName)).filter(Boolean);
 
@@ -602,7 +614,7 @@ const FooterBuild = ({comp})=>{
                 {buildChampionData && (
                   <div className={style.buildCampeonItems}>
                     <ImgCampeon championData={buildChampionData} imgType="icon" showName={true} borderColor={false} className={style.imgCampeonRectangular}/>
-                    <div className={style.containerBuildItemImg}>
+                    <div className={style.containerBuildItemImg} title={statsTexto(metaBis)}>
                       {bisItemsData.length === 0 && (
                         <div className={style.cItemBuild} style={{ aspectRatio: '1/1' }}></div>
                       )}
@@ -612,7 +624,7 @@ const FooterBuild = ({comp})=>{
                         </div>
                       ))}
                     </div>
-                    <div className={style.containerBuildItemImg}>
+                    <div className={style.containerBuildItemImg} title={statsTexto(metaSpecial)}>
                       {specialBisItemsData.length === 0 && (
                         <div className={style.cItemBuild} style={{ aspectRatio: '1/1' }}></div>
                       )}
