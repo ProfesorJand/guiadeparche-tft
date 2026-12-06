@@ -28,6 +28,7 @@ const AdminCorreos = () => {
     const [selectedTemplate, setSelectedTemplate] = useState("");
     const [incluirMp, setIncluirMp] = useState(false);
     const [filtroPais, setFiltroPais] = useState("Todos");
+    const [filtroFundadores, setFiltroFundadores] = useState("todos");
     const [reenviar, setReenviar] = useState(false);
     const [asunto, setAsunto] = useState("¿Qué jugarías con esta salida en TFT? 👀");
     
@@ -277,12 +278,21 @@ const AdminCorreos = () => {
         setLoading(false);
     };
 
+    const getLabelFundadores = (valor) => {
+        if (valor === 'solo_fundadores') return 'Solo Fundadores';
+        if (valor === 'no_fundadores') return 'No Fundadores';
+        return 'Todos';
+    };
+
     const sendBatchEmail = async () => {
         if (!selectedTemplate) {
             alert("Por favor selecciona una plantilla HTML primero.");
             return;
         }
+        const etiquetaFundadores = getLabelFundadores(filtroFundadores);
         if (!confirm(`⚠️ ADVERTENCIA: Esto pondrá en COLA el envío de la plantilla '${selectedTemplate}' a los usuarios de ${filtroPais === 'Todos' ? 'TODOS los países' : filtroPais}.
+Segmento Fundadores: ${etiquetaFundadores}
+Incluir usuarios con Master Plan activo: ${incluirMp ? 'Sí' : 'No'}
 El servidor de GoDaddy se encargará de enviarlo en segundo plano.
 ¿Estás completamente seguro de continuar?`)) return;
         
@@ -290,6 +300,7 @@ El servidor de GoDaddy se encargará de enviarlo en segundo plano.
         setLogs(`Enviando orden al servidor...
 Plantilla: ${selectedTemplate}
 País: ${filtroPais}
+Fundadores: ${etiquetaFundadores}
 Incluir MP: ${incluirMp ? 'Sí' : 'No'}
 Reenviar: ${reenviar ? 'Sí' : 'No'}
 
@@ -304,6 +315,7 @@ Reenviar: ${reenviar ? 'Sí' : 'No'}
                     incluir_mp: incluirMp,
                     asunto: asunto,
                     pais: filtroPais,
+                    filtro_fundadores: filtroFundadores,
                     reenviar: reenviar
                 })
             });
@@ -665,6 +677,18 @@ Reenviar: ${reenviar ? 'Sí' : 'No'}
                                     <option value="Perú">Perú</option>
                                 </select>
                             </div>
+                            <div className={style.founderFilterGroup}>
+                                <label className={style.founderFilterLabel}>Fundadores:</label>
+                                <select
+                                    value={filtroFundadores}
+                                    onChange={e => setFiltroFundadores(e.target.value)}
+                                    className={style.founderFilterSelect}
+                                >
+                                    <option value="todos">Todos los usuarios</option>
+                                    <option value="solo_fundadores">⭐ Solo Fundadores</option>
+                                    <option value="no_fundadores">No Fundadores</option>
+                                </select>
+                            </div>
                             <div>
                                 <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>Asunto del Correo:</label>
                                 <input 
@@ -697,6 +721,11 @@ Reenviar: ${reenviar ? 'Sí' : 'No'}
                                     Reenviar (ignorar si ya recibieron esta campaña)
                                 </label>
                             </div>
+                            {filtroFundadores === 'solo_fundadores' && !incluirMp && (
+                                <p className={style.founderHint}>
+                                    💡 Nota: Con &ldquo;Incluir usuarios que YA compraron el Master Plan&rdquo; desmarcado, solo se enviará a fundadores cuyo Master Plan esté vencido. Márcalo si quieres enviar a todos los fundadores (activos y vencidos).
+                                </p>
+                            )}
                         </div>
                     </div>
 
@@ -728,6 +757,7 @@ Reenviar: ${reenviar ? 'Sí' : 'No'}
                                 <thead>
                                     <tr style={{ borderBottom: '1px solid #444', color: '#aaa' }}>
                                         <th style={{ paddingBottom: '10px' }}>Plantilla</th>
+                                        <th style={{ paddingBottom: '10px' }}>Fundadores</th>
                                         <th style={{ paddingBottom: '10px' }}>Estado</th>
                                         <th style={{ paddingBottom: '10px', textAlign: 'center' }}>Enviados</th>
                                         <th style={{ paddingBottom: '10px', textAlign: 'center' }}>Fallidos</th>
@@ -738,6 +768,11 @@ Reenviar: ${reenviar ? 'Sí' : 'No'}
                                     {activeCampaigns.map(c => (
                                         <tr key={c.id} style={{ borderBottom: '1px solid #222' }}>
                                             <td style={{ padding: '10px 0', color: '#fff', fontWeight: 'bold' }}>{c.template}</td>
+                                            <td style={{ padding: '10px 0' }}>
+                                                <span className={`${style.founderBadge} ${c.filtro_fundadores === 'solo_fundadores' ? style.founderBadgeGold : c.filtro_fundadores === 'no_fundadores' ? style.founderBadgeMuted : style.founderBadgeAll}`}>
+                                                    {getLabelFundadores(c.filtro_fundadores)}
+                                                </span>
+                                            </td>
                                             <td style={{ padding: '10px 0' }}>
                                                 <span style={{ 
                                                     padding: '3px 8px', borderRadius: '4px', fontWeight: 'bold',

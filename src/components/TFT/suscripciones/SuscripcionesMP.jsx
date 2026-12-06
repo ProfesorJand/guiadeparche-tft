@@ -29,6 +29,14 @@ const SuscripcionesMP = () => {
   const [selectedPlanForPayment, setSelectedPlanForPayment] = useState(null);
   const [cryptoLoading, setCryptoLoading] = useState(false);
   const [paypalLoading, setPayPalLoading] = useState(false);
+  const [showBinanceStep, setShowBinanceStep] = useState(false);
+  const [binanceInfo, setBinanceInfo] = useState({ binance_email: "eljupe@gmail.com", binance_pay_id: "" });
+  const [binanceOrderId, setBinanceOrderId] = useState("");
+  const [binancePayerInfo, setBinancePayerInfo] = useState("");
+  const [binanceLoading, setBinanceLoading] = useState(false);
+  const [binanceFeedback, setBinanceFeedback] = useState({ type: "", text: "" });
+  const [copiedField, setCopiedField] = useState("");
+  const [showBinanceHelp, setShowBinanceHelp] = useState(false);
 
   // Lógica Fundador
   // Validamos si la primera vez que tuvo master plan es menor al 2 de octubre de 2026
@@ -478,6 +486,121 @@ const SuscripcionesMP = () => {
     }
   };
 
+  const getFinalUsdPrice = (plan) => {
+    if (!plan) return 0;
+    const baseUsd = parseFloat(plan.amount_usd || 0);
+    const cState = couponStates[plan.id];
+    if (cState && cState.status === "success" && cState.discountData?.discountPct) {
+      return Math.round(baseUsd * (1 - cState.discountData.discountPct / 100) * 100) / 100;
+    }
+    return baseUsd;
+  };
+
+  const handleOpenBinanceStep = async () => {
+    setShowBinanceStep(true);
+    setBinanceFeedback({ type: "", text: "" });
+    try {
+      const res = await fetch("https://api.guiadeparche.com/tft/binance/registrar_pago_binance.php");
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.success) {
+          setBinanceInfo({
+            binance_email: data.binance_email || "eljupe@gmail.com",
+            binance_pay_id: data.binance_pay_id || "",
+          });
+        }
+      }
+    } catch {
+      // Mantiene los valores por defecto si aún no se subió el PHP
+    }
+  };
+
+  const handleCopyBinanceValue = (key, value) => {
+    if (!value || typeof navigator === "undefined" || !navigator.clipboard) return;
+    navigator.clipboard.writeText(value);
+    setCopiedField(key);
+    setTimeout(() => setCopiedField(""), 2000);
+  };
+
+  const handleSubmitBinancePayment = async (e) => {
+    e.preventDefault();
+    const plan = selectedPlanForPayment;
+    if (!plan || !user?.email) return;
+
+    const cleanOrder = binanceOrderId.trim();
+    if (!cleanOrder) {
+      setBinanceFeedback({
+        type: "error",
+        text: "Por favor pega el Order ID / ID de Orden de tu transferencia de Binance Pay.",
+      });
+      return;
+    }
+
+    setBinanceLoading(true);
+    setBinanceFeedback({ type: "", text: "" });
+    try {
+      const cState = couponStates[plan.id];
+      const codigoCupon = cState && cState.status === "success" ? cState.code : "";
+
+      const res = await fetch("https://api.guiadeparche.com/tft/binance/registrar_pago_binance.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_email: user.email,
+          plan_id: plan.id,
+          codigo: codigoCupon,
+          binance_order_id: cleanOrder,
+          binance_payer_info: binancePayerInfo.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (data?.success) {
+        setBinanceFeedback({
+          type: "success",
+          text: data.message || "¡Pago reportado con éxito! Verificaremos tu transferencia en breve.",
+        });
+        setBinanceOrderId("");
+        setBinancePayerInfo("");
+
+        if (data.auto_activated) {
+          try {
+            const verifyRes = await fetch("https://api.guiadeparche.com/verify-user.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: user.email }),
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyData?.status === "success" && verifyData?.user) {
+              setUser(verifyData.user);
+            }
+          } catch {
+            // Ignorar error de refresh
+          }
+        }
+      } else {
+        setBinanceFeedback({
+          type: "error",
+          text: data?.message || "No se pudo registrar el pago. Intenta nuevamente.",
+        });
+      }
+    } catch {
+      setBinanceFeedback({
+        type: "error",
+        text: "Error de conexión con el servidor al confirmar tu pago de Binance.",
+      });
+    } finally {
+      setBinanceLoading(false);
+    }
+  };
+
+  const handleClosePaymentModal = () => {
+    setShowPaymentModal(false);
+    setShowBinanceStep(false);
+    setShowBinanceHelp(false);
+    setBinanceFeedback({ type: "", text: "" });
+  };
+
   const handleCouponCodeChange = (planId, code) => {
     setCouponStates(prev => ({
       ...prev,
@@ -775,80 +898,247 @@ const SuscripcionesMP = () => {
             })}
             {/* MODAL DE PAGO */}
             {showPaymentModal && selectedPlanForPayment && (
-              <div className={style.modalOverlay} onClick={() => setShowPaymentModal(false)}>
+              <div className={style.modalOverlay} onClick={handleClosePaymentModal}>
                 <div className={style.modalContent} onClick={e => e.stopPropagation()}>
-                  <button className={style.modalCloseBtn} onClick={() => setShowPaymentModal(false)}>×</button>
+                  <button className={style.modalCloseBtn} onClick={handleClosePaymentModal}>×</button>
 
-                  <h3 className={style.modalTitle}>Método de Pago</h3>
-                  <p className={style.modalSubtitle}>
-                    Estás a punto de adquirir el <strong>{selectedPlanForPayment.reason}</strong>.
-                    <br />
-                    Elige cómo deseas pagar:
-                  </p>
+                  {!showBinanceStep ? (
+                    <>
+                      <h3 className={style.modalTitle}>Método de Pago</h3>
+                      <p className={style.modalSubtitle}>
+                        Estás a punto de adquirir el <strong>{selectedPlanForPayment.reason}</strong>.
+                        <br />
+                        Elige cómo deseas pagar:
+                      </p>
 
-                  <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
 
-                    {/* Botón de Mercado Pago (Solo si es de Argentina) */}
-                    {user?.pais?.trim().toLowerCase() === 'argentina' && (
-                      <button
-                        className={style.btnMP}
-                        onClick={handleMercadoPagoPayment}
-                        disabled={loadingPlanId === selectedPlanForPayment.id || cryptoLoading}
-                      >
-                        {loadingPlanId === selectedPlanForPayment.id ? (
-                          <span className={style.loadingSpinner}></span>
-                        ) : (
-                          <>
-                            <img src="/assets/icon-mercadopago.webp" alt="Mercado Pago" style={{ height: '24px', width: 'auto', objectFit: 'contain', display: 'block' }} />
-                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              Pagar ${couponStates[selectedPlanForPayment.id]?.status === 'success' ? parseFloat(couponStates[selectedPlanForPayment.id].discountData.newPrice).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : parseFloat(selectedPlanForPayment.amount).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ARS
-                              con Mercado Pago
-                            </span>
-                          </>
+                        {/* Botón de Mercado Pago (Solo si es de Argentina) */}
+                        {user?.pais?.trim().toLowerCase() === 'argentina' && (
+                          <button
+                            className={style.btnMP}
+                            onClick={handleMercadoPagoPayment}
+                            disabled={loadingPlanId === selectedPlanForPayment.id || cryptoLoading}
+                          >
+                            {loadingPlanId === selectedPlanForPayment.id ? (
+                              <span className={style.loadingSpinner}></span>
+                            ) : (
+                              <>
+                                <img src="/assets/icon-mercadopago.webp" alt="Mercado Pago" style={{ height: '24px', width: 'auto', objectFit: 'contain', display: 'block' }} />
+                                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  Pagar ${couponStates[selectedPlanForPayment.id]?.status === 'success' ? parseFloat(couponStates[selectedPlanForPayment.id].discountData.newPrice).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : parseFloat(selectedPlanForPayment.amount).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ARS
+                                  con Mercado Pago
+                                </span>
+                              </>
+                            )}
+                          </button>
                         )}
-                      </button>
-                    )}
 
-                    {/* Botón de PayPal (Internacional) */}
-                    <button
-                      className={style.btnPayPal}
-                      onClick={handlePayPalPayment}
-                      disabled={loadingPlanId === selectedPlanForPayment.id || paypalLoading}
-                    >
-                      {paypalLoading ? (
-                        <span className={style.loadingSpinner}></span>
-                      ) : (
-                        <>
-                          <img src="/assets/icon-paypal.webp" alt="PayPal" style={{ height: '24px', width: 'auto', objectFit: 'contain', display: 'block' }} />
-                          <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            Pagar ${couponStates[selectedPlanForPayment.id]?.status === 'success' ? (parseFloat(selectedPlanForPayment.amount_usd) * (1 - (couponStates[selectedPlanForPayment.id].discountData.discountPct / 100))).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : parseFloat(selectedPlanForPayment.amount_usd).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} USD
-                            con PayPal
+                        {/* Botón de Binance Pay (Internacional - USDT) */}
+                        <button
+                          type="button"
+                          className={style.btnBinance}
+                          onClick={handleOpenBinanceStep}
+                          disabled={loadingPlanId === selectedPlanForPayment.id || paypalLoading}
+                        >
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="#1E2329"/>
+                            <path d="M12 6.5L14.9 9.4L13.45 10.85L12 9.4L10.55 10.85L9.1 9.4L12 6.5ZM6.5 12L7.95 10.55L9.4 12L7.95 13.45L6.5 12ZM12 17.5L9.1 14.6L10.55 13.15L12 14.6L13.45 13.15L14.9 14.6L12 17.5ZM14.6 12L16.05 10.55L17.5 12L16.05 13.45L14.6 12ZM12 10.55L13.45 12L12 13.45L10.55 12L12 10.55Z" fill="#F0B90B"/>
+                          </svg>
+                          <span>
+                            Pagar ${getFinalUsdPrice(selectedPlanForPayment).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} USDT con Binance Pay
                           </span>
-                        </>
-                      )}
-                    </button>
+                        </button>
 
-                    {/* Botón de Criptomonedas (Internacional - NOWPayments) - OCULTO POR AHORA 
-                    <button 
-                      className={style.btnCriptoDark} 
-                      onClick={handleCryptoPayment}
-                      disabled={loadingPlanId === selectedPlanForPayment.id || cryptoLoading}
-                    >
-                      {cryptoLoading ? (
-                        <span className={style.loadingSpinner}></span>
-                      ) : (
-                        <>
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="#F0B90B"/><path d="M10.7424 16.262H13.6848L15.3408 12.631L13.6848 9H10.7424L9.08643 12.631L10.7424 16.262ZM12.2136 14.862V10.4H13.1328L14.1624 12.631L13.1328 14.862H12.2136Z" fill="#1E2329"/></svg>
-                          Pagar con Criptomonedas (USD)
-                        </>
-                      )}
-                    </button>
-                    <p style={{ fontSize: '0.8rem', color: '#a0a6b8', textAlign: 'center', margin: 0, marginTop: '8px' }}>
-                      Aceptamos USDT, BTC, ETH y más de 50 criptos mediante NOWPayments.
-                    </p>
-                    */}
+                        {/* Botón de PayPal (Internacional) - DESACTIVADO TEMPORALMENTE
+                        <button
+                          className={style.btnPayPal}
+                          onClick={handlePayPalPayment}
+                          disabled={loadingPlanId === selectedPlanForPayment.id || paypalLoading}
+                        >
+                          {paypalLoading ? (
+                            <span className={style.loadingSpinner}></span>
+                          ) : (
+                            <>
+                              <img src="/assets/icon-paypal.webp" alt="PayPal" style={{ height: '24px', width: 'auto', objectFit: 'contain', display: 'block' }} />
+                              <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                Pagar ${couponStates[selectedPlanForPayment.id]?.status === 'success' ? (parseFloat(selectedPlanForPayment.amount_usd) * (1 - (couponStates[selectedPlanForPayment.id].discountData.discountPct / 100))).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : parseFloat(selectedPlanForPayment.amount_usd).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} USD
+                                con PayPal
+                              </span>
+                            </>
+                          )}
+                        </button>
+                        */}
+                      </div>
+                    </>
+                  ) : (
+                    <div className={style.binancePanel}>
+                      <button
+                        type="button"
+                        className={style.binanceBackBtn}
+                        onClick={() => {
+                          setShowBinanceStep(false);
+                          setShowBinanceHelp(false);
+                          setBinanceFeedback({ type: "", text: "" });
+                        }}
+                      >
+                        ← Volver a métodos de pago
+                      </button>
 
-                  </div>
+                      <div className={style.binanceTitleRow}>
+                        <h3 className={style.modalTitle}>Pagar con Binance Pay (USDT)</h3>
+                        <div
+                          className={style.binanceHelpWrap}
+                          onMouseEnter={() => setShowBinanceHelp(true)}
+                          onMouseLeave={() => setShowBinanceHelp(false)}
+                        >
+                          <button
+                            type="button"
+                            className={style.binanceHelpBtn}
+                            onClick={() => setShowBinanceHelp((prev) => !prev)}
+                            aria-label="¿Cómo pagar con Binance Pay?"
+                            title="¿Cómo pagar con Binance Pay?"
+                          >
+                            ?
+                          </button>
+                          {showBinanceHelp && (
+                            <div className={style.binanceHelpPopover}>
+                              <div className={style.binanceHelpTitle}>¿Cómo pagar con Binance Pay?</div>
+                              <ol className={style.binanceHelpList}>
+                                <li>
+                                  Abre tu app de Binance → <strong>Pay</strong> → <strong>Enviar</strong> → elige{" "}
+                                  <strong>Correo electrónico</strong> y pega{" "}
+                                  <strong>{binanceInfo.binance_email}</strong>.
+                                </li>
+                                <li>
+                                  Envía exactamente{" "}
+                                  <strong>${getFinalUsdPrice(selectedPlanForPayment).toFixed(2)} USDT</strong>{" "}
+                                  (0% comisión).
+                                </li>
+                                <li>
+                                  Al finalizar, copia el número de <strong>Order ID / ID de orden</strong> del comprobante{" "}
+                                  <span>(o búscalo en Binance → Pay → Historial)</span> y pégalo en el campo de abajo.
+                                </li>
+                                <li>
+                                  Al presionar <strong>Confirmar Pago</strong>, tu pago será revisado por los administradores y, una vez verificado, te notificaremos por correo que tu <strong>Master Plan</strong> ya está activo.
+                                </li>
+                              </ol>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <p className={style.binanceSubtitle}>
+                        Envía exactamente{" "}
+                        <strong>
+                          ${getFinalUsdPrice(selectedPlanForPayment).toFixed(2)} USDT
+                        </strong>{" "}
+                        por <strong>Binance Pay</strong> (0% comisión) y luego <strong>pega tu ID de Orden abajo</strong> para activar tu plan.
+                      </p>
+
+                      <div className={style.binanceAccountBox}>
+                        <div className={style.binanceCopyRow}>
+                          <div>
+                            <span className={style.binanceFieldLabel}>Correo Binance Pay</span>
+                            <div className={style.binanceFieldValue}>{binanceInfo.binance_email}</div>
+                          </div>
+                          <button
+                            type="button"
+                            className={style.binanceCopyBtn}
+                            onClick={() => handleCopyBinanceValue("email", binanceInfo.binance_email)}
+                          >
+                            {copiedField === "email" ? "✓ Copiado" : "Copiar"}
+                          </button>
+                        </div>
+
+                        {binanceInfo.binance_pay_id && (
+                          <div className={style.binanceCopyRow}>
+                            <div>
+                              <span className={style.binanceFieldLabel}>Binance Pay ID</span>
+                              <div className={style.binanceFieldValue}>{binanceInfo.binance_pay_id}</div>
+                            </div>
+                            <button
+                              type="button"
+                              className={style.binanceCopyBtn}
+                              onClick={() => handleCopyBinanceValue("payId", binanceInfo.binance_pay_id)}
+                            >
+                              {copiedField === "payId" ? "✓ Copiado" : "Copiar"}
+                            </button>
+                          </div>
+                        )}
+
+                        <div className={style.binanceTargetAccount}>
+                          Cuenta de Guiadeparche a activar: <strong>{user?.email}</strong>
+                        </div>
+                      </div>
+
+                      <form onSubmit={handleSubmitBinancePayment} className={style.binanceForm}>
+                        <label className={style.binanceLabel}>
+                          <span className={style.binanceLabelWithHelp}>
+                            <span>Order ID / ID de Orden de Binance Pay *</span>
+                            <button
+                              type="button"
+                              className={style.binanceHelpInlineLink}
+                              onClick={() => setShowBinanceHelp((prev) => !prev)}
+                            >
+                              ¿Dónde lo encuentro?
+                            </button>
+                          </span>
+                          <input
+                            type="text"
+                            value={binanceOrderId}
+                            onChange={(e) => setBinanceOrderId(e.target.value)}
+                            placeholder="Una vez pagado, pega aquí el ID (Ej: 348912345678901234)"
+                            className={style.binanceInput}
+                            required
+                          />
+                        </label>
+
+                        <label className={style.binanceLabel}>
+                          <span>Tu correo o alias de Binance (opcional)</span>
+                          <input
+                            type="text"
+                            value={binancePayerInfo}
+                            onChange={(e) => setBinancePayerInfo(e.target.value)}
+                            placeholder="Si pagas desde otro correo distinto al de la web"
+                            className={style.binanceInput}
+                          />
+                        </label>
+
+                        {binanceFeedback.text && (
+                          <div
+                            className={
+                              binanceFeedback.type === "success"
+                                ? style.binanceFeedbackSuccess
+                                : style.binanceFeedbackError
+                            }
+                          >
+                            {binanceFeedback.text}
+                          </div>
+                        )}
+
+                        <button
+                          type="submit"
+                          className={style.binanceSubmitBtn}
+                          disabled={binanceLoading}
+                        >
+                          {binanceLoading ? "Verificando y enviando..." : "✅ Ya pagué — Confirmar Pago"}
+                        </button>
+
+                        <a
+                          href="https://discord.com/channels/1544108504522956915/1548781576177848330"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={style.binanceSupportBtn}
+                        >
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                          </svg>
+                          <span>¿Necesitas ayuda? Soporte en Discord</span>
+                        </a>
+                      </form>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
