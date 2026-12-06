@@ -301,7 +301,6 @@ const AdminPanel = ()=>{
                                   setAction(nextAction);
                                   setPestana(primario.concat(value))
                                 }}
-                                style={{padding:"4px 8px", maxWidth: "100px"}}
                               >
                                 {value}
                               </button>
