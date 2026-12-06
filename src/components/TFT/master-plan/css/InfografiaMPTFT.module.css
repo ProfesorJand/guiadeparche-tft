@@ -408,27 +408,36 @@
   display:flex;
   flex-direction:row;
   width:100%;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   border: 1px solid transparent;
-  padding: 2px;
+  padding: 2px 4px;
   border-radius: 6px;
   box-sizing: border-box;
   transition: all 0.2s ease;
+}
+.cItemsSlots {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
 }
 .placeChangeBadge {
   font-size: 0.78rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  padding: 2px 6px;
+  padding: 3px 6px;
   border-radius: 5px;
-  min-width: 44px;
+  width: 56px;
   text-align: center;
   line-height: 1.2;
   white-space: nowrap;
   flex-shrink: 0;
-  margin-left: 4px;
+  box-sizing: border-box;
 }
 .placeChangePositive {
   color: #4ade80;
@@ -506,7 +515,8 @@
 }
 .cItem{
   display:flex;
-  width:calc((100% - (var(--gapInside) * 4)) / 5);
+  width:calc((100% - 8px) / 3);
+  max-width: 44px;
   position:relative;
 }
 .cBestItem{
@@ -746,8 +756,8 @@
   }
   .placeChangeBadge {
     font-size: 0.72rem;
-    padding: 2px 5px;
-    min-width: 38px;
+    padding: 2px 4px;
+    width: 48px;
   }
   .helpPopover {
     width: 245px;

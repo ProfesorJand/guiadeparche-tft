@@ -459,7 +459,7 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                 </p>
                 <ul>
                   <li><strong>Negativo (ej. -0.25):</strong> mejora tu posición promedio en partida.</li>
-                  <li><strong>0.00:</strong> rinde igual que el promedio (o build agregada manualmente).</li>
+                  <li><strong>0.00:</strong> rinde igual que el promedio.</li>
                   <li><strong>Positivo (ej. +0.15):</strong> posición promedio más baja que la media de la compo.</li>
                 </ul>
               </div>
@@ -503,21 +503,23 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                           <div key={rowIdx} className={style.cItems}>
                             
                             <div className={`${style.cItemsInfo} ${hoveredItemApiName && itemsRow.some(item => item?.apiName === hoveredItemApiName) ? style.highlightedItem : ''}`}>
-                            {itemsRow.map((itemData, idx) => {
-                              return (
-                                <div key={idx} className={style.cItem}>
-                                  <ImgItem item={itemData} />
-                                </div>
-                              )
-                            })}
-                            {placeChange !== null && (
-                              <span
-                                className={`${style.placeChangeBadge} ${placeChange > 0 ? style.placeChangePositive : style.placeChangeNonPositive}`}
-                                title="Place Change (MetaTFT)"
-                              >
-                                {formatPlaceChange(placeChange)}
-                              </span>
-                            )}
+                              <div className={style.cItemsSlots}>
+                                {itemsRow.map((itemData, idx) => {
+                                  return (
+                                    <div key={idx} className={style.cItem}>
+                                      <ImgItem item={itemData} />
+                                    </div>
+                                  )
+                                })}
+                              </div>
+                              {placeChange !== null && (
+                                <span
+                                  className={`${style.placeChangeBadge} ${placeChange < 0 ? style.placeChangePositive : style.placeChangeNonPositive}`}
+                                  title="Place Change (MetaTFT)"
+                                >
+                                  {formatPlaceChange(placeChange)}
+                                </span>
+                              )}
                             </div>
                           </div>
                         )
@@ -536,21 +538,23 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                           <div key={rowIdx} className={style.cItems}>
                             {/* <span>Especial Bis</span> */}
                             <div className={`${style.cItemsInfo} ${hoveredItemApiName && itemsRow.some(item => item?.apiName === hoveredItemApiName) ? style.highlightedItem : ''}`}>
-                            {itemsRow.map((itemData, idx) => {
-                              return (
-                                <div key={idx} className={style.cItem}>
-                                  <ImgItem item={itemData} />
-                                </div>
-                              )
-                            })}
-                            {placeChange !== null && (
-                              <span
-                                className={`${style.placeChangeBadge} ${placeChange > 0 ? style.placeChangePositive : style.placeChangeNonPositive}`}
-                                title="Place Change (MetaTFT)"
-                              >
-                                {formatPlaceChange(placeChange)}
-                              </span>
-                            )}
+                              <div className={style.cItemsSlots}>
+                                {itemsRow.map((itemData, idx) => {
+                                  return (
+                                    <div key={idx} className={style.cItem}>
+                                      <ImgItem item={itemData} />
+                                    </div>
+                                  )
+                                })}
+                              </div>
+                              {placeChange !== null && (
+                                <span
+                                  className={`${style.placeChangeBadge} ${placeChange < 0 ? style.placeChangePositive : style.placeChangeNonPositive}`}
+                                  title="Place Change (MetaTFT)"
+                                >
+                                  {formatPlaceChange(placeChange)}
+                                </span>
+                              )}
                             </div>
                           </div>
                         )
