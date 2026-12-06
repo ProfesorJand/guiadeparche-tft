@@ -289,3 +289,89 @@
 .badge.success { background-color: rgba(0, 255, 196, 0.2); color: #00ffc4; }
 .badge.error { background-color: rgba(255, 76, 76, 0.2); color: #ff4c4c; }
 .badge.neutral { background-color: rgba(255, 255, 255, 0.1); color: #ccc; }
+
+.founderFilterGroup {
+    display: flex;
+    flex-direction: column;
+}
+
+.founderFilterLabel {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.founderFilterSelect {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    min-width: 190px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.founderFilterSelect:focus {
+    outline: none;
+    border-color: var(--color-text-highlight);
+}
+
+.founderHint {
+    width: 100%;
+    margin: 4px 0 0 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: rgba(255, 184, 0, 0.1);
+    border: 1px solid rgba(255, 184, 0, 0.35);
+    color: #ffd666;
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.founderBadge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.founderBadgeGold {
+    background: rgba(240, 185, 11, 0.18);
+    color: #f0b90b;
+    border: 1px solid rgba(240, 185, 11, 0.4);
+}
+
+.founderBadgeMuted {
+    background: rgba(148, 163, 184, 0.15);
+    color: #cbd5e1;
+}
+
+.founderBadgeAll {
+    background: rgba(56, 182, 255, 0.15);
+    color: var(--color-text-highlight);
+}
+
+@media only screen and (max-width: 900px) {
+    .container {
+        padding: 14px;
+    }
+
+    .formGroupRow {
+        flex-direction: column;
+    }
+
+    .buttonContainer {
+        flex-direction: column;
+    }
+
+    .founderFilterGroup {
+        width: 100%;
+    }
+
+    .founderFilterSelect {
+        width: 100%;
+        min-width: 0;
+    }
+}
