@@ -4,7 +4,7 @@ import styleForm from "./css/FormularioCrearCompoTFT.module.css";
 import { dataTFTAllAugments, dataTFTAllItems, dataTFTChampions, dataTFTTraits, versionTFT, swapVersionTFT, setNumberLatest, setNumberPBE, AllCraftableItems } from "@stores/dataTFT";
 import { $itemizacionPorSet, loadItemizacionBySet, syncItemizacionFromComp, getItemizacionAuthHeaders } from "@stores/tft/itemizacionCampeones";
 import { atom } from "nanostores";
-import { METATFT_CATEGORIES, METATFT_DEFAULTS, METATFT_RANK_OPTIONS, applyMetaTFTToBestBuild, fetchMetaTFTBuilds, getStoredMetaTFTSource, isMetaTFTExplorerUrl } from "@utils/metaTFTBuilds";
+import { METATFT_CATEGORIES, METATFT_DEFAULTS, METATFT_RANK_OPTIONS, applyMetaTFTToBestBuild, fetchMetaTFTBuilds, findBuildPlaceChange, formatPlaceChange, getStoredMetaTFTSource, isMetaTFTExplorerUrl } from "@utils/metaTFTBuilds";
 import { buildCraftableApiSet, deriveMejoresItemsFromBestBuild, filterDeletedCombosFromBestBuild, findChampionItemizacion, normalizeTriplet } from "@utils/tftItemClassifier";
 import { useStore } from "@nanostores/react";
 import ImgItem from "./ImgItem";
@@ -29,6 +29,73 @@ import localStyle from "./css/FormularioVisualTFT.module.css";
 // Si está desactivado, las filas de Mejores Builds importadas desde MetaTFT se guardan SOLO en la composición
 // (no se copian a Admin > TFT > Itemización Campeones al guardar).
 const $metaTFTSyncGlobal = atom(false);
+
+const EXTRA_ITEMS_CATS = ["Artefactos", "Radiantes", "Emblemas", "Especiales"];
+
+/**
+ * Sincroniza las condiciones de tipo "Item" en `comp.condiciones` a partir de `mejoresItems`
+ * (Artefactos, Radiantes, Emblemas, Especiales), conservando los estados OP / OPM existentes.
+ * Así se reemplaza la caja manual "Condición Items" y cada ítem extra mantiene su campeón en `ApiNamePequeno`.
+ */
+const syncItemCondicionesFromMejoresItems = (prevCondiciones = [], mejoresItems = {}) => {
+  const condicionesArray = Array.isArray(prevCondiciones) ? prevCondiciones : [];
+  const nonItemCondiciones = condicionesArray.filter(
+    (c) => (c?.condType || c?.condTypeGrande || c?.type) !== "Item"
+  );
+
+  // Preservar estado OP / OPM previo por par (item, campeón) y respaldo por item solo
+  const opByPair = new Map();
+  const opByItem = new Map();
+  const opRank = (v) => (v === "opm" ? 2 : v === true ? 1 : 0);
+
+  condicionesArray.forEach((c) => {
+    if ((c?.condType || c?.condTypeGrande || c?.type) !== "Item") return;
+    const itemApi = c?.apiNameGrande || "";
+    const champApi = c?.ApiNamePequeno || c?.apiNamePequeno || "";
+    if (!itemApi) return;
+    const opVal = c.op === "opm" ? "opm" : c.op === true ? true : false;
+    const pairKey = `${itemApi}::${champApi}`;
+    if (!opByPair.has(pairKey) || opRank(opVal) > opRank(opByPair.get(pairKey))) {
+      opByPair.set(pairKey, opVal);
+    }
+    if (!opByItem.has(itemApi) || opRank(opVal) > opRank(opByItem.get(itemApi))) {
+      opByItem.set(itemApi, opVal);
+    }
+  });
+
+  const syncedItemCondiciones = [];
+  const seenPairs = new Set();
+
+  EXTRA_ITEMS_CATS.forEach((cat) => {
+    (mejoresItems?.[cat] || []).forEach((entry) => {
+      const champApi = String(entry?.apiNameCampeon || "").trim();
+      const itemsArr = Array.isArray(entry?.apiNameItemsDelCampeon) ? entry.apiNameItemsDelCampeon : [];
+      itemsArr.forEach((rawItem) => {
+        const itemApi = String(rawItem || "").trim();
+        if (!itemApi) return;
+        const pairKey = `${itemApi}::${champApi}`;
+        if (seenPairs.has(pairKey)) return;
+        seenPairs.add(pairKey);
+
+        const prevOp = opByPair.has(pairKey)
+          ? opByPair.get(pairKey)
+          : (opByItem.get(itemApi) || false);
+
+        syncedItemCondiciones.push({
+          apiNameGrande: itemApi,
+          condTypeGrande: "Item",
+          ApiNamePequeno: champApi,
+          condTypePequeno: champApi ? "Campeon" : "",
+          condType: "Item",
+          early: true,
+          op: prevOp,
+        });
+      });
+    });
+  });
+
+  return [...nonItemCondiciones, ...syncedItemCondiciones];
+};
 const DatosBasicosVisual = ({
   gruposSalidasEarly,
   isCreateMode = false,
@@ -1681,16 +1748,18 @@ const BestBuildYMejoresItemsVisual = () => {
   const craftableApiSet = buildCraftableApiSet(allItemsTFT || [], AllCraftableItems(allItemsTFT || []));
 
   // Recalcula `mejoresItems` (Artefactos, Radiantes, Emblemas, Especiales) estrictamente a partir
-  // de las combinaciones activas en `bestBuild` para esta composición (evita indicadores fantasma al quitar filas)
+  // de las combinaciones activas en `bestBuild` para esta composición y sincroniza `condiciones` de tipo Item.
   const commitBestBuild = (newBestBuild) => {
     const derivedMejoresItems = deriveMejoresItemsFromBestBuild(
       newBestBuild,
       allItemsTFT || [],
       craftableApiSet
     );
+    const syncedCondiciones = syncItemCondicionesFromMejoresItems(comp.condiciones, derivedMejoresItems);
     actualizarComposicionTFT({
       bestBuild: newBestBuild,
-      mejoresItems: derivedMejoresItems
+      mejoresItems: derivedMejoresItems,
+      condiciones: syncedCondiciones
     });
   };
 
@@ -1701,9 +1770,50 @@ const BestBuildYMejoresItemsVisual = () => {
     Especiales: []
   };
   const handleMejoresItemsUpdate = newMejoresItems => {
+    const syncedCondiciones = syncItemCondicionesFromMejoresItems(comp.condiciones, newMejoresItems);
     actualizarComposicionTFT({
-      mejoresItems: newMejoresItems
+      mejoresItems: newMejoresItems,
+      condiciones: syncedCondiciones
     });
+  };
+
+  // Obtiene el estado OP / OPM actual de un Extra Item para un campeón
+  const getExtraItemOpStatus = (champApiName, itemApiName) => {
+    const conds = Array.isArray(comp.condiciones) ? comp.condiciones : [];
+    const exact = conds.find(
+      (c) =>
+        (c?.condType || c?.condTypeGrande || c?.type) === "Item" &&
+        c.apiNameGrande === itemApiName &&
+        (c.ApiNamePequeno || c.apiNamePequeno || "") === champApiName
+    );
+    if (exact) return exact.op || false;
+    const fallback = conds.find(
+      (c) =>
+        (c?.condType || c?.condTypeGrande || c?.type) === "Item" &&
+        c.apiNameGrande === itemApiName
+    );
+    return fallback?.op || false;
+  };
+
+  // Click derecho en Extra Items: cicla Normal -> OP -> OPM -> Normal
+  const toggleExtraItemOp = (e, champApiName, itemApiName) => {
+    e.preventDefault();
+    const synced = syncItemCondicionesFromMejoresItems(comp.condiciones, mejoresItems);
+    const idx = synced.findIndex(
+      (c) =>
+        (c?.condType || c?.condTypeGrande || c?.type) === "Item" &&
+        c.apiNameGrande === itemApiName &&
+        (c.ApiNamePequeno || c.apiNamePequeno || "") === champApiName
+    );
+    if (idx === -1) return;
+    const currentOp = synced[idx].op;
+    let nextOp = false;
+    if (!currentOp) nextOp = true;
+    else if (currentOp === true) nextOp = "opm";
+    else nextOp = false;
+
+    synced[idx] = { ...synced[idx], op: nextOp };
+    actualizarComposicionTFT({ condiciones: synced });
   };
   const addBestBuildRow = () => {
     const newBestBuild = [...bestBuild];
@@ -1932,7 +2042,7 @@ const BestBuildYMejoresItemsVisual = () => {
                         })}
                       </td>
                       <td>{b.avgPlace?.toFixed?.(2) ?? b.avgPlace}</td>
-                      <td style={{ color: b.placeChange < 0 ? '#4ade80' : b.placeChange > 0 ? '#f87171' : '#ddd' }}>{fmtSigned(b.placeChange)}</td>
+                      <td style={{ color: b.placeChange > 0 ? '#4ade80' : '#facc15' }}>{fmtSigned(b.placeChange)}</td>
                       <td>{b.top4Rate}%</td>
                       <td>{b.winRate}%</td>
                       <td>{b.frequency}{b.frequencyPct != null ? ` (${b.frequencyPct}%)` : ''}</td>
@@ -1986,7 +2096,7 @@ const BestBuildYMejoresItemsVisual = () => {
           type="button"
           onClick={importarDesdeMetaTFT}
           disabled={metaLoading}
-          title="Trae el Top 5 por tipo de ítem (normales, radiantes, artefactos y emblemas) de los campeones seleccionados abajo"
+          title="Trae el Top 5 de normales y Top 3 por tipo especial (radiantes, artefactos y emblemas) de los campeones seleccionados abajo"
           style={{ padding: '8px 14px', background: metaLoading ? '#444' : '#0e7490', color: '#fff', border: 'none', borderRadius: '4px', cursor: metaLoading ? 'wait' : 'pointer', fontWeight: 'bold' }}
         >
           {metaLoading ? 'Consultando MetaTFT…' : '⬇ Traer builds de MetaTFT'}
@@ -2038,7 +2148,11 @@ const BestBuildYMejoresItemsVisual = () => {
                   {/* Item BIS */}
                   <div className={localStyle.styleBox25}>
                     <strong className={localStyle.styleBox60}>Item BIS (Principal)</strong>
-                    {(build.apiNameItemsBisDelCampeon || [["", "", ""]]).map((itemList, listIdx) => <div key={listIdx} className={localStyle.styleBox61}>
+                    {(build.apiNameItemsBisDelCampeon || [["", "", ""]]).map((itemList, listIdx) => {
+                      const hasAnyItem = Array.isArray(itemList) && itemList.some(Boolean);
+                      const foundPlaceChange = findBuildPlaceChange(build, itemList);
+                      const placeChangeVal = hasAnyItem ? (foundPlaceChange !== null ? foundPlaceChange : 0) : null;
+                      return <div key={listIdx} className={localStyle.styleBox61}>
                         {[0, 1, 2].map(itemIndex => {
                     const apiNameItem = itemList[itemIndex];
                     const itemData = allItemsTFT?.find(i => i.apiName === apiNameItem);
@@ -2062,13 +2176,26 @@ const BestBuildYMejoresItemsVisual = () => {
                           <button onClick={() => removeItemsRowFromBestBuild(rowIndex, "apiNameItemsBisDelCampeon", listIdx)} className={localStyle.styleBox63} style={{ margin: 0 }}>-</button>
                           <button onClick={() => moveItemsRowInBestBuild(rowIndex, "apiNameItemsBisDelCampeon", listIdx, 1)} style={{ background: '#333', color: 'white', border: 'none', borderRadius: '2px', cursor: 'pointer', padding: '1px 5px', fontSize: '10px' }}>↓</button>
                         </div>
-                      </div>)}
+                        {placeChangeVal !== null && (
+                          <span
+                            className={`${localStyle.placeChangeTag} ${placeChangeVal > 0 ? localStyle.placeChangePositive : localStyle.placeChangeNonPositive}`}
+                            title="Place Change (MetaTFT)"
+                          >
+                            {formatPlaceChange(placeChangeVal)}
+                          </span>
+                        )}
+                      </div>;
+                    })}
                     <button onClick={() => addItemsRowToBestBuild(rowIndex, "apiNameItemsBisDelCampeon")} className={localStyle.styleBox64}>+ Fila BIS</button>
                   </div>
                   
                   <div className={localStyle.styleBox25}>
                     <strong className={localStyle.styleBox60}>Special BIS (Situacional)</strong>
-                    {(build.apiNameItemsSpecialBisDelCampeon || [["", "", ""]]).map((itemList, listIdx) => <div key={listIdx} className={localStyle.styleBox65}>
+                    {(build.apiNameItemsSpecialBisDelCampeon || [["", "", ""]]).map((itemList, listIdx) => {
+                      const hasAnyItem = Array.isArray(itemList) && itemList.some(Boolean);
+                      const foundPlaceChange = findBuildPlaceChange(build, itemList);
+                      const placeChangeVal = hasAnyItem ? (foundPlaceChange !== null ? foundPlaceChange : 0) : null;
+                      return <div key={listIdx} className={localStyle.styleBox65}>
                         {[0, 1, 2].map(itemIndex => {
                     const apiNameItem = itemList[itemIndex];
                     const itemData = allItemsTFT?.find(i => i.apiName === apiNameItem);
@@ -2092,7 +2219,16 @@ const BestBuildYMejoresItemsVisual = () => {
                           <button onClick={() => removeItemsRowFromBestBuild(rowIndex, "apiNameItemsSpecialBisDelCampeon", listIdx)} className={localStyle.styleBox63} style={{ margin: 0 }}>-</button>
                           <button onClick={() => moveItemsRowInBestBuild(rowIndex, "apiNameItemsSpecialBisDelCampeon", listIdx, 1)} style={{ background: '#333', color: 'white', border: 'none', borderRadius: '2px', cursor: 'pointer', padding: '1px 5px', fontSize: '10px' }}>↓</button>
                         </div>
-                      </div>)}
+                        {placeChangeVal !== null && (
+                          <span
+                            className={`${localStyle.placeChangeTag} ${placeChangeVal > 0 ? localStyle.placeChangePositive : localStyle.placeChangeNonPositive}`}
+                            title="Place Change (MetaTFT)"
+                          >
+                            {formatPlaceChange(placeChangeVal)}
+                          </span>
+                        )}
+                      </div>;
+                    })}
                     <button onClick={() => addItemsRowToBestBuild(rowIndex, "apiNameItemsSpecialBisDelCampeon")} className={localStyle.styleBox64}>+ Fila Special</button>
                   </div>
                 </div>
@@ -2116,7 +2252,7 @@ const BestBuildYMejoresItemsVisual = () => {
 
               {/* Extras (Artefactos, Radiantes, Emblemas, Especiales) auto-detectados desde Mejores Builds */}
               {build.apiNameCampeon && <div className={localStyle.styleBox67}>
-                  <p className={localStyle.styleBox68}>Extra Items (auto-completados desde BIS Especiales — solo los activos en esta composición)</p>
+                  <p className={localStyle.styleBox68}>Extra Items (auto-completados desde BIS Especiales — clic derecho para marcar OP / OPM)</p>
                   <div className={localStyle.styleBox69}>
                     {["Artefactos", "Radiantes", "Emblemas", "Especiales"].map(cat => {
                 const catData = mejoresItems[cat]?.find(c => c.apiNameCampeon === build.apiNameCampeon);
@@ -2136,20 +2272,35 @@ const BestBuildYMejoresItemsVisual = () => {
                             {itemsArr.map((apiName, i) => {
                       const itemData = allItemsTFT?.find(it => it.apiName === apiName);
                       const itemImgUrl = itemData?.icon ? itemData.icon.includes("http") ? itemData.icon.toLowerCase().replace(".tex", ".png") : getLocalTftImage(itemData.icon, 'items') : null;
-                      return <div key={i} draggable={!!itemImgUrl} onDragStart={e => {
-                        e.dataTransfer.setData("text/plain", apiName);
-                      }} onDragEnd={e => {
-                        if (e.dataTransfer.dropEffect === "none") {
+                      const opStatus = getExtraItemOpStatus(build.apiNameCampeon, apiName);
+                      return <div
+                        key={i}
+                        draggable={!!itemImgUrl}
+                        onContextMenu={e => toggleExtraItemOp(e, build.apiNameCampeon, apiName)}
+                        onDragStart={e => {
+                          e.dataTransfer.setData("text/plain", apiName);
+                        }}
+                        onDragEnd={e => {
+                          if (e.dataTransfer.dropEffect === "none") {
+                            const copy = [...itemsArr];
+                            copy.splice(i, 1);
+                            updateMejoresItems(cat, build.apiNameCampeon, copy);
+                          }
+                        }}
+                        onDoubleClick={() => {
                           const copy = [...itemsArr];
                           copy.splice(i, 1);
                           updateMejoresItems(cat, build.apiNameCampeon, copy);
-                        }
-                      }} onDoubleClick={() => {
-                        const copy = [...itemsArr];
-                        copy.splice(i, 1);
-                        updateMejoresItems(cat, build.apiNameCampeon, copy);
-                      }} title="Doble clic o arrastrar fuera para quitar" className={localStyle.styleBox73}>
+                        }}
+                        title="Clic derecho: marcar OP / OPM · Doble clic o arrastrar fuera: quitar"
+                        className={`${localStyle.styleBox73} ${opStatus === 'opm' ? localStyle.extraItemOPM : opStatus ? localStyle.extraItemOP : ''}`}
+                      >
                                   {itemImgUrl ? <img src={itemImgUrl} alt={apiName} className={localStyle.styleBox45} /> : apiName ? <span title={`Ítem de MetaTFT sin equivalente en tu catálogo: ${apiName}`} style={{ fontSize: '8px', lineHeight: '9px', color: '#fbbf24', wordBreak: 'break-all', textAlign: 'center', padding: '2px', overflow: 'hidden' }}>⚠ {apiName}</span> : null}
+                                  {opStatus && (
+                                    <span className={`${localStyle.extraItemOpBadge} ${opStatus === 'opm' ? localStyle.extraItemOpBadgeOPM : ''}`}>
+                                      {opStatus === 'opm' ? 'OPM' : 'OP'}
+                                    </span>
+                                  )}
                                 </div>;
                     })}
                           </div>
@@ -2391,9 +2542,11 @@ export default function FormularioVisualTFT({
       if (JSON.stringify(filtered) !== JSON.stringify(currentComp.bestBuild)) {
         const allItemsNow = dataTFTAllItems.get() || [];
         const craftableSet = buildCraftableApiSet(allItemsNow, AllCraftableItems(allItemsNow));
+        const derivedMejores = deriveMejoresItemsFromBestBuild(filtered, allItemsNow, craftableSet);
         actualizarComposicionTFT({
           bestBuild: filtered,
-          mejoresItems: deriveMejoresItemsFromBestBuild(filtered, allItemsNow, craftableSet),
+          mejoresItems: derivedMejores,
+          condiciones: syncItemCondicionesFromMejoresItems(currentComp.condiciones, derivedMejores),
         });
       }
     });
@@ -2464,8 +2617,14 @@ export default function FormularioVisualTFT({
         campeones: (nivel.campeones || []).filter(c => c && c.apiNameCampeon !== "")
       }));
 
+      const condicionesSincronizadas = syncItemCondicionesFromMejoresItems(
+        comp.condiciones,
+        comp.mejoresItems || {}
+      );
+
       const payload = {
         ...comp,
+        condiciones: condicionesSincronizadas,
         niveles: nivelesLimpios,
         id: comp?.id ? comp.id : generadorID(),
         set_number: targetSet
@@ -2518,7 +2677,6 @@ export default function FormularioVisualTFT({
           </div> */}
           <div className={style.cBoxRow} style={{ flexWrap: 'wrap', gap: '10px' }}>
             <PreliminaresOPVisual title="Condición Campeones" condTypeGrande="Campeon" condType="Campeon" />
-            <PreliminaresOPVisual title="Condición Items" condTypeGrande="Item" condType="Item" />
             <PreliminaresOPVisual title="Condición Extras" condTypeGrande="Extra" condType="Extra" />
             <PreliminaresOPVisual title="Condición Sinergias" condTypeGrande="Sinergia" condType="Sinergia" />
             <PreliminaresOPVisual title="Condición Aumentos Resultado Aleatorio" condTypeGrande="AumentoResAleatorio" condType="AumentoResAleatorio" />

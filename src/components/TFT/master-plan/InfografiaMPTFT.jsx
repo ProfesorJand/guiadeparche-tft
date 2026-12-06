@@ -3,6 +3,7 @@ import style from "./css/InfografiaMPTFT.module.css";
 import { dataTFTAllAugments, dataTFTAllItems, dataTFTChampions, dataTFTTraits, teamPlannerCode, setMutatorPBE, setMutatorLatest, versionTFT, buildTeamPlannerCode, setNumberPBE, setNumberLatest, AllCraftableItems } from "@stores/dataTFT";
 import { $itemizacionPorSet, loadItemizacionBySet } from "@stores/tft/itemizacionCampeones";
 import { buildCraftableApiSet, deriveMejoresItemsFromBestBuild, filterDeletedCombosFromBestBuild } from "@utils/tftItemClassifier";
+import { findBuildPlaceChange, formatPlaceChange } from "@utils/metaTFTBuilds";
 import { useStore } from "@nanostores/react";
 import Sinergias from "@components/main/Admin/Sinergias";
 import ImgItem from "@components/TFT/ImgItem";
@@ -25,6 +26,7 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
   const currentVersion = useStore(versionTFT);
   const itemizacionPorSet = useStore($itemizacionPorSet);
   const [hoveredItemApiName, setHoveredItemApiName] = useState(null);
+  const [showPlaceChangeHelp, setShowPlaceChangeHelp] = useState(false);
 
   const compSetNumber = String(
     comp?.set_number ||
@@ -155,9 +157,11 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
 
   const Preliminares = ()=>{
     const todasCondiciones = (comp?.condiciones || []).filter(c => c.early);
+    const isItemCond = (c) => (c?.condType || c?.condTypeGrande || c?.type) === 'Item';
     
     const condicionesOP = todasCondiciones.filter(c => c.op === true || c.op === 'opm');
-    const condicionesNormales = todasCondiciones.filter(c => !c.op);
+    // Los ítems (Extra Items) solo se muestran en Preliminares si están marcados como OP o OPM
+    const condicionesNormales = todasCondiciones.filter(c => !c.op && !isItemCond(c));
 
     condicionesOP.sort((a, b) => {
       if (a.op === 'opm' && b.op !== 'opm') return -1;
@@ -432,15 +436,56 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
   const MejoresBuilds = ()=>{
     return (
       <div className={`${style.cBoxTitleInfo} ${style.cBestItems}`}>
-        <span className={style.tBox}>Mejores Builds</span>
+        <div className={style.tBoxWithHelp}>
+          <span className={style.tBox}>Mejores Builds</span>
+          <div
+            className={style.helpWrapper}
+            onMouseEnter={() => setShowPlaceChangeHelp(true)}
+            onMouseLeave={() => setShowPlaceChangeHelp(false)}
+          >
+            <button
+              type="button"
+              className={style.helpBtn}
+              aria-label="¿Qué es el Place Change?"
+              onClick={() => setShowPlaceChangeHelp((prev) => !prev)}
+            >
+              ?
+            </button>
+            {showPlaceChangeHelp && (
+              <div className={style.helpPopover} role="tooltip">
+                <strong>¿Qué es el Place Change?</strong>
+                <p>
+                  Indica cuánto mejora o empeora la posición promedio de la composición al equipar esta combinación de 3 ítems.
+                </p>
+                <ul>
+                  <li><strong>Negativo (ej. -0.25):</strong> mejora tu posición promedio en partida.</li>
+                  <li><strong>0.00:</strong> rinde igual que el promedio (o build agregada manualmente).</li>
+                  <li><strong>Positivo (ej. +0.15):</strong> posición promedio más baja que la media de la compo.</li>
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
         <div className={style.cBestItemsInfo}>
           {filteredBestBuild.map((info, index) => {
               const itemsData = (info?.apiNameItemsBisDelCampeon || [])
-                .map((itemsName) => (itemsName || []).map((itemName)=>AllItems.find(i => i.apiName === itemName)).filter(Boolean))
-                .filter((arr) => arr.length > 0);
+                .map((itemsName) => {
+                  const pc = findBuildPlaceChange(info, itemsName);
+                  return {
+                    items: (itemsName || []).map((itemName)=>AllItems.find(i => i.apiName === itemName)).filter(Boolean),
+                    placeChange: pc !== null ? pc : 0,
+                  };
+                })
+                .filter((row) => row.items.length > 0);
               const itemsDataSpecial = (info?.apiNameItemsSpecialBisDelCampeon || [])
-                .map((itemsName) => (itemsName || []).map((itemName)=>AllItems.find(i => i.apiName === itemName)).filter(Boolean))
-                .filter((arr) => arr.length > 0);
+                .map((itemsName) => {
+                  const pc = findBuildPlaceChange(info, itemsName);
+                  return {
+                    items: (itemsName || []).map((itemName)=>AllItems.find(i => i.apiName === itemName)).filter(Boolean),
+                    placeChange: pc !== null ? pc : 0,
+                  };
+                })
+                .filter((row) => row.items.length > 0);
               const campeonData = AllChampions.find((campeon) => campeon.apiName === info.apiNameCampeon);
               if (itemsData.length === 0 && itemsDataSpecial.length === 0) return null;
               return (
@@ -452,8 +497,8 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                   <div className={style.cardCampeonBISItems}>
                     <span className={style.lineWithText}>BIS</span>
                     {
-                      itemsData.map((itemsRow, rowIdx) => {
-
+                      itemsData.map((rowObj, rowIdx) => {
+                        const { items: itemsRow, placeChange } = rowObj;
                         return (
                           <div key={rowIdx} className={style.cItems}>
                             
@@ -465,6 +510,14 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                                 </div>
                               )
                             })}
+                            {placeChange !== null && (
+                              <span
+                                className={`${style.placeChangeBadge} ${placeChange > 0 ? style.placeChangePositive : style.placeChangeNonPositive}`}
+                                title="Place Change (MetaTFT)"
+                              >
+                                {formatPlaceChange(placeChange)}
+                              </span>
+                            )}
                             </div>
                           </div>
                         )
@@ -477,7 +530,8 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                   <div className={style.cardCampeonBISItems}>
                     <span className={style.lineWithText}>BIS ESPECIALES</span>
                     {
-                      itemsDataSpecial.map((itemsRow, rowIdx) => {
+                      itemsDataSpecial.map((rowObj, rowIdx) => {
+                        const { items: itemsRow, placeChange } = rowObj;
                         return (
                           <div key={rowIdx} className={style.cItems}>
                             {/* <span>Especial Bis</span> */}
@@ -489,6 +543,14 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                                 </div>
                               )
                             })}
+                            {placeChange !== null && (
+                              <span
+                                className={`${style.placeChangeBadge} ${placeChange > 0 ? style.placeChangePositive : style.placeChangeNonPositive}`}
+                                title="Place Change (MetaTFT)"
+                              >
+                                {formatPlaceChange(placeChange)}
+                              </span>
+                            )}
                             </div>
                           </div>
                         )

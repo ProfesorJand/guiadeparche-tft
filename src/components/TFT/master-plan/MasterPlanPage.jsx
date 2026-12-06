@@ -905,12 +905,14 @@ export default function MasterPlanPage() {
         let isCore = false;
         let isEarly = false;
         
-        const matchCond = (compo.condiciones || []).find(c => c.apiNameGrande === mf.apiName || c.ApiNamePequeno === mf.apiName);
-        if (matchCond) {
+        const matchingConds = (compo.condiciones || []).filter(c => c.apiNameGrande === mf.apiName || c.ApiNamePequeno === mf.apiName);
+        if (matchingConds.length > 0) {
           isCore = true;
-          if (matchCond.op === 'opm') opStatus = 'opm';
-          else if (matchCond.op) opStatus = 'op';
-          if (matchCond.early === true || matchCond.early === 'true' || matchCond.early === 1) isEarly = true;
+          matchingConds.forEach(mc => {
+            if (mc.op === 'opm') opStatus = 'opm';
+            else if (mc.op && opStatus !== 'opm') opStatus = 'op';
+            if (mc.early === true || mc.early === 'true' || mc.early === 1) isEarly = true;
+          });
         }
 
         const matchPrioIndex = compo.itemsPrio?.findIndex(i => (typeof i === 'object' ? i.apiName : i) === mf.apiName) ?? -1;
@@ -931,8 +933,6 @@ export default function MasterPlanPage() {
           const normalizeItem = (name) => name?.replace('DA_Component_', '')?.replace('DA_', '')?.replace('TFT_Item_', '');
           if (normalizeItem(compo.campeonMeta.emblema) === normalizeItem(mf.apiName)) {
             isCore = true;
-            if (!opStatus) opStatus = 'op';
-            isEarly = true;
           }
         }
 
@@ -1478,7 +1478,12 @@ export default function MasterPlanPage() {
             <div className={style.containerResults}>
               <ResultadosWrapper
                 filteredCompos={filteredCompos}
-                setActiveComp={setActiveComp}
+                setActiveComp={(selectedComp) => {
+                  if (selectedComp) {
+                    console.log("[MasterPlan] Composición seleccionada:", selectedComp);
+                  }
+                  setActiveComp(selectedComp);
+                }}
                 allCompos={allCompos}
                 allChampions={allChampions}
                 activateMissingOPM={activateMissingOPM}
