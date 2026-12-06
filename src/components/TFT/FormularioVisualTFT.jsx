@@ -2042,7 +2042,7 @@ const BestBuildYMejoresItemsVisual = () => {
                         })}
                       </td>
                       <td>{b.avgPlace?.toFixed?.(2) ?? b.avgPlace}</td>
-                      <td style={{ color: b.placeChange > 0 ? '#4ade80' : '#facc15' }}>{fmtSigned(b.placeChange)}</td>
+                      <td style={{ color: b.placeChange < 0 ? '#4ade80' : '#facc15' }}>{fmtSigned(b.placeChange)}</td>
                       <td>{b.top4Rate}%</td>
                       <td>{b.winRate}%</td>
                       <td>{b.frequency}{b.frequencyPct != null ? ` (${b.frequencyPct}%)` : ''}</td>
@@ -2178,7 +2178,7 @@ const BestBuildYMejoresItemsVisual = () => {
                         </div>
                         {placeChangeVal !== null && (
                           <span
-                            className={`${localStyle.placeChangeTag} ${placeChangeVal > 0 ? localStyle.placeChangePositive : localStyle.placeChangeNonPositive}`}
+                            className={`${localStyle.placeChangeTag} ${placeChangeVal < 0 ? localStyle.placeChangePositive : localStyle.placeChangeNonPositive}`}
                             title="Place Change (MetaTFT)"
                           >
                             {formatPlaceChange(placeChangeVal)}
@@ -2221,7 +2221,7 @@ const BestBuildYMejoresItemsVisual = () => {
                         </div>
                         {placeChangeVal !== null && (
                           <span
-                            className={`${localStyle.placeChangeTag} ${placeChangeVal > 0 ? localStyle.placeChangePositive : localStyle.placeChangeNonPositive}`}
+                            className={`${localStyle.placeChangeTag} ${placeChangeVal < 0 ? localStyle.placeChangePositive : localStyle.placeChangeNonPositive}`}
                             title="Place Change (MetaTFT)"
                           >
                             {formatPlaceChange(placeChangeVal)}
