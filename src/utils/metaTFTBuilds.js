@@ -187,9 +187,9 @@ export const applyMetaTFTToBestBuild = (bestBuild = [], response, allItems = [],
       updated.apiNameItemsBisDelCampeon = builds.normales.map((b) => toTriplet(b.items));
     } else if (veniaDeMetaTFT) {
       updated.apiNameItemsBisDelCampeon = [['', '', '']];
-      avisos.push(`${champ}: ninguna build normal cumple Min Count ${minC} + Place Change ≤ 0; se vació Item BIS.`);
+      avisos.push(`${champ}: ninguna build normal cumple Min Count ${minC}; se vació Item BIS.`);
     } else {
-      avisos.push(`${champ}: ninguna build normal cumple Min Count ${minC} + Place Change ≤ 0; se conservaron las BIS cargadas a mano.`);
+      avisos.push(`${champ}: ninguna build normal cumple Min Count ${minC}; se conservaron las BIS cargadas a mano.`);
     }
 
     const seen = new Set();
@@ -206,9 +206,9 @@ export const applyMetaTFTToBestBuild = (bestBuild = [], response, allItems = [],
       updated.apiNameItemsSpecialBisDelCampeon = special;
     } else if (veniaDeMetaTFT) {
       updated.apiNameItemsSpecialBisDelCampeon = [['', '', '']];
-      avisos.push(`${champ}: ninguna build de radiantes/artefactos/emblemas cumple Min Count ${minC} + Place Change ≤ 0; se vació Special BIS.`);
+      avisos.push(`${champ}: ninguna build de radiantes/artefactos/emblemas cumple Min Count ${minC}; se vació Special BIS.`);
     } else {
-      avisos.push(`${champ}: ninguna build de radiantes/artefactos/emblemas cumple Min Count ${minC} + Place Change ≤ 0; se conservaron las Special BIS cargadas a mano.`);
+      avisos.push(`${champ}: ninguna build de radiantes/artefactos/emblemas cumple Min Count ${minC}; se conservaron las Special BIS cargadas a mano.`);
     }
 
     updated.metaTFT = {
@@ -234,4 +234,31 @@ export const applyMetaTFTToBestBuild = (bestBuild = [], response, allItems = [],
 export const getStoredMetaTFTSource = (bestBuild = []) => {
   const row = (bestBuild || []).find((b) => b?.metaTFT?.source);
   return row?.metaTFT?.source || null;
+};
+
+/**
+ * Busca el `placeChange` de MetaTFT correspondiente a una combinación de ítems
+ * dentro de la fila `bestBuild` de un campeón.
+ */
+export const findBuildPlaceChange = (buildRow, itemTriplet = []) => {
+  const buildsByCat = buildRow?.metaTFT?.builds;
+  if (!buildsByCat || !Array.isArray(itemTriplet)) return null;
+  const targetKey = buildComboKey(itemTriplet);
+  if (!targetKey) return null;
+
+  for (const { key } of METATFT_CATEGORIES) {
+    const list = buildsByCat[key];
+    if (!Array.isArray(list)) continue;
+    const found = list.find((b) => buildComboKey(b?.items || []) === targetKey);
+    if (found && typeof found.placeChange === 'number' && !Number.isNaN(found.placeChange)) {
+      return found.placeChange;
+    }
+  }
+  return null;
+};
+
+/** Formatea un valor numérico de Place Change con signo (+0.12, -0.24, 0.00) */
+export const formatPlaceChange = (value) => {
+  if (typeof value !== 'number' || Number.isNaN(value)) return '';
+  return value > 0 ? `+${value.toFixed(2)}` : value.toFixed(2);
 };
