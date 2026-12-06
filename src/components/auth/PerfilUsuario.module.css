@@ -88,12 +88,17 @@
 
 .contentArea {
   flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   background: rgba(15, 11, 90, 0.4);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
   padding: 20px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: visible;
 }
 
 .contentHeader {
@@ -255,7 +260,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media only screen and (max-width: 900px) {
   .profileContainer {
     flex-direction: column;
   }
@@ -263,5 +268,9 @@
   .sidebar {
     flex: none;
     width: 100%;
+  }
+
+  .contentArea {
+    padding: 14px;
   }
 }

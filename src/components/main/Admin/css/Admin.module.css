@@ -1,56 +1,102 @@
 .navegador{
   display: flex;
   flex-direction: row;
-  gap:5px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
 }
+
 .titlePestanaSecundario{
-  display:flex;
+  display: flex;
   flex-direction: row;
-  gap:5px;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+}
+
+.titlePestanaSecundario > button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
 }
 
 .compos{
   display: flex;
   flex-direction: row;
-  flex:1;
-  gap:5px
+  flex-wrap: wrap;
+  flex: 1;
+  gap: 5px;
 }
 
 .tierList{
   display: flex;
   flex-direction: row;
-  flex:1;
-  gap:5px
+  flex-wrap: wrap;
+  flex: 1;
+  gap: 5px;
 }
+
 .btnActive{
   background-color: var(--color-hex-cost-2);
-  color:white
+  color: white;
 }
 
 .container{
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex:0 0 1;
+  flex: 0 0 auto;
 }
 
 .container > input[type="button"] {
-  padding:5px 10px
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
 .containerPestanaSecundario{
   display: flex;
   position: relative;
   flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
 }
 
 .btnCerrarSesion{
   background-color: var(--color-hex-cost-2);
-  color:white;
-  padding:5px 10px;
+  color: white;
+  padding: 6px 12px;
   border-radius: 5px;
   cursor: pointer;
   margin-top: 10px;
+}
+
+@media only screen and (max-width: 900px) {
+  .navegador {
+    gap: 6px;
+  }
+
+  .container > input[type="button"] {
+    padding: 8px 10px;
+    font-size: 0.88rem;
+  }
+
+  .titlePestanaSecundario {
+    gap: 6px;
+  }
+
+  .titlePestanaSecundario > button {
+    padding: 7px 10px;
+    font-size: 0.85rem;
+  }
 }
