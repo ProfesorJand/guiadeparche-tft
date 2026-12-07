@@ -5,9 +5,8 @@ import ImgItemSquare from "./ImgItemSquare";
 import ImgRune from "./ImgRune";
 import ImgSlotRune from "./ImgSlotRune";
 import { useStore } from "@nanostores/react";
-import { lanersChampionsMeta } from "@stores/dataWildrift";
+import { lanersChampionsMeta, fetchChampionsMeta, WildriftConstantes } from "@stores/dataWildrift";
 import VisualizadorMetaWildrift from "./VisualizadorMetaWildrift";
-import { fetchChampionsMeta } from "@stores/dataWildrift";
 const FormularioMetaWildrift = () =>{
   const numberOfChampions = 5; // Number of champions per laner
   const numberOfItems = 3; // Number of items per champion
@@ -18,7 +17,8 @@ const FormularioMetaWildrift = () =>{
   const [runes, setRunes] = useState([]);
   const [localMeta, setLocalMeta] = useState({});
   const lanersChampionsMetaStore = useStore(lanersChampionsMeta);
-    const [ddragonVersion, setDdragonVersion] = useState("15.23.1");
+  const constantesWildrift = useStore(WildriftConstantes);
+  const [ddragonVersion, setDdragonVersion] = useState("15.23.1");
 
   
   const championImgUrlPortrait = (championName) => {
@@ -257,6 +257,37 @@ const saveChanges = async () => {
   }
 };
 
+const getMesAno = () => {
+  const fecha = new Date();
+  const mes = fecha.toLocaleDateString("es-ES", { month: "long" });
+  const ano = fecha.getFullYear();
+  return `${mes} ${ano}`;
+};
+
+const handleCopiarYAbrirChatGPT = async () => {
+  const versionParche = constantesWildrift?.versionVisualizadorMeta || "";
+  const mesAno = getMesAno();
+
+  const lanes = ["Top", "Jungle", "Mid", "Bot", "Support"];
+  const lineasCampeones = lanes.map(lane => {
+    const primerChampData = localMeta[lane]?.[0];
+    const champ = primerChampData?.champion?.name || "";
+    const runa = primerChampData?.slotsRunes?.[0]?.name || primerChampData?.runes?.[0]?.name || "";
+    return `${champ} ${runa}`.trim();
+  }).filter(Boolean);
+
+  const promptChatGPT = `perfecto ahora quiero para Wild Rift parche ${versionParche} ${mesAno}\n` + lineasCampeones.join("\n");
+
+  try {
+    await navigator.clipboard.writeText(promptChatGPT);
+  } catch (err) {
+    console.error("Error al copiar texto al portapapeles:", err);
+  }
+
+  // Abre tu conversación de ChatGPT en una nueva pestaña
+  window.open("https://chatgpt.com/c/696bbdbb-4afc-8326-85da-a18de913e695", "_blank");
+};
+
 
 useEffect(() => {
   setLocalMeta(JSON.parse(JSON.stringify(lanersChampionsMetaStore)));
@@ -482,7 +513,17 @@ return (
         </div>
       )}
     )}
-    <input type="button" value="Guardar Cambios" onClick={()=>{saveChanges()}}/>
+    <div className={style.containerBotonesAcciones}>
+      <input type="button" className={style.btnGuardar} value="Guardar Cambios" onClick={()=>{saveChanges()}}/>
+      <button
+        type="button"
+        className={style.btnAbrirChatGPT}
+        onClick={handleCopiarYAbrirChatGPT}
+        title="Copia los campeones al portapapeles y abre tu conversación de ChatGPT"
+      >
+        🤖 Copiar y Abrir en ChatGPT
+      </button>
+    </div>
     <VisualizadorMetaWildrift />
   </div>
 )

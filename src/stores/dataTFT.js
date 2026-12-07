@@ -385,6 +385,7 @@ export const updateDataTFT = async (data, targetSetOverride = null) => {
   }
   const taggedItems = (allItems || []).map((i) => ({
     ...i,
+    ...(i?.apiName === "TFT5_Item_RedemptionRadiant" ? { icon: "tft5_item_redemptionradiant.png" } : {}),
     tft_set: String(i.tft_set || activeSetNumber),
   }));
 

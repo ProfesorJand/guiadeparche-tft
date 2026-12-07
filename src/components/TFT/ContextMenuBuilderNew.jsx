@@ -112,12 +112,6 @@ const ContextMenuBuilderNew = ({
     });
     OPTIONS.splice(4, 0, ...kOptions);
   }
-  
-  const hasEspinaNegra = champion && champion.extraSynergy === "Espina Negra";
-  OPTIONS.push(hasEspinaNegra ? "Quitar Espina Negra" : "Espina Negra");
-
-  const hasRiftbeast = champion && champion.isRiftbeast;
-  OPTIONS.push(hasRiftbeast ? "Quitar Riftbeast" : "Añadir Riftbeast");
 
   const handleMenu = (opcion) => {
     const newBoard = { ...boardData };
