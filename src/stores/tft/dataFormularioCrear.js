@@ -91,6 +91,7 @@ const defaultValuesComposicionTFT = {
   itemsPrio:[], // apiNameItems
   itemsPrioTanque:[],
   mejoresItems: {}, // objeto de mejores items del campeón
+  metaTFTUrl: "", // URL propia de MetaTFT Data Explorer para esta composición
   // bestRadiants:[], // por ahora no se muestra radiante
   posicionamiento:[
     {
