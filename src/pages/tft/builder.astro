@@ -12,13 +12,21 @@ const [constantes, initialSetData] = await Promise.all([
 const isPbe = initialTFT_SET === "pbe";
 const setNumber = isPbe ? setNumberPBE : setNumberLatest;
 
-// Pasar solo los campos necesarios para el Team Builder (carga instantánea 0ms en el cliente)
+// Pasar los campos necesarios para el Team Builder y sus tooltips tipo /tft/set/19
 const initialChampions = (initialSetData?.champions || []).map((c) => ({
   apiName: c.apiName,
   name: c.name,
   cost: c.cost,
+  icon: c.icon || "",
   tileIcon: c.tileIcon,
+  role: c.role || "",
   traits: c.traits || [],
+  recommendedItems: c.recommendedItems || [],
+  stats: c.stats || null,
+  ability: c.ability || null,
+  ability_name: c.ability_name || c.ability?.name || "",
+  ability_desc: c.ability_desc || c.ability?.desc || "",
+  ability_icon: c.ability_icon || c.ability?.icon || "",
   tft_set: String(c.tft_set || setNumber),
   ...(c.unlock ? { unlock: c.unlock } : {}),
 }));
@@ -27,6 +35,8 @@ const initialItems = (initialSetData?.items || []).map((i) => ({
   apiName: i.apiName,
   name: i.name,
   icon: i.icon,
+  desc: i.desc || i.desc_item || "",
+  effects: i.effects || null,
   composition: i.composition || [],
   incompatibleTraits: i.incompatibleTraits || [],
   tft_set: String(i.tft_set || setNumber),
@@ -35,7 +45,10 @@ const initialItems = (initialSetData?.items || []).map((i) => ({
 const initialTraits = (initialSetData?.traits || []).map((t) => ({
   apiName: t.apiName,
   name: t.name,
+  name_EN: t.name_EN || "",
   icon: t.icon,
+  desc: t.desc || t.desc_trait || "",
+  desc_trait: t.desc_trait || t.desc || "",
   effects: t.effects || [],
   tft_set: String(t.tft_set || setNumber),
 }));
