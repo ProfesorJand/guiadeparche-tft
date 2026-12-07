@@ -35,6 +35,7 @@ import AdminSlider from "./AdminSlider.jsx";
 import AdminTFTItemizacion from "./AdminTFTItemizacion.jsx";
 import AdminTFTInfografiasSet from "./AdminTFTInfografiasSet.jsx";
 import AdminTFTParches from "./AdminTFTParches.jsx";
+import AdminUsuarios from "./AdminUsuarios.jsx";
 import { confirmLeaveUnsavedItemizacion } from "@stores/tft/itemizacionCampeones";
 
 const AdminPanel = ()=>{
@@ -134,6 +135,14 @@ const AdminPanel = ()=>{
         primario:"Correos",
         secundario:[
           { nombre: "Newsletters", admin: false, superAdmin: true }
+        ],
+        admin: false,
+        superAdmin: true
+      },
+      {
+        primario:"Usuarios",
+        secundario:[
+          { nombre: "Gestionar", admin: false, superAdmin: true }
         ],
         admin: false,
         superAdmin: true
@@ -417,6 +426,7 @@ const AdminPanel = ()=>{
                 {action === "Mercado Pago-Cupones de descuentos" && <AdminMercadoPagoCupones />}
                 {action?.includes("Publicidad GP") && <AdminPublicidad />}
                 {action === "Correos-Newsletters" && <AdminCorreos />}
+                {superAdmin && action === "Usuarios-Gestionar" && <AdminUsuarios />}
                 {action === "Discord-Sorteos" && <AdminSorteoDiscord />}
                 {action?.includes("Blog") && <AdminBlog />}
                 {action === "SEO-Indexación Google" && <AdminSEOIndexacion />}
