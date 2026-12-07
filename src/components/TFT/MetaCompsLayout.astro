@@ -1,7 +1,7 @@
 ---
 import LayoutMaxWidth from "@layouts/LayoutMaxWidth.astro";
 import CardsCompos from "@components/TFT/CardsCompos";
-import { getConstantes, getMetadata, getLastUpdateDate } from "src/lib/cache/tftCache.js";
+import { getConstantes, getMetadata, getLastUpdateDate, getSetDataForBuild } from "src/lib/cache/tftCache.js";
 import { setNumberPBE, setNumberLatest, initialTFT_SET } from "@stores/dataTFT";
 import { crearJSONSchema } from "src/json/schema/crearJSONSchema";
 import RegistrarseBTN from "./RegistrarseBTN.jsx";
@@ -153,6 +153,79 @@ const buildTOCForSet = (setId) => {
       children: mejoresCompsChildren.length > 0 ? mejoresCompsChildren : undefined
     }
   ].filter(Boolean);
+};
+
+// ============================================================================
+// Precarga SSR (build) de campeones e ítems por composición.
+// Evita que las imágenes esperen al fetch de getDataTFT.php (~540 KB gzip) en el cliente:
+// cada isla recibe solo los datos mínimos de los campeones/ítems que usa.
+// ============================================================================
+const ssrSetIds = [...new Set(allComps.map((c) => String(c.set_number || setNumberLatest)))];
+const ssrSetEntries = await Promise.all(
+  ssrSetIds.map(async (id) => {
+    try {
+      return [id, await getSetDataForBuild(id)];
+    } catch {
+      return [id, null];
+    }
+  })
+);
+const ssrChampMapBySet = {};
+const ssrItemMapBySet = {};
+ssrSetEntries.forEach(([id, data]) => {
+  const champMap = new Map();
+  (data?.champions || []).forEach((c) => {
+    if (!c?.apiName) return;
+    champMap.set(c.apiName, {
+      apiName: c.apiName,
+      name: c.name,
+      cost: c.cost,
+      tileIcon: c.tileIcon || "",
+      squareIcon: c.squareIcon || "",
+      traits: c.traits || [],
+      tft_set: String(c.tft_set || id),
+    });
+  });
+  const itemMap = new Map();
+  (data?.items || []).forEach((i) => {
+    if (!i?.apiName) return;
+    itemMap.set(i.apiName, {
+      apiName: i.apiName,
+      name: i.name,
+      icon: i.icon || "",
+      tft_set: String(i.tft_set || id),
+    });
+  });
+  ssrChampMapBySet[id] = champMap;
+  ssrItemMapBySet[id] = itemMap;
+});
+
+const getSsrAssets = (comp) => {
+  const setId = String(comp?.set_number || setNumberLatest);
+  const champMap = ssrChampMapBySet[setId];
+  const itemMap = ssrItemMapBySet[setId];
+  const champions = {};
+  const items = {};
+  if (!champMap || !itemMap) return { champions, items };
+
+  const addChamp = (api) => {
+    if (api && !champions[api] && champMap.has(api)) champions[api] = champMap.get(api);
+  };
+  const addItem = (api) => {
+    if (api && !items[api] && itemMap.has(api)) items[api] = itemMap.get(api);
+  };
+
+  (comp?.posicionamiento || []).forEach((pos) => {
+    (pos?.tablero || []).forEach((cell) => {
+      addChamp(cell?.apiNameCampeon);
+      (cell?.apiNameItemsDelCampeon || []).forEach(addItem);
+    });
+  });
+  addChamp(comp?.campeonMeta?.apiNameCampeon);
+  (comp?.campeonMeta?.apiNameItemsDelCampeon || []).forEach(addItem);
+  addItem(comp?.campeonMeta?.emblema);
+
+  return { champions, items };
 };
 
 const tableOfContentIndividual = [

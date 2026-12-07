@@ -6,7 +6,7 @@ import { navigate } from "astro:transitions/client";
 import { useState, useEffect } from "react";
 import CardsCompos from "../CardsCompos.jsx";
 
-const CampeonImgInTierList = ({comp, id, aumento, emblema, apiNameCampeon, apiNameItems, compUrl, isInfografia=false, estrellas, showTooltipOnHover=false, onSelectForInfografia, isSelectedForInfografia, isDraggable=false})=>{
+const CampeonImgInTierList = ({comp, id, aumento, emblema, apiNameCampeon, apiNameItems, compUrl, isInfografia=false, estrellas, showTooltipOnHover=false, onSelectForInfografia, isSelectedForInfografia, isDraggable=false, ssrAssets=null})=>{
   const [isMounted, setIsMounted] = useState(false);
   const [localIsActive, setLocalIsActive] = useState(false);
   useEffect(() => { setIsMounted(true); }, []);
@@ -22,13 +22,14 @@ const CampeonImgInTierList = ({comp, id, aumento, emblema, apiNameCampeon, apiNa
   const safeItemsData = isMounted ? itemsData : [];
   const safeAugmentsData = isMounted ? aumentosData : [];
 
-  const {name, squareIcon,cost} = safeChampionsData?.find(c => c.apiName === apiNameCampeon) || {};
+  const champFromStore = safeChampionsData?.find(c => c.apiName === apiNameCampeon);
+  const {name, squareIcon, cost} = champFromStore || ssrAssets?.champions?.[apiNameCampeon] || {};
   const items = apiNameItems?.map(apiNameItem => {
-    const foundItem = safeItemsData.find(item => item.apiName === apiNameItem);
+    const foundItem = safeItemsData.find(item => item.apiName === apiNameItem) || ssrAssets?.items?.[apiNameItem];
     return foundItem ? { icon: foundItem.icon, name: foundItem.name } : null;
   });
   const aumentoIcon = aumento ? safeAugmentsData?.find(c => c.apiName === aumento)?.icon : null;
-  const emblemaIcon = emblema ? safeItemsData?.find(c => c.apiName === emblema)?.icon : null;
+  const emblemaIcon = emblema ? (safeItemsData?.find(c => c.apiName === emblema)?.icon || ssrAssets?.items?.[emblema]?.icon) : null;
   const handleClick = async (e) => {
     e.preventDefault();
     if (isDraggable) return;
@@ -97,7 +98,7 @@ const CampeonImgInTierList = ({comp, id, aumento, emblema, apiNameCampeon, apiNa
              <div style={{ position: 'sticky', top: '10px', zIndex: 10, height: 0, display: 'flex', justifyContent: 'flex-end' }}>
                 <button onClick={() => setLocalIsActive(false)} style={{ transform: 'translate(-15px, 5px)', background: '#e11d48', border: 'none', color: 'white', fontSize: '24px', cursor: 'pointer', lineHeight: '1', width: '35px', height: '35px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>&times;</button>
              </div>
-             <CardsCompos comp={comp} isInfografia={isInfografia} isActive={true} expandInline={true} hideToggleButton={true} hideRightContainer={true} preventScroll={true} />
+             <CardsCompos comp={comp} ssrAssets={ssrAssets} isInfografia={isInfografia} isActive={true} expandInline={true} hideToggleButton={true} hideRightContainer={true} preventScroll={true} />
           </div>
         </div>
       )}

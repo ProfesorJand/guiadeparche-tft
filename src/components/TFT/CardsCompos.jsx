@@ -12,7 +12,7 @@ import { useStore } from "@nanostores/react";
 import ImgCampeon from "./ImgCampeon.jsx";
 import ImgItem from "./ImgItem.jsx";
 
-const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = false, compactInfografia = false, isIndividual = false, expandInline = false, hideToggleButton = false, hideRightContainer = false, preventScroll = false, h4Title = false }) => {
+const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = false, compactInfografia = false, isIndividual = false, expandInline = false, hideToggleButton = false, hideRightContainer = false, preventScroll = false, h4Title = false, ssrAssets = null }) => {
   const currentVersion = useStore(versionTFT);
   const constantes = useStore(constantesTFT);
   const codeOfChampions = useStore(teamPlannerCode);
@@ -269,17 +269,16 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
     }
   }
 
-  // Mapear, parsear y filtrar campeones, y debe ordenarse por "cost" que se obtiene en campeonInfo
-  const campeones = !isMounted ? [] : (comp?.posicionamiento?.[activeTableroIndex]?.tablero || []).map((data) => {
-    const rawChamp = championsTFT?.find(champ => champ?.apiName === data.apiNameCampeon);
+  // Mapear, parsear y filtrar campeones usando store en cliente o ssrAssets en SSR/primer pintado (evita esperar a getDataTFT.php)
+  const canResolveAssets = isMounted || Boolean(ssrAssets);
+  const campeones = !canResolveAssets ? [] : (comp?.posicionamiento?.[activeTableroIndex]?.tablero || []).map((data) => {
+    const storeChamp = isMounted ? championsTFT?.find(champ => champ?.apiName === data.apiNameCampeon) : null;
+    const rawChamp = storeChamp || ssrAssets?.champions?.[data.apiNameCampeon];
 
-    // Si no encuentra al campeón en la store, retornamos null
+    // Si no encuentra al campeón ni en la store ni en ssrAssets, retornamos null
     if (!rawChamp) {
       return null;
     }
-
-    const iconPath = rawChamp.squareIcon || rawChamp.tileIcon || "";
-    const cleanIconPath = iconPath.startsWith('/') ? iconPath.slice(1) : iconPath;
 
     // Conservamos todos los datos del campeón para que el tooltip muestre habilidad, rasgos y desbloqueo
     const campeon = {
@@ -291,9 +290,10 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
     };
 
     // se consigue ahora los items de los campeones por tablero.apiNameItemsDelCampeon que es un array de apiNames de items
-    let itemsData = data.apiNameItemsDelCampeon.map(item => {
-      return allItemsTFT?.find(rawItem => rawItem.apiName === item);
-    });
+    let itemsData = (data.apiNameItemsDelCampeon || []).map(item => {
+      const storeItem = isMounted ? allItemsTFT?.find(rawItem => rawItem.apiName === item) : null;
+      return storeItem || ssrAssets?.items?.[item] || null;
+    }).filter(Boolean);
     // Si el campeón está en la lista de excluidos, no lo agregamos
     if (EXCLUDED_API_NAMES.includes(data.apiNameCampeon)) {
       return null;
