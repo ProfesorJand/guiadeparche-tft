@@ -22,6 +22,7 @@ const Tooltip = ({ type = "default", text, item, campeon, augment, children }) =
     let top = triggerRect.top - tooltipRect.height - 5; // 5px por encima
 
     const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
     const margin = 8;
 
     // 👉 si se sale a la derecha
@@ -34,6 +35,10 @@ const Tooltip = ({ type = "default", text, item, campeon, augment, children }) =
     // 👉 si no cabe arriba, ponerlo abajo
     if (top < margin) {
       top = triggerRect.bottom + 5;
+    }
+    // 👉 si se sale por abajo, ajustarlo dentro del viewport
+    if (top + tooltipRect.height + margin > viewportHeight) {
+      top = Math.max(margin, viewportHeight - tooltipRect.height - margin);
     }
 
     setPos({ top, left });

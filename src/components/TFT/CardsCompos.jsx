@@ -281,8 +281,9 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
     const iconPath = rawChamp.squareIcon || rawChamp.tileIcon || "";
     const cleanIconPath = iconPath.startsWith('/') ? iconPath.slice(1) : iconPath;
 
-    // Mapeamos los datos a las propiedades que el JSX espera más abajo (nombre, coste, img)
+    // Conservamos todos los datos del campeón para que el tooltip muestre habilidad, rasgos y desbloqueo
     const campeon = {
+      ...rawChamp,
       name: rawChamp.name,
       apiName: rawChamp.apiName,
       cost: rawChamp.cost,
@@ -455,7 +456,7 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
                     <div key={`champInit-${index}`} className={style.championContainer}>
                       {/* <Tooltip type="campeon" campeon={championsTFT.find(c => c.apiName === data?.campeon?.apiName)}>  */}
                       <div className={`${style.championImgItems}`}>
-                        <ImgCampeon championData={data?.campeon} items={data?.items} stars={data?.estrellas} />
+                        <ImgCampeon championData={data?.campeon} items={data?.items} stars={data?.estrellas} richTooltip={true} />
                         {/* {data?.estrellas == 3 && <img src="/tft/assets/3-estrellas.webp" className={style.champThreeStars} alt="3-estrellas"></img>}
                         <div className={`${style.championImageWrapper} ${style[`champSquareCost${data?.campeon?.coste}`]}`}>
 

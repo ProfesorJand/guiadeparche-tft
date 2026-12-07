@@ -23,6 +23,7 @@ import { getLocalTftImage } from "@utils/images";
 import { isChampionUnlockable } from "@utils/unlockableChampions.js";
 import { getTraitDisplayName } from "@components/main/Admin/TraitsList";
 import NuevoBuilderTFT from "@components/TFT/NuevoBuilderTFT.jsx";
+import ChampTooltipCard from "@components/TFT/ChampTooltipCard.jsx";
 import Tooltip from "@components/tooltips";
 import style from "./css/TeamBuilderTFT.module.css";
 
@@ -1168,85 +1169,20 @@ const TeamBuilderTFT = ({
       icon: champ.icon || richChamp.icon || "",
       stats: champ.stats || richChamp.stats || null,
       ability: champ.ability || richChamp.ability || null,
+      unlock: champ.unlock || richChamp.unlock || null,
       recommendedItems:
         champ.recommendedItems?.length > 0
           ? champ.recommendedItems
           : richChamp.recommendedItems || [],
     };
 
-    const splashUrl = resolveChampSplashImg(mergedChamp, versionNumber);
-    const abilIcon = resolveAbilityImg(mergedChamp, versionNumber);
-    const abilName = mergedChamp.ability?.name || mergedChamp.ability_name || "";
-    const abilDesc = cleanTftRichText(mergedChamp.ability?.desc || mergedChamp.ability_desc || "");
-    const rangeVal = mergedChamp.stats?.range;
-    const manaMax = mergedChamp.stats?.mana;
-    const manaInit = mergedChamp.stats?.initialMana;
-
-    const champTraitsResolved = (mergedChamp.traits || [])
-      .map((tName) => {
-        const tr = allTraits.find((x) => x.apiName === tName || x.name === tName);
-        return tr
-          ? { name: getTraitDisplayName(tr), icon: resolveTraitImg(tr, versionNumber) }
-          : { name: tName, icon: "" };
-      })
-      .filter(Boolean);
-
-    const recItemsResolved = (mergedChamp.recommendedItems || [])
-      .slice(0, 8)
-      .map((api) => allItems.find((i) => i.apiName === api))
-      .filter(Boolean);
-
     return (
-      <div className={style.ttChampCard}>
-        <div className={style.ttChampTopBar}>
-          <strong>{mergedChamp.name}</strong>
-          <span className={style.ttChampCostPill}>{mergedChamp.cost} 🪙</span>
-        </div>
-
-        <div className={style.ttChampSplashWrap}>
-          {splashUrl && <img src={splashUrl} alt={mergedChamp.name} className={style.ttChampSplash} />}
-          <div className={style.ttChampSplashOverlay}>
-            {champTraitsResolved.map((tr, i) => (
-              <div key={i} className={style.ttChampTraitLine}>
-                {tr.icon && <img src={tr.icon} alt={tr.name} />}
-                <span>{tr.name}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {(mergedChamp.role || rangeVal != null) && (
-          <div className={style.ttChampRoleRow}>
-            {mergedChamp.role && <span className={style.ttChampRolePill}>{mergedChamp.role}</span>}
-            {rangeVal != null && <span className={style.ttChampRange}>↗ {rangeVal}</span>}
-          </div>
-        )}
-
-        {(abilName || abilDesc) && (
-          <div className={style.ttChampAbilityBox}>
-            <div className={style.ttChampAbilityHeader}>
-              <div className={style.ttChampAbilityTitle}>
-                {abilIcon && <img src={abilIcon} alt={abilName} />}
-                <strong>{abilName}</strong>
-              </div>
-              {manaMax != null && (
-                <span className={style.ttChampMana}>
-                  💧 {manaInit != null ? `${manaInit}/` : ""}{manaMax}
-                </span>
-              )}
-            </div>
-            {abilDesc && <div className={style.ttChampAbilityDesc}>{abilDesc}</div>}
-          </div>
-        )}
-
-        {recItemsResolved.length > 0 && (
-          <div className={style.ttChampItemsRow}>
-            {recItemsResolved.map((it) => (
-              <img key={it.apiName} src={resolveItemImg(it, versionNumber)} alt={it.name} />
-            ))}
-          </div>
-        )}
-      </div>
+      <ChampTooltipCard
+        champion={mergedChamp}
+        allTraits={allTraits}
+        allItems={allItems}
+        versionNumber={versionNumber}
+      />
     );
   };
 

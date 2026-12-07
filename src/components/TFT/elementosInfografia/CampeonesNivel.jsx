@@ -4,7 +4,7 @@ import {dataTFTChampions, dataTFTAllItems} from "@stores/dataTFT";
 import { useStore } from "@nanostores/react";
 import ImgCampeon from "../ImgCampeon";
 
-const CampeonesNivel = ({comp, isMP = false, isEarly = false}) => {
+const CampeonesNivel = ({comp, isMP = false, isEarly = false, richTooltip = false}) => {
 	const [isMounted, setIsMounted] = React.useState(false);
 	React.useEffect(() => { setIsMounted(true); }, []);
 	const championsTFT = useStore(dataTFTChampions) || [];
@@ -48,7 +48,7 @@ const CampeonesNivel = ({comp, isMP = false, isEarly = false}) => {
 								key={champ.apiName || champ.apiNameCampeon || index} 
 								championData={champ}
 								items={itemsPerChamp[index] || []}
-								
+								richTooltip={richTooltip}
 							/>
 						</div>
 					))
