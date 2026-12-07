@@ -24,7 +24,7 @@ const championsColor = [
   "var(--color-hex-cost-11)",
 ];
 
-const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false }) => {
+const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false, hideTraits = false }) => {
   const [activeMenu, setActiveMenu] = useState(null);
   const [isMounted, setIsMounted] = React.useState(false);
   React.useEffect(() => { setIsMounted(true); }, []);
@@ -699,7 +699,7 @@ const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false }) => 
 
   return (
     <div className={style.containerBuilder} onClick={() => setActiveMenu(null)}>
-      {!readOnly && renderTraits()}
+      {!readOnly && !hideTraits && renderTraits()}
       {renderHexagons()}
     </div>
   );

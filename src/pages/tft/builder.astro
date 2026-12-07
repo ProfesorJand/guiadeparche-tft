@@ -1,0 +1,129 @@
+---
+import LayoutMaxWidth from "@layouts/LayoutMaxWidth.astro";
+import { crearJSONSchema } from "@json/schema/crearJSONSchema";
+import TeamBuilderTFT from "@components/TFT/TeamBuilderTFT.jsx";
+import { getConstantes, getSetDataForBuild } from "src/lib/cache/tftCache.js";
+import { initialTFT_SET, setNumberLatest, setNumberPBE } from "@stores/dataTFT.js";
+
+const [constantes, initialSetData] = await Promise.all([
+  getConstantes(),
+  getSetDataForBuild(initialTFT_SET === "pbe" ? setNumberPBE : setNumberLatest),
+]);
+const isPbe = initialTFT_SET === "pbe";
+const setNumber = isPbe ? setNumberPBE : setNumberLatest;
+
+// Pasar solo los campos necesarios para el Team Builder (carga instantánea 0ms en el cliente)
+const initialChampions = (initialSetData?.champions || []).map((c) => ({
+  apiName: c.apiName,
+  name: c.name,
+  cost: c.cost,
+  tileIcon: c.tileIcon,
+  traits: c.traits || [],
+  tft_set: String(c.tft_set || setNumber),
+  ...(c.unlock ? { unlock: c.unlock } : {}),
+}));
+
+const initialItems = (initialSetData?.items || []).map((i) => ({
+  apiName: i.apiName,
+  name: i.name,
+  icon: i.icon,
+  composition: i.composition || [],
+  incompatibleTraits: i.incompatibleTraits || [],
+  tft_set: String(i.tft_set || setNumber),
+}));
+
+const initialTraits = (initialSetData?.traits || []).map((t) => ({
+  apiName: t.apiName,
+  name: t.name,
+  icon: t.icon,
+  effects: t.effects || [],
+  tft_set: String(t.tft_set || setNumber),
+}));
+const patchVersion = isPbe
+  ? (constantes.MetaTFTPatchPBE || constantes.MetaCompVersionPBE || "")
+  : (constantes.MetaTFTPatch || constantes.MetaCompVersion || "");
+
+const title = `Team Builder TFT Set ${setNumber}${patchVersion ? ` (${patchVersion})` : ""} | Guiadeparche`;
+const description = `Crea y prueba tus propias composiciones de Teamfight Tactics Set ${setNumber}: posiciona campeones en el tablero hexagonal, ajusta estrellas, equipa objetos, calcula sinergias activas y copia el código del planificador.`;
+const keywords = `team builder tft, constructor de composiciones tft, tft set ${setNumber} builder, planificador tft, sinergias tft, posicionamiento tft`;
+const canonical = new URL(Astro.url.pathname, Astro.site || "https://guiadeparche.com").href;
+
+const baseSchema = JSON.parse(crearJSONSchema({ title, description }));
+const JSONSchema = JSON.stringify(baseSchema);
+---
+
+<LayoutMaxWidth
+  title={title}
+  description={description}
+  keywords={keywords}
+  JSONSchema={JSONSchema}
+  canonical={canonical}
+>
+  <main class="builderMainWrapper">
+    <header class="builderHeader">
+      <div class="builderHeaderText">
+        <h1>Team Builder TFT — Set {setNumber}</h1>
+        <p>
+          Arma tu composición en el tablero hexagonal, haz <strong>clic derecho</strong> en cualquier campeón para ajustar estrellas o rasgos, equipa objetos y copia el código para el Planificador de TFT.
+        </p>
+      </div>
+    </header>
+
+    <TeamBuilderTFT
+      initialChampions={initialChampions}
+      initialItems={initialItems}
+      initialTraits={initialTraits}
+      client:load
+    />
+  </main>
+</LayoutMaxWidth>
+
+<style>
+  .builderMainWrapper {
+    width: 100%;
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 18px 16px 36px;
+    box-sizing: border-box;
+  }
+
+  .builderHeader {
+    margin-bottom: 14px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(16, 30, 56, 0.92), rgba(15, 23, 42, 0.88));
+    border: 1px solid rgba(56, 182, 255, 0.22);
+  }
+
+  .builderHeader h1 {
+    margin: 0 0 6px;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .builderHeader p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+
+  @media only screen and (max-width: 900px) {
+    .builderMainWrapper {
+      padding: 10px 8px 24px;
+    }
+
+    .builderHeader {
+      padding: 12px 14px;
+    }
+
+    .builderHeader h1 {
+      font-size: 1.25rem;
+    }
+
+    .builderHeader p {
+      font-size: 0.84rem;
+    }
+  }
+</style>

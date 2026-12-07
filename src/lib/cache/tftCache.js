@@ -486,7 +486,11 @@ export async function getSetDataForBuild(setNumber) {
     setNumber: key,
     champions: pickList('champions').map((c) => ({ ...c, tft_set: String(c.tft_set || key) })),
     traits: pickList('traits').map((t) => ({ ...t, tft_set: String(t.tft_set || key) })),
-    items: pickList('items').map((i) => ({ ...i, tft_set: String(i.tft_set || key) })),
+    items: pickList('items').map((i) => ({
+      ...i,
+      ...(i?.apiName === 'TFT5_Item_RedemptionRadiant' ? { icon: 'tft5_item_redemptionradiant.png' } : {}),
+      tft_set: String(i.tft_set || key),
+    })),
   };
 
   setDataBuildCache[key] = result;
