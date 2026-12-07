@@ -1932,7 +1932,7 @@ const BestBuildYMejoresItemsVisual = () => {
   // ---------------- Importar builds desde MetaTFT ----------------
   const storedMetaSource = getStoredMetaTFTSource(bestBuild);
   const syncGlobal = useStore($metaTFTSyncGlobal);
-  const [metaUrl, setMetaUrl] = useState(storedMetaSource?.url || "");
+  const compMetaUrl = comp?.metaTFTUrl ?? storedMetaSource?.url ?? "";
   const [metaMinCount, setMetaMinCount] = useState(storedMetaSource?.minCount ?? METATFT_DEFAULTS.minCount);
   const [metaDays, setMetaDays] = useState(storedMetaSource?.days ?? METATFT_DEFAULTS.days);
   const [metaMinRank, setMetaMinRank] = useState(storedMetaSource?.minRank || METATFT_DEFAULTS.minRank);
@@ -1940,17 +1940,17 @@ const BestBuildYMejoresItemsVisual = () => {
   const [metaMensajes, setMetaMensajes] = useState([]);
   const [metaStatsAbiertas, setMetaStatsAbiertas] = useState({});
 
-  // Al abrir una compo existente para editar, precargar la última URL / Min Count usados
+  // Al cambiar de composición (editar otra o crear nueva), sincronizar siempre los controles MetaTFT de ESA compo
   useEffect(() => {
-    if (!storedMetaSource) return;
-    setMetaUrl((prev) => prev || storedMetaSource.url || "");
-    if (storedMetaSource.minCount) setMetaMinCount(storedMetaSource.minCount);
-    if (storedMetaSource.days) setMetaDays(storedMetaSource.days);
-    if (storedMetaSource.minRank) setMetaMinRank(storedMetaSource.minRank);
-  }, [storedMetaSource?.fetchedAt]);
+    setMetaMinCount(storedMetaSource?.minCount ?? METATFT_DEFAULTS.minCount);
+    setMetaDays(storedMetaSource?.days ?? METATFT_DEFAULTS.days);
+    setMetaMinRank(storedMetaSource?.minRank || METATFT_DEFAULTS.minRank);
+    setMetaMensajes([]);
+    setMetaStatsAbiertas({});
+  }, [comp?.id, storedMetaSource?.fetchedAt]);
 
   const importarDesdeMetaTFT = async () => {
-    const url = metaUrl.trim();
+    const url = String(compMetaUrl || "").trim();
     if (!isMetaTFTExplorerUrl(url)) {
       setMetaMensajes(["Pegá una URL del Data Explorer de MetaTFT (https://www.metatft.com/explorer?tab=builds...)."]);
       return;
@@ -1974,6 +1974,7 @@ const BestBuildYMejoresItemsVisual = () => {
         allItemsTFT || [],
         targetSet
       );
+      actualizarComposicionTFT({ metaTFTUrl: url });
       commitBestBuild(nuevo);
       const src = response.source || {};
       setMetaMensajes([
@@ -2064,8 +2065,8 @@ const BestBuildYMejoresItemsVisual = () => {
           URL de MetaTFT (Data Explorer → Builds)
           <input
             type="url"
-            value={metaUrl}
-            onChange={(e) => setMetaUrl(e.target.value)}
+            value={compMetaUrl}
+            onChange={(e) => actualizarComposicionTFT({ metaTFTUrl: e.target.value })}
             placeholder="https://www.metatft.com/explorer?tab=builds&unit=..."
             style={{ padding: '6px 8px', background: '#111', color: '#fff', border: '1px solid #444', borderRadius: '4px' }}
           />
@@ -2460,6 +2461,7 @@ export default function FormularioVisualTFT({
             }))
           : []),
       dioses: cloned.dioses || [],
+      metaTFTUrl: cloned.metaTFTUrl || getStoredMetaTFTSource(cloned.bestBuild || [])?.url || "",
       bestBuild: (() => {
         const compSetKey = String(cloned.set_number || targetSet);
         const setMap = ($itemizacionPorSet.get() || {})[compSetKey] || {};
