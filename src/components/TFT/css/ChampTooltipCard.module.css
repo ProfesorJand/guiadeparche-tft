@@ -1,0 +1,201 @@
+.ttChampCard {
+  width: 310px;
+  max-width: calc(100vw - 28px);
+  background: linear-gradient(180deg, #0d1629 0%, #09101f 100%);
+  border: 1px solid rgba(56, 182, 255, 0.35);
+  border-radius: 10px;
+  overflow: hidden;
+  color: #f8fafc;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.ttChampTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(15, 23, 42, 0.95);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ttChampTopBar strong {
+  font-size: 0.96rem;
+  color: #ffffff;
+}
+
+.ttChampCostPill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fde047;
+  background: rgba(234, 179, 8, 0.14);
+  border: 1px solid rgba(234, 179, 8, 0.45);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.ttChampSplashWrap {
+  position: relative;
+  width: 100%;
+  height: 118px;
+  background: #0f172a;
+  overflow: hidden;
+}
+
+.ttChampSplash {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.ttChampSplashOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 11, 22, 0.88) 0%,
+    rgba(6, 11, 22, 0.4) 55%,
+    transparent 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 10px;
+}
+
+.ttChampTraitLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.ttChampTraitLine img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.ttChampUnlockBox {
+  margin: 8px 12px 2px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(56, 182, 255, 0.12);
+  border: 1px solid rgba(56, 182, 255, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ttChampUnlockTitle {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #38b6ff;
+  letter-spacing: 0.2px;
+}
+
+.ttChampUnlockDesc {
+  font-size: 0.75rem;
+  line-height: 1.38;
+  color: #e0f2fe;
+}
+
+.ttChampRoleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 4px;
+}
+
+.ttChampRolePill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+
+.ttChampRange {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.ttChampAbilityBox {
+  padding: 6px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ttChampAbilityHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ttChampAbilityTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ttChampAbilityTitle img {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.ttChampAbilityTitle strong {
+  font-size: 0.86rem;
+  color: #ffffff;
+}
+
+.ttChampMana {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--color-text-highlight, #38b6ff);
+  white-space: nowrap;
+}
+
+.ttChampAbilityDesc {
+  font-size: 0.77rem;
+  line-height: 1.42;
+  color: #cbd5e1;
+  white-space: pre-line;
+}
+
+.ttChampItemsRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px 10px;
+}
+
+.ttChampItemsRow img {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  object-fit: cover;
+}
+
+@media only screen and (max-width: 900px) {
+  .ttChampCard {
+    width: 280px;
+  }
+}

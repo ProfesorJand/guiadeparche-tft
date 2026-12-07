@@ -97,7 +97,7 @@ const Header1 = ({comp, allChampionsTFT, allItemsTFT, allAugmentsTFT, allTraitsT
       <div className={`${style.blockEarlyGame} ${style.borderBlock}`}>
         <h4>Mejores Salida de Campeones Early</h4>
         <div className={style.earlyChampionsContainer}>
-          <CampeonesNivel comp={comp} isEarly={true}/>
+          <CampeonesNivel comp={comp} isEarly={true} richTooltip={true}/>
           {/* {
             niveles?.map((data, index) => {
               const championData = allChampionsTFT.find(c => c.apiName === data?.apiNameCampeon || data.apiName);
@@ -176,7 +176,7 @@ const Header1 = ({comp, allChampionsTFT, allItemsTFT, allAugmentsTFT, allTraitsT
                       <div className={style.condicionGrandeImg}>
                         {isCondicionGrandeAugment && <ImgAugment augment={allAugmentsTFT?.find((item) => item.apiName === condicionGrande)}/>}
                         {isCondicionGrandeItem && <ImgItem item={allItemsTFT?.find((item) => item.apiName === condicionGrande)}/>}
-                        {isCondicionGrandeChamp && <ImgCampeon championData={allChampionsTFT?.find((item) => item.apiName === condicionGrande)}/>}
+                        {isCondicionGrandeChamp && <ImgCampeon championData={allChampionsTFT?.find((item) => item.apiName === condicionGrande)} richTooltip={true}/>}
                         {isCondicionGrandeSinergia && <ImgTrait trait={allTraitsTFT?.find((item) => item.apiName === condicionGrande)} />}
                         {isCondicionGrandeExtra && <img src={extras.find((item) => item.apiName === condicionGrande)?.img} alt="" style={{width:"100%"}}/>}
                       </div>
@@ -185,7 +185,7 @@ const Header1 = ({comp, allChampionsTFT, allItemsTFT, allAugmentsTFT, allTraitsT
                       <div className={style.condicionPequenoImg}>
                         {isCondicionPequenoAugment && <ImgAugment augment={allAugmentsTFT?.find((item) => item.apiName === condicionPequeno)}/>}
                         {isCondicionPequenoItem && <ImgItem item={allItemsTFT?.find((item) => item.apiName === condicionPequeno)}/>}
-                        {isCondicionPequenoChamp && <ImgCampeon championData={allChampionsTFT?.find((item) => item.apiName === condicionPequeno)} showName={false}/>}
+                        {isCondicionPequenoChamp && <ImgCampeon championData={allChampionsTFT?.find((item) => item.apiName === condicionPequeno)} showName={false} richTooltip={true}/>}
                         {isCondicionPequenoSinergia && <ImgTrait trait={allTraitsTFT?.find((item) => item.apiName === condicionPequeno)} showName={false} />} 
                         {isCondicionPequenoExtra && <img src={extras.find((item) => item.apiName === condicionPequeno)?.img} alt="" style={{width:"100%"}} />}
                       </div>
@@ -613,8 +613,8 @@ const FooterBuild = ({comp})=>{
               <div className={style.containerBuildCard}>
                 {buildChampionData && (
                   <div className={style.buildCampeonItems}>
-                    <ImgCampeon championData={buildChampionData} imgType="icon" showName={true} borderColor={false} className={style.imgCampeonRectangular}/>
-                    <div className={style.containerBuildItemImg} title={statsTexto(metaBis)}>
+                    <ImgCampeon championData={buildChampionData} imgType="icon" showName={true} borderColor={false} richTooltip={true} className={style.imgCampeonRectangular}/>
+                    <div className={style.containerBuildItemImg}>
                       {bisItemsData.length === 0 && (
                         <div className={style.cItemBuild} style={{ aspectRatio: '1/1' }}></div>
                       )}
@@ -624,7 +624,7 @@ const FooterBuild = ({comp})=>{
                         </div>
                       ))}
                     </div>
-                    <div className={style.containerBuildItemImg} title={statsTexto(metaSpecial)}>
+                    <div className={style.containerBuildItemImg}>
                       {specialBisItemsData.length === 0 && (
                         <div className={style.cItemBuild} style={{ aspectRatio: '1/1' }}></div>
                       )}

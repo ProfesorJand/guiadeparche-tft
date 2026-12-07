@@ -3,6 +3,7 @@ import { useStore } from "@nanostores/react";
 import { versionTFT, setNumberLatest, setNumberPBE } from "@stores/dataTFT";
 import { getLocalTftImage } from "@utils/images";
 import Tooltip from "@components/tooltips";
+import ChampTooltipCard from "@components/TFT/ChampTooltipCard.jsx";
 import style from "./css/ImgCampeon.module.css";
 const ImgCampeon = ({
 	championData,
@@ -11,6 +12,7 @@ const ImgCampeon = ({
 	stars = 0,
 	className = "",
 	showBorderColor =true,
+	richTooltip = false,
 }) => {
 	const currentVersion = useStore(versionTFT);
 	const versionNumber = championData?.tft_set || (currentVersion === "latest" ? setNumberLatest : setNumberPBE);
@@ -45,8 +47,14 @@ const ImgCampeon = ({
 		imageSrc = getLocalTftImage(imageSrc, category, versionNumber);
 	}
 
+	const tooltipContent = richTooltip ? (
+		<ChampTooltipCard champion={championData} versionNumber={versionNumber} />
+	) : (
+		name
+	);
+
 	return (
-		<Tooltip type="default" text={name}>
+		<Tooltip type="default" text={tooltipContent}>
 			<div 
 				className={`${style.campeonContainer} ${!showName ? style.noName : ""} ${className}`.trim()} 
 				style={{ borderColor: showBorderColor ? `var(--color-hex-cost-${cost})` : "transparent" }}
