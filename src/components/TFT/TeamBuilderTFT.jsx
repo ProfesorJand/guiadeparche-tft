@@ -23,6 +23,7 @@ import { getLocalTftImage } from "@utils/images";
 import { isChampionUnlockable } from "@utils/unlockableChampions.js";
 import { getTraitDisplayName } from "@components/main/Admin/TraitsList";
 import NuevoBuilderTFT from "@components/TFT/NuevoBuilderTFT.jsx";
+import Tooltip from "@components/tooltips";
 import style from "./css/TeamBuilderTFT.module.css";
 
 const CHAMP_SORT_TABS = [
@@ -38,7 +39,39 @@ const ITEM_TABS = [
   { key: "artifact", label: "Artefactos" },
   { key: "emblem", label: "Emblemas" },
   { key: "support", label: "Supports" },
+  { key: "other", label: "Otros" },
 ];
+
+const BARD_HORN_ITEM = {
+  apiName: "DA_19_BardHornOfTheTraveler",
+  name: "Bard's Horn of the Traveler",
+  desc: "Objeto único de Bard. Solo puede equiparse en Bard.",
+  icon: "tft19_bard_horn_of_the_traveler.png",
+  composition: [],
+  incompatibleTraits: [],
+  tft_set: "19",
+};
+
+const GUFENG_SCROLL_ITEMS_FALLBACK = [
+  {
+    apiName: "DA_Heavenscale19_DangerousItem",
+    name: "Pergamino de la Bestia",
+    icon: "tft19_heavenscale_beastscroll.png",
+    composition: [],
+    incompatibleTraits: [],
+    tft_set: "19",
+  },
+  {
+    apiName: "DA_Heavenscale19_HeavenlyPrayer",
+    name: "Pergamino de Plegaria Celestial",
+    icon: "tft19_heavenscale_heavenlyscroll.png",
+    composition: [],
+    incompatibleTraits: [],
+    tft_set: "19",
+  },
+];
+
+const GUFENG_SCROLL_APIS = new Set(GUFENG_SCROLL_ITEMS_FALLBACK.map((i) => i.apiName));
 
 const RADIANT_MATRIX_APIS = [
   ["TFT5_Item_DeathbladeRadiant","TFT5_Item_GiantSlayerRadiant","TFT5_Item_HextechGunbladeRadiant","TFT5_Item_SpearOfShojinRadiant","TFT5_Item_GuardianAngelRadiant","TFT5_Item_BloodthirsterRadiant","TFT5_Item_SteraksGageRadiant","TFT5_Item_InfinityEdgeRadiant"],
@@ -142,6 +175,40 @@ const getHexBgStyle = (svgName = "", isUnique = false) => {
   if (svgName.includes("bronze")) return { backgroundColor: "#a16f44" };
   return { backgroundColor: "#334155" };
 };
+
+const resolveChampSplashImg = (champ, versionNumber) => {
+  const src = champ?.icon || champ?.squareIcon || champ?.tileIcon || "";
+  if (!src) return "";
+  if (src.startsWith("http") || src.startsWith("/")) {
+    return src.toLowerCase().replace(".tex", ".png");
+  }
+  const folder = champ?.icon ? "champions/icon" : "champions/tileIcon";
+  return getLocalTftImage(src, folder, versionNumber);
+};
+
+const resolveAbilityImg = (champ, versionNumber) => {
+  const src = champ?.ability_icon || champ?.ability?.icon || "";
+  if (!src) return "";
+  if (src.startsWith("http") || src.startsWith("/")) return src;
+  return getLocalTftImage(src, "champions/habilidad", versionNumber);
+};
+
+const cleanTftRichText = (raw = "") =>
+  String(raw || "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/%i:scaleAP%/gi, "⚡")
+    .replace(/%i:scaleAD%/gi, "⚔️")
+    .replace(/%i:scaleAS%/gi, "🏹")
+    .replace(/%i:scaleHealth%/gi, "💚")
+    .replace(/%i:scaleArmor%/gi, "🛡️")
+    .replace(/%i:scaleMR%/gi, "🔮")
+    .replace(/%i:scaleMana%/gi, "💧")
+    .replace(/%i:scaleCrit%/gi, "🎯")
+    .replace(/%i:[^%]+%/gi, "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/@[^@]+@/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 
 const resolveChampImg = (champ, versionNumber) => {
   if (!champ?.tileIcon) return "";
@@ -268,6 +335,10 @@ const decodeBoardFromParam = (param = "", champLookup = [], itemLookup = []) => 
       });
 
       const itemByHash = new Map();
+      itemByHash.set(hash3(BARD_HORN_ITEM.apiName), BARD_HORN_ITEM.apiName);
+      GUFENG_SCROLL_ITEMS_FALLBACK.forEach((it) => {
+        itemByHash.set(hash3(it.apiName), it.apiName);
+      });
       (itemLookup || []).forEach((it) => {
         if (it?.apiName) itemByHash.set(hash3(it.apiName), it.apiName);
       });
@@ -616,6 +687,13 @@ const TeamBuilderTFT = ({
       .filter((i) => i && i.icon);
   }, [allItems]);
 
+  const curatedOthers = useMemo(() => {
+    const scrolls = GUFENG_SCROLL_ITEMS_FALLBACK.map(
+      (fallback) => allItems.find((i) => i?.apiName === fallback.apiName) || fallback
+    );
+    return [BARD_HORN_ITEM, ...scrolls];
+  }, [allItems]);
+
   const activeSetEmblems = useMemo(() => {
     const source = activeSetItems.length > 0 ? activeSetItems : allItems;
     const seen = new Set();
@@ -749,12 +827,21 @@ const TeamBuilderTFT = ({
         const isPrismatic = !isUnique && activeSvg.includes("prismatic");
         const tierRank = isUnique ? 2.5 : getTierRank(activeSvg);
 
+        const traitChamps = setChampions.filter((c) =>
+          (c.traits || []).some((tn) => tn === traitObj.apiName || tn === traitObj.name)
+        );
+        const traitStylesMap = stylesMap;
+
         return {
           apiName: traitObj.apiName,
           name: getTraitDisplayName(traitObj),
+          nameEn: traitObj.name_EN || "",
+          desc: traitObj.desc_trait || traitObj.desc || "",
           icon: resolveTraitImg(traitObj, versionNumber),
           count,
           breakpoints,
+          traitStylesMap,
+          traitChamps,
           activeThreshold,
           activeSvg,
           isUnique,
@@ -912,14 +999,40 @@ const TeamBuilderTFT = ({
     e.dataTransfer.setData("item", JSON.stringify(item));
   };
 
-  // Clic en un objeto: equiparlo en el primer campeón del tablero con menos de 3 objetos
+  // Clic en un objeto: equiparlo en el primer campeón compatible con menos de 3 objetos
   const handleItemClick = (item) => {
     const currentPos = comp?.posicionamiento?.length ? [...comp.posicionamiento] : [];
     const currentTablero = [...(currentPos[0]?.tablero || [])];
-    const targetIdx = currentTablero.findIndex(
-      (c) => c?.apiNameCampeon && (c.apiNameItemsDelCampeon || []).length < 3
-    );
-    if (targetIdx === -1) return;
+
+    const isEligible = (cell) => {
+      if (!cell?.apiNameCampeon || (cell.apiNameItemsDelCampeon || []).length >= 3) return false;
+      if (item.apiName === BARD_HORN_ITEM.apiName) {
+        return String(cell.apiNameCampeon).toLowerCase() === "tft19_bard";
+      }
+      if (GUFENG_SCROLL_APIS.has(item.apiName)) {
+        const champObj = allChampions.find((c) => c.apiName === cell.apiNameCampeon);
+        const hasNativeGuFeng = (champObj?.traits || []).some((tName) => {
+          const tr = allTraits.find((x) => x.name === tName || x.apiName === tName);
+          return tr?.apiName === "DA_Heavenscale19" || String(tName).toLowerCase() === "gu feng";
+        });
+        const hasGuFengEmblem = (cell.apiNameItemsDelCampeon || []).some((itApi) => {
+          const itObj = allItems.find((x) => x.apiName === itApi);
+          return itObj?.incompatibleTraits?.[0] === "DA_Heavenscale19";
+        });
+        return hasNativeGuFeng || hasGuFengEmblem;
+      }
+      return true;
+    };
+
+    const targetIdx = currentTablero.findIndex(isEligible);
+    if (targetIdx === -1) {
+      if (item.apiName === BARD_HORN_ITEM.apiName) {
+        alert("Bard's Horn of the Traveler solo se puede equipar en Bard.");
+      } else if (GUFENG_SCROLL_APIS.has(item.apiName)) {
+        alert("Este pergamino solo se puede equipar en campeones con el rasgo Gu Feng.");
+      }
+      return;
+    }
 
     currentTablero[targetIdx] = {
       ...currentTablero[targetIdx],
@@ -978,25 +1091,184 @@ const TeamBuilderTFT = ({
     }
   };
 
+  const renderTraitTooltipContent = (t) => {
+    const descClean = cleanTftRichText(t.desc);
+    const boardChampSet = new Set(tablero.map((c) => c?.apiNameCampeon).filter(Boolean));
+    const showEn = t.nameEn && t.nameEn.toLowerCase() !== t.name.toLowerCase();
+
+    return (
+      <div className={style.ttTraitCard}>
+        <div className={style.ttTraitHeader}>
+          <div className={style.ttTraitIconBox}>
+            {t.icon && <img src={t.icon} alt={t.name} />}
+          </div>
+          <div className={style.ttTraitTitleWrap}>
+            <div className={style.ttTraitTitleRow}>
+              <strong>{t.name}</strong>
+              {showEn && <span className={style.ttTraitEn}>({t.nameEn})</span>}
+            </div>
+            {t.breakpoints.length > 0 && (
+              <div className={style.ttTraitBpRow}>
+                {t.breakpoints.map((bp) => {
+                  const svg = t.traitStylesMap?.[bp] || "";
+                  const tierCls = t.isUnique
+                    ? style.ttBpUnique
+                    : svg.includes("prismatic")
+                    ? style.ttBpPrismatic
+                    : svg.includes("gold")
+                    ? style.ttBpGold
+                    : svg.includes("silver")
+                    ? style.ttBpSilver
+                    : style.ttBpBronze;
+                  const isAct = bp === t.activeThreshold;
+                  return (
+                    <span
+                      key={bp}
+                      className={`${style.ttBpPill} ${tierCls} ${isAct ? style.ttBpCurrent : ""}`}
+                    >
+                      {bp}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {descClean && <div className={style.ttTraitDesc}>{descClean}</div>}
+
+        {t.traitChamps && t.traitChamps.length > 0 && (
+          <div className={style.ttTraitChampsGrid}>
+            {t.traitChamps.map((c) => {
+              const costCls = style[`costBorder${Math.min(5, Math.max(1, Number(c.cost || 1)))}`] || "";
+              const onBoard = boardChampSet.has(c.apiName);
+              return (
+                <div
+                  key={c.apiName}
+                  className={`${style.ttTraitChampCard} ${costCls} ${onBoard ? style.ttTraitChampActive : ""}`}
+                >
+                  <img src={resolveChampImg(c, versionNumber)} alt={c.name} />
+                  <span>{c.name}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderChampTooltipContent = (champ) => {
+    const richChamp =
+      initialChampions.find((c) => c.apiName === champ.apiName) || champ;
+    const mergedChamp = {
+      ...richChamp,
+      ...champ,
+      role: champ.role || richChamp.role || "",
+      icon: champ.icon || richChamp.icon || "",
+      stats: champ.stats || richChamp.stats || null,
+      ability: champ.ability || richChamp.ability || null,
+      recommendedItems:
+        champ.recommendedItems?.length > 0
+          ? champ.recommendedItems
+          : richChamp.recommendedItems || [],
+    };
+
+    const splashUrl = resolveChampSplashImg(mergedChamp, versionNumber);
+    const abilIcon = resolveAbilityImg(mergedChamp, versionNumber);
+    const abilName = mergedChamp.ability?.name || mergedChamp.ability_name || "";
+    const abilDesc = cleanTftRichText(mergedChamp.ability?.desc || mergedChamp.ability_desc || "");
+    const rangeVal = mergedChamp.stats?.range;
+    const manaMax = mergedChamp.stats?.mana;
+    const manaInit = mergedChamp.stats?.initialMana;
+
+    const champTraitsResolved = (mergedChamp.traits || [])
+      .map((tName) => {
+        const tr = allTraits.find((x) => x.apiName === tName || x.name === tName);
+        return tr
+          ? { name: getTraitDisplayName(tr), icon: resolveTraitImg(tr, versionNumber) }
+          : { name: tName, icon: "" };
+      })
+      .filter(Boolean);
+
+    const recItemsResolved = (mergedChamp.recommendedItems || [])
+      .slice(0, 8)
+      .map((api) => allItems.find((i) => i.apiName === api))
+      .filter(Boolean);
+
+    return (
+      <div className={style.ttChampCard}>
+        <div className={style.ttChampTopBar}>
+          <strong>{mergedChamp.name}</strong>
+          <span className={style.ttChampCostPill}>{mergedChamp.cost} 🪙</span>
+        </div>
+
+        <div className={style.ttChampSplashWrap}>
+          {splashUrl && <img src={splashUrl} alt={mergedChamp.name} className={style.ttChampSplash} />}
+          <div className={style.ttChampSplashOverlay}>
+            {champTraitsResolved.map((tr, i) => (
+              <div key={i} className={style.ttChampTraitLine}>
+                {tr.icon && <img src={tr.icon} alt={tr.name} />}
+                <span>{tr.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {(mergedChamp.role || rangeVal != null) && (
+          <div className={style.ttChampRoleRow}>
+            {mergedChamp.role && <span className={style.ttChampRolePill}>{mergedChamp.role}</span>}
+            {rangeVal != null && <span className={style.ttChampRange}>↗ {rangeVal}</span>}
+          </div>
+        )}
+
+        {(abilName || abilDesc) && (
+          <div className={style.ttChampAbilityBox}>
+            <div className={style.ttChampAbilityHeader}>
+              <div className={style.ttChampAbilityTitle}>
+                {abilIcon && <img src={abilIcon} alt={abilName} />}
+                <strong>{abilName}</strong>
+              </div>
+              {manaMax != null && (
+                <span className={style.ttChampMana}>
+                  💧 {manaInit != null ? `${manaInit}/` : ""}{manaMax}
+                </span>
+              )}
+            </div>
+            {abilDesc && <div className={style.ttChampAbilityDesc}>{abilDesc}</div>}
+          </div>
+        )}
+
+        {recItemsResolved.length > 0 && (
+          <div className={style.ttChampItemsRow}>
+            {recItemsResolved.map((it) => (
+              <img key={it.apiName} src={resolveItemImg(it, versionNumber)} alt={it.name} />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const renderChampTile = (champ) => {
     const imgUrl = resolveChampImg(champ, versionNumber);
     const unlockable = isChampionUnlockable(champ);
     const costClass = style[`costBorder${Math.min(5, Math.max(1, Number(champ.cost || 1)))}`] || "";
 
     return (
-      <div
-        key={champ.apiName}
-        className={`${style.champTile} ${costClass}`}
-        draggable
-        onDragStart={(e) => handleChampDragStart(e, champ)}
-        onClick={() => handleChampClick(champ)}
-        title={`${champ.name} (Coste ${champ.cost}) — Arrastra al tablero o haz clic para añadir`}
-      >
-        <img src={imgUrl} alt={champ.name} loading="lazy" />
-        {unlockable && <span className={style.unlockBadge} title="Campeón desbloqueable">🔓</span>}
-        <span className={style.champCostTag}>{champ.cost}</span>
-        <span className={style.champNameOverlay}>{champ.name}</span>
-      </div>
+      <Tooltip key={champ.apiName} type="default" text={renderChampTooltipContent(champ)}>
+        <div
+          className={`${style.champTile} ${costClass}`}
+          draggable
+          onDragStart={(e) => handleChampDragStart(e, champ)}
+          onClick={() => handleChampClick(champ)}
+        >
+          <img src={imgUrl} alt={champ.name} loading="lazy" />
+          {unlockable && <span className={style.unlockBadge}>🔓</span>}
+          <span className={style.champCostTag}>{champ.cost}</span>
+          <span className={style.champNameOverlay}>{champ.name}</span>
+        </div>
+      </Tooltip>
     );
   };
 
@@ -1017,35 +1289,36 @@ const TeamBuilderTFT = ({
               </p>
             ) : (
               traitsSummary.map((t) => (
-                <div
-                  key={t.apiName}
-                  className={`${style.traitRow} ${t.tierRank === 0 ? style.traitInactive : ""}`}
-                >
-                  <div className={style.traitHexBadge} style={getHexBgStyle(t.activeSvg, t.isUnique)}>
-                    {t.icon && (
-                      <img
-                        src={t.icon}
-                        alt={t.name}
-                        className={t.isPrismatic ? style.traitIconDark : ""}
-                      />
-                    )}
+                <Tooltip key={t.apiName} type="default" text={renderTraitTooltipContent(t)}>
+                  <div
+                    className={`${style.traitRow} ${t.tierRank === 0 ? style.traitInactive : ""}`}
+                  >
+                    <div className={style.traitHexBadge} style={getHexBgStyle(t.activeSvg, t.isUnique)}>
+                      {t.icon && (
+                        <img
+                          src={t.icon}
+                          alt={t.name}
+                          className={t.isPrismatic ? style.traitIconDark : ""}
+                        />
+                      )}
+                    </div>
+                    <div className={style.traitMeta}>
+                      <span className={style.traitName}>{t.name}</span>
+                      {t.breakpoints.length > 0 && (
+                        <div className={style.traitBreakpoints}>
+                          {t.breakpoints.map((bp, i) => (
+                            <React.Fragment key={bp}>
+                              {i > 0 && <span className={style.bpSep}>/</span>}
+                              <span className={bp === t.activeThreshold ? style.bpActive : ""}>
+                                {bp}
+                              </span>
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <div className={style.traitMeta}>
-                    <span className={style.traitName}>{t.name}</span>
-                    {t.breakpoints.length > 0 && (
-                      <div className={style.traitBreakpoints}>
-                        {t.breakpoints.map((bp, i) => (
-                          <React.Fragment key={bp}>
-                            {i > 0 && <span className={style.bpSep}>/</span>}
-                            <span className={bp === t.activeThreshold ? style.bpActive : ""}>
-                              {bp}
-                            </span>
-                          </React.Fragment>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
+                </Tooltip>
               ))
             )}
           </div>
@@ -1108,16 +1381,20 @@ const TeamBuilderTFT = ({
           ) : (
             <div className={style.componentsGrid}>
               {boardMetrics.componentsList.map(({ item, apiName, count }) => (
-                <div key={apiName} className={style.componentChip} title={item.name}>
-                  <img src={resolveItemImg(item, versionNumber)} alt={item.name} />
-                  <span>×{count}</span>
-                </div>
+                <Tooltip key={apiName} type="item" item={item}>
+                  <div className={style.componentChip}>
+                    <img src={resolveItemImg(item, versionNumber)} alt={item.name} />
+                    <span>×{count}</span>
+                  </div>
+                </Tooltip>
               ))}
               {boardMetrics.specialEquipped.map((item, idx) => (
-                <div key={`${item.apiName}-${idx}`} className={style.componentChip} title={item.name}>
-                  <img src={resolveItemImg(item, versionNumber)} alt={item.name} />
-                  <span>★</span>
-                </div>
+                <Tooltip key={`${item.apiName}-${idx}`} type="item" item={item}>
+                  <div className={style.componentChip}>
+                    <img src={resolveItemImg(item, versionNumber)} alt={item.name} />
+                    <span>★</span>
+                  </div>
+                </Tooltip>
               ))}
             </div>
           )}
@@ -1220,17 +1497,17 @@ const TeamBuilderTFT = ({
               {basicComponents.map((compItem, idx) => {
                 const isActive = selectedComponent === compItem.apiName;
                 return (
-                  <button
-                    key={`comp-${compItem.apiName}-${idx}`}
-                    type="button"
-                    className={`${style.compHeaderBtn} ${isActive ? style.compHeaderBtnActive : ""}`}
-                    onClick={() => setSelectedComponent(isActive ? "" : compItem.apiName)}
-                    draggable
-                    onDragStart={(e) => handleItemDragStart(e, compItem)}
-                    title={`${compItem.name} — Clic para filtrar matriz o arrastra a un campeón`}
-                  >
-                    <img src={resolveItemImg(compItem, versionNumber)} alt={compItem.name} />
-                  </button>
+                  <Tooltip key={`comp-${compItem.apiName}-${idx}`} type="item" item={compItem}>
+                    <button
+                      type="button"
+                      className={`${style.compHeaderBtn} ${isActive ? style.compHeaderBtnActive : ""}`}
+                      onClick={() => setSelectedComponent(isActive ? "" : compItem.apiName)}
+                      draggable
+                      onDragStart={(e) => handleItemDragStart(e, compItem)}
+                    >
+                      <img src={resolveItemImg(compItem, versionNumber)} alt={compItem.name} />
+                    </button>
+                  </Tooltip>
                 );
               })}
 
@@ -1238,16 +1515,16 @@ const TeamBuilderTFT = ({
                 if (!item) return <div key={`empty-${idx}`} className={style.itemTileEmpty} />;
                 const matches = !isFilteringItems || itemMatchesFilter(item);
                 return (
-                  <div
-                    key={`craft-${item.apiName}-${idx}`}
-                    className={`${style.itemTile} ${!matches ? style.itemTileDimmed : ""}`}
-                    draggable
-                    onDragStart={(e) => handleItemDragStart(e, item)}
-                    onClick={() => handleItemClick(item)}
-                    title={`${item.name} — Arrastra a un campeón o haz clic para equipar`}
-                  >
-                    <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
-                  </div>
+                  <Tooltip key={`craft-${item.apiName}-${idx}`} type="item" item={item}>
+                    <div
+                      className={`${style.itemTile} ${!matches ? style.itemTileDimmed : ""}`}
+                      draggable
+                      onDragStart={(e) => handleItemDragStart(e, item)}
+                      onClick={() => handleItemClick(item)}
+                    >
+                      <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
+                    </div>
+                  </Tooltip>
                 );
               })}
             </div>
@@ -1259,16 +1536,16 @@ const TeamBuilderTFT = ({
                 if (!item) return <div key={`rad-empty-${idx}`} className={style.itemTileEmpty} />;
                 const matches = !isFilteringItems || itemMatchesFilter(item);
                 return (
-                  <div
-                    key={`rad-${item.apiName}-${idx}`}
-                    className={`${style.itemTile} ${!matches ? style.itemTileDimmed : ""}`}
-                    draggable
-                    onDragStart={(e) => handleItemDragStart(e, item)}
-                    onClick={() => handleItemClick(item)}
-                    title={`${item.name} — Arrastra a un campeón o haz clic para equipar`}
-                  >
-                    <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
-                  </div>
+                  <Tooltip key={`rad-${item.apiName}-${idx}`} type="item" item={item}>
+                    <div
+                      className={`${style.itemTile} ${!matches ? style.itemTileDimmed : ""}`}
+                      draggable
+                      onDragStart={(e) => handleItemDragStart(e, item)}
+                      onClick={() => handleItemClick(item)}
+                    >
+                      <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
+                    </div>
+                  </Tooltip>
                 );
               })}
             </div>
@@ -1277,16 +1554,16 @@ const TeamBuilderTFT = ({
           {itemTab === "artifact" && (
             <div className={style.centeredItemsGrid}>
               {curatedArtifacts.filter(itemMatchesFilter).map((item) => (
-                <div
-                  key={item.apiName}
-                  className={style.itemTileCentered}
-                  draggable
-                  onDragStart={(e) => handleItemDragStart(e, item)}
-                  onClick={() => handleItemClick(item)}
-                  title={`${item.name} — Arrastra a un campeón o haz clic para equipar`}
-                >
-                  <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
-                </div>
+                <Tooltip key={item.apiName} type="item" item={item}>
+                  <div
+                    className={style.itemTileCentered}
+                    draggable
+                    onDragStart={(e) => handleItemDragStart(e, item)}
+                    onClick={() => handleItemClick(item)}
+                  >
+                    <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
+                  </div>
+                </Tooltip>
               ))}
             </div>
           )}
@@ -1294,16 +1571,16 @@ const TeamBuilderTFT = ({
           {itemTab === "emblem" && (
             <div className={style.centeredItemsGrid}>
               {activeSetEmblems.filter(itemMatchesFilter).map((item) => (
-                <div
-                  key={item.apiName}
-                  className={style.itemTileCentered}
-                  draggable
-                  onDragStart={(e) => handleItemDragStart(e, item)}
-                  onClick={() => handleItemClick(item)}
-                  title={`${item.name} — Arrastra a un campeón o haz clic para equipar`}
-                >
-                  <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
-                </div>
+                <Tooltip key={item.apiName} type="item" item={item}>
+                  <div
+                    className={style.itemTileCentered}
+                    draggable
+                    onDragStart={(e) => handleItemDragStart(e, item)}
+                    onClick={() => handleItemClick(item)}
+                  >
+                    <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
+                  </div>
+                </Tooltip>
               ))}
             </div>
           )}
@@ -1311,16 +1588,33 @@ const TeamBuilderTFT = ({
           {itemTab === "support" && (
             <div className={style.centeredItemsGrid}>
               {curatedSupports.filter(itemMatchesFilter).map((item) => (
-                <div
-                  key={item.apiName}
-                  className={style.itemTileCentered}
-                  draggable
-                  onDragStart={(e) => handleItemDragStart(e, item)}
-                  onClick={() => handleItemClick(item)}
-                  title={`${item.name} — Arrastra a un campeón o haz clic para equipar`}
-                >
-                  <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
-                </div>
+                <Tooltip key={item.apiName} type="item" item={item}>
+                  <div
+                    className={style.itemTileCentered}
+                    draggable
+                    onDragStart={(e) => handleItemDragStart(e, item)}
+                    onClick={() => handleItemClick(item)}
+                  >
+                    <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
+                  </div>
+                </Tooltip>
+              ))}
+            </div>
+          )}
+
+          {itemTab === "other" && (
+            <div className={style.centeredItemsGrid}>
+              {curatedOthers.filter(itemMatchesFilter).map((item) => (
+                <Tooltip key={item.apiName} type="item" item={item}>
+                  <div
+                    className={style.itemTileCentered}
+                    draggable
+                    onDragStart={(e) => handleItemDragStart(e, item)}
+                    onClick={() => handleItemClick(item)}
+                  >
+                    <img src={resolveItemImg(item, versionNumber)} alt={item.name} loading="lazy" />
+                  </div>
+                </Tooltip>
               ))}
             </div>
           )}

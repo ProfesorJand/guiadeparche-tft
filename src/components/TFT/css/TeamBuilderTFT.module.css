@@ -582,6 +582,327 @@
 }
 
 /* =========================================================
+   TOOLTIPS ESTILO /tft/set/19 (CAMPEONES Y SINERGIAS)
+   ========================================================= */
+.ttChampCard {
+  width: 310px;
+  max-width: calc(100vw - 28px);
+  background: linear-gradient(180deg, #0d1629 0%, #09101f 100%);
+  border: 1px solid rgba(56, 182, 255, 0.35);
+  border-radius: 10px;
+  overflow: hidden;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.ttChampTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(15, 23, 42, 0.9);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ttChampTopBar strong {
+  font-size: 0.95rem;
+  color: #ffffff;
+}
+
+.ttChampCostPill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #facc15;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.ttChampSplashWrap {
+  position: relative;
+  width: 100%;
+  height: 118px;
+  overflow: hidden;
+  background: #060b16;
+}
+
+.ttChampSplash {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.ttChampSplashOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 11, 22, 0.05) 30%, rgba(6, 11, 22, 0.92) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 8px 10px;
+}
+
+.ttChampTraitLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.ttChampTraitLine img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.ttChampRoleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 4px;
+}
+
+.ttChampRolePill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+
+.ttChampRange {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.ttChampAbilityBox {
+  padding: 6px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ttChampAbilityHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ttChampAbilityTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ttChampAbilityTitle img {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.ttChampAbilityTitle strong {
+  font-size: 0.86rem;
+  color: #ffffff;
+}
+
+.ttChampMana {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--color-text-highlight, #38b6ff);
+  white-space: nowrap;
+}
+
+.ttChampAbilityDesc {
+  font-size: 0.77rem;
+  line-height: 1.42;
+  color: #cbd5e1;
+  white-space: pre-line;
+}
+
+.ttChampItemsRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px 10px;
+}
+
+.ttChampItemsRow img {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  object-fit: cover;
+}
+
+/* Tooltip Card de Sinergia */
+.ttTraitCard {
+  width: 385px;
+  max-width: calc(100vw - 28px);
+  background: linear-gradient(180deg, #0d1629 0%, #09101f 100%);
+  border: 1px solid rgba(56, 182, 255, 0.35);
+  border-radius: 10px;
+  padding: 12px;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.ttTraitHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ttTraitIconBox {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ttTraitIconBox img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.ttTraitTitleWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ttTraitTitleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ttTraitTitleRow strong {
+  font-size: 0.98rem;
+  color: #ffffff;
+}
+
+.ttTraitEn {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.ttTraitBpRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ttBpPill {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+  border: 1px solid transparent;
+  background: rgba(30, 41, 59, 0.9);
+  color: #cbd5e1;
+}
+
+.ttBpBronze { border-color: #a16f44; color: #d6a478; }
+.ttBpSilver { border-color: #94a3b8; color: #e2e8f0; }
+.ttBpGold { border-color: #eab308; color: #fde047; }
+.ttBpPrismatic { border-color: #38b6ff; color: #7dd3fc; }
+.ttBpUnique { border-color: #ea580c; color: #fdba74; }
+
+.ttBpCurrent {
+  box-shadow: 0 0 8px rgba(56, 182, 255, 0.65);
+  background: rgba(56, 182, 255, 0.22);
+  color: #ffffff;
+}
+
+.ttTraitDesc {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+  white-space: pre-line;
+}
+
+.ttTraitChampsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.ttTraitChampCard {
+  width: 56px;
+  padding: 4px;
+  border-radius: 7px;
+  border: 1.5px solid #475569;
+  background: rgba(15, 23, 42, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
+  opacity: 0.78;
+}
+
+.ttTraitChampActive {
+  opacity: 1;
+  box-shadow: 0 0 8px rgba(56, 182, 255, 0.55);
+}
+
+.ttTraitChampCard img {
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+  object-fit: cover;
+  display: block;
+}
+
+.ttTraitChampCard span {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #f8fafc;
+  text-align: center;
+  line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================================
    RESPONSIVO MÓVIL (<= 900px)
    ========================================================= */
 @media only screen and (max-width: 900px) {

@@ -24,6 +24,44 @@ const championsColor = [
   "var(--color-hex-cost-11)",
 ];
 
+const BARD_HORN_ITEM = {
+  apiName: "DA_19_BardHornOfTheTraveler",
+  name: "Bard's Horn of the Traveler",
+  icon: "tft19_bard_horn_of_the_traveler.png",
+  composition: [],
+  incompatibleTraits: [],
+  tft_set: "19",
+};
+
+const GUFENG_SCROLL_APIS = new Set([
+  "DA_Heavenscale19_DangerousItem",
+  "DA_Heavenscale19_HeavenlyPrayer",
+]);
+
+const canEquipSpecialItemOnBoardChamp = (itemApi, boardChamp) => {
+  if (!itemApi || !boardChamp?.apiName) return { ok: true };
+  if (itemApi === BARD_HORN_ITEM.apiName) {
+    if (String(boardChamp.apiName).toLowerCase() !== "tft19_bard") {
+      return { ok: false, reason: "Bard's Horn of the Traveler solo se puede equipar en Bard." };
+    }
+    return { ok: true };
+  }
+  if (GUFENG_SCROLL_APIS.has(itemApi)) {
+    const hasGuFengTrait =
+      (boardChamp.traits || []).some(
+        (t) => t?.apiName === "DA_Heavenscale19" || String(t?.name || "").toLowerCase() === "gu feng"
+      ) ||
+      (boardChamp.items || []).some(
+        (it) => it?.traitExtra?.apiName === "DA_Heavenscale19"
+      );
+    if (!hasGuFengTrait) {
+      return { ok: false, reason: "Este pergamino solo se puede equipar en campeones con el rasgo Gu Feng." };
+    }
+    return { ok: true };
+  }
+  return { ok: true };
+};
+
 const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false, hideTraits = false }) => {
   const [activeMenu, setActiveMenu] = useState(null);
   const [isMounted, setIsMounted] = React.useState(false);
@@ -64,7 +102,9 @@ const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false, hideT
     if (champData) {
       itemsData = (champ.apiNameItemsDelCampeon || []).map(apiNameItem => {
         if (!apiNameItem) return null;
-        const itemData = safeGlobalItems.find(i => i.apiName === apiNameItem);
+        const itemData =
+          safeGlobalItems.find(i => i.apiName === apiNameItem) ||
+          (apiNameItem === BARD_HORN_ITEM.apiName ? BARD_HORN_ITEM : null);
         if (!itemData) return null;
 
         let traitExtra = null;
@@ -237,6 +277,11 @@ const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false, hideT
       const itemMove = JSON.parse(itemMoveRaw);
       if (newBoard[hexIndex] && newBoard[hexIndex].items.length < 3) {
         if (fromHexIndexItem !== hexIndex.toString()) {
+          const checkMove = canEquipSpecialItemOnBoardChamp(itemMove.apiName, newBoard[hexIndex]);
+          if (!checkMove.ok) {
+            alert(checkMove.reason);
+            return;
+          }
           newBoard[fromHexIndexItem].items.splice(fromItemIndex, 1);
           newBoard[hexIndex].items.push(itemMove);
           updateTablero(newBoard);
@@ -251,6 +296,11 @@ const NuevoBuilderTFT = ({ posicionIndex, customTablero, readOnly = false, hideT
     if (dataItemRaw) {
       const item = JSON.parse(dataItemRaw);
       if (newBoard[hexIndex] && newBoard[hexIndex].items.length < 3) {
+        const checkDrop = canEquipSpecialItemOnBoardChamp(item.apiName || item.name, newBoard[hexIndex]);
+        if (!checkDrop.ok) {
+          alert(checkDrop.reason);
+          return;
+        }
         const itemImageUrl = item.icon.startsWith("http")
           ? item.icon.replace(".tex", ".png").toLowerCase()
           : getLocalTftImage(item.icon, item.apiName?.includes('Augment') ? 'augments/choiceui' : 'items', versionNumber);
