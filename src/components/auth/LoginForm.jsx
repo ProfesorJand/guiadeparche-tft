@@ -93,7 +93,6 @@ const LoginForm = () => {
     if (result.status === 'success' && result.user) {
       const datosUsuario = result.user;
       setUser({
-        ...datosUsuario,
         email: datosUsuario.email,
         name: datosUsuario.nombre,
         surname: datosUsuario.apellido,
@@ -101,8 +100,8 @@ const LoginForm = () => {
         dob: datosUsuario.fecha_nacimiento,
         cel: datosUsuario.cel,
         loginType: typeLogin,
-        isAdmin: result.isAdmin || datosUsuario.admin == 1 || datosUsuario.superAdmin == 1 || datosUsuario.super_admin == 1,
-        isSuperAdmin: result.isSuperAdmin || datosUsuario.superAdmin == 1 || datosUsuario.super_admin == 1,
+        isAdmin: result.isAdmin || datosUsuario.admin == 1 || datosUsuario.superAdmin == 1,
+        isSuperAdmin: result.isSuperAdmin || datosUsuario.superAdmin == 1,
         termsAccepted: datosUsuario.termsAccepted,
         master_plan: datosUsuario.master_plan,
         master_plan_expiration_date: datosUsuario.master_plan_expiration_date,
@@ -342,21 +341,13 @@ const LoginForm = () => {
     <div className={styles.auth_step}>
       <h2>Iniciar Sesión</h2>
 
-      {loading ? (
-        <div style={{ padding: '24px 0', textAlign: 'center', color: '#cbd5e1', fontSize: '0.95rem' }}>
-          Iniciando sesión con Google...
-        </div>
-      ) : (
-        <>
-          {/* Container for the official Google button */}
-          <div ref={googleBtnContainerRef} className={styles.google_btn_container}></div>
+      {/* Container for the official Google button */}
+      <div ref={googleBtnContainerRef} className={styles.google_btn_container}></div>
 
-          <div className={styles.divider}>o</div>
-          <button onClick={() => setStep('email-input')} className={styles.email_btn_choice}>
-            Usar correo electrónico
-          </button>
-        </>
-      )}
+      <div className={styles.divider}>o</div>
+      <button onClick={() => setStep('email-input')} className={styles.email_btn_choice}>
+        Usar correo electrónico
+      </button>
     </div>
   );
 

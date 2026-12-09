@@ -6,21 +6,14 @@ import { fetchAndSortComps, composMetaPBEJSON, composMetaPBETestJSON, addRestCom
 import { countryCodes } from '../../utils/countries';
 
 const AdminPanel = lazy(() =>
-  import("@components/main/Admin/Admin.jsx")
-    .then((mod) => {
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem('admin_dep_reload');
-      }
-      return mod;
-    })
-    .catch((err) => {
-      console.warn("Fallo al importar dinámicamente AdminPanel (posible recarga de dependencias en Vite):", err);
-      if (typeof window !== 'undefined' && !sessionStorage.getItem('admin_dep_reload')) {
-        sessionStorage.setItem('admin_dep_reload', 'true');
-        window.location.reload();
-      }
-      throw err;
-    })
+  import("@components/main/Admin/Admin.jsx").catch((err) => {
+    console.warn("Fallo al importar dinámicamente AdminPanel (posible recarga de dependencias en Vite):", err);
+    if (typeof window !== 'undefined' && !sessionStorage.getItem('admin_dep_reload')) {
+      sessionStorage.setItem('admin_dep_reload', 'true');
+      window.location.reload();
+    }
+    throw err;
+  })
 );
 
 class AdminErrorBoundary extends Component {
@@ -83,7 +76,7 @@ const PerfilUsuario = () => {
   const [isSavingPhone, setIsSavingPhone] = useState(false);
   const [phoneError, setPhoneError] = useState('');
 
-  const [newsletter, setNewsletter] = useState(user.newsletter !== 0 && user.newsletter !== "0");
+  const [newsletter, setNewsletter] = useState(user?.newsletter !== 0 && user?.newsletter !== "0");
   const [isSavingNewsletter, setIsSavingNewsletter] = useState(false);
   const [activePlanFeatures, setActivePlanFeatures] = useState([]);
   const [isClaimingSub, setIsClaimingSub] = useState(false);
@@ -113,18 +106,17 @@ const PerfilUsuario = () => {
       refreshUserData();
     };
     
-    const handleVisibility = () => {
+    window.addEventListener('focus', handleFocus);
+    // También escuchamos visibilitychange por mayor compatibilidad
+    document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         handleFocus();
       }
-    };
-
-    window.addEventListener('focus', handleFocus);
-    document.addEventListener('visibilitychange', handleVisibility);
+    });
 
     return () => {
       window.removeEventListener('focus', handleFocus);
-      document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener('visibilitychange', handleFocus);
     };
   }, []);
 
@@ -239,7 +231,10 @@ const PerfilUsuario = () => {
   }, [activeTab]);
 
   if (!user) {
-    window.location.href = `/login?redirect=${window.location.pathname}`;
+    if (typeof window !== 'undefined') {
+      window.location.href = `/login?redirect=${window.location.pathname}`;
+    }
+    return null;
   }
 
   const renderUserData = () => (

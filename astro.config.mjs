@@ -117,27 +117,5 @@ export default defineConfig({
     sitemap({
       filter: (page) => !isSitemapPageExcluded(page)
     })
-  ],
-  vite: {
-    optimizeDeps: {
-      // Pre-empaquetar dependencias usadas en el Panel Admin (lazy) para evitar bloqueos y errores 504 Outdated Dep en npm run dev
-      include: [
-        'react',
-        'react-dom',
-        '@nanostores/react',
-        'nanostores',
-        '@hello-pangea/dnd',
-        '@piltoverarchive/riftbound-deck-codes',
-        'dompurify',
-        'html-react-parser',
-        'html-to-image',
-      ],
-    },
-    server: {
-      headers: {
-        // Permite la comunicación postMessage de los popups de Google Identity Services en desarrollo local
-        'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
-      },
-    },
-  },
+  ]
 });

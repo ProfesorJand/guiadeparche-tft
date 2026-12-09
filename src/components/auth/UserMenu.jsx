@@ -10,6 +10,8 @@ const UserMenu = () => {
   const superAdmin = useStore($superAdmin);
   const activeTab = useStore($activeTab);
 
+  if (!user) return null;
+
   return (
     <aside className={styles.sidebar}>
       <ProfileSummary user={user} styles={styles} />
