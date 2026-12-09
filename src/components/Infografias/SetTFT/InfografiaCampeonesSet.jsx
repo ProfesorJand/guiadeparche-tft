@@ -1,9 +1,8 @@
-import React, { useMemo, useRef, useState, useCallback, useEffect } from 'react';
+import React, { useMemo, useRef, useState, useCallback } from 'react';
 import { useStore } from '@nanostores/react';
 import { toPng } from 'html-to-image';
 import style from './css/InfografiaCampeonesSet.module.css';
-// [Optimización] Cargamos set19_es_MX.json (1.5 MB) solo al abrir esta pestaña en lugar de importarlo estáticamente:
-// import set19Catalog from '../../../data/set19_es_MX.json';
+import set19Catalog from '../../../data/set19_es_MX.json';
 import {
   dataTFTChampions,
   dataTFTTraits,
@@ -64,20 +63,6 @@ const InfografiaCampeonesSet = () => {
   }, []);
 
   const [selectedSet, setSelectedSet] = useState(availableSets[0] || '19');
-  const [set19Catalog, setSet19Catalog] = useState(null);
-
-  useEffect(() => {
-    if (String(selectedSet) !== '19' || set19Catalog) return;
-    let cancelled = false;
-    import('../../../data/set19_es_MX.json')
-      .then((mod) => {
-        if (!cancelled) setSet19Catalog(mod?.default || mod);
-      })
-      .catch((err) => console.error('Error cargando catálogo Set 19:', err));
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedSet, set19Catalog]);
   const [gridCols, setGridCols] = useState(4);
   const [gridRows, setGridRows] = useState(4);
   const [hoverGrid, setHoverGrid] = useState(null); // { cols, rows } | null
@@ -135,7 +120,7 @@ const InfografiaCampeonesSet = () => {
       rawChampions: filteredStoreChamps,
       traitsMap: tMap,
     };
-  }, [selectedSet, set19Catalog, storeChampions, storeTraits]);
+  }, [selectedSet, storeChampions, storeTraits]);
 
   // Costes disponibles en el set activo
   const availableCosts = useMemo(() => {

@@ -84,7 +84,17 @@ const UserMenu = () => {
         </div>
         <div className={styles.hr} />
         <button onClick={() => window.location.href = "/perfil"} className={styles.btn}>Mi Perfil</button>
-        <button onClick={() => setUser(null)} className={styles.btn + " " + styles.logout_btn}>Cerrar Sesión</button>
+        <button
+          onClick={() => {
+            setUser(null);
+            if (typeof window !== 'undefined' && (window.location.pathname.startsWith('/perfil') || window.location.pathname.startsWith('/admin'))) {
+              window.location.href = '/login';
+            }
+          }}
+          className={styles.btn + " " + styles.logout_btn}
+        >
+          Cerrar Sesión
+        </button>
       </div>
     </div>
     </div>
