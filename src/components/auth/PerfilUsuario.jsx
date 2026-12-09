@@ -6,14 +6,21 @@ import { fetchAndSortComps, composMetaPBEJSON, composMetaPBETestJSON, addRestCom
 import { countryCodes } from '../../utils/countries';
 
 const AdminPanel = lazy(() =>
-  import("@components/main/Admin/Admin.jsx").catch((err) => {
-    console.warn("Fallo al importar dinámicamente AdminPanel (posible recarga de dependencias en Vite):", err);
-    if (typeof window !== 'undefined' && !sessionStorage.getItem('admin_dep_reload')) {
-      sessionStorage.setItem('admin_dep_reload', 'true');
-      window.location.reload();
-    }
-    throw err;
-  })
+  import("@components/main/Admin/Admin.jsx")
+    .then((mod) => {
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('admin_dep_reload');
+      }
+      return mod;
+    })
+    .catch((err) => {
+      console.warn("Fallo al importar dinámicamente AdminPanel (posible recarga de dependencias en Vite):", err);
+      if (typeof window !== 'undefined' && !sessionStorage.getItem('admin_dep_reload')) {
+        sessionStorage.setItem('admin_dep_reload', 'true');
+        window.location.reload();
+      }
+      throw err;
+    })
 );
 
 class AdminErrorBoundary extends Component {
@@ -106,17 +113,18 @@ const PerfilUsuario = () => {
       refreshUserData();
     };
     
-    window.addEventListener('focus', handleFocus);
-    // También escuchamos visibilitychange por mayor compatibilidad
-    document.addEventListener('visibilitychange', () => {
+    const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
         handleFocus();
       }
-    });
+    };
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       window.removeEventListener('focus', handleFocus);
-      document.removeEventListener('visibilitychange', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
 

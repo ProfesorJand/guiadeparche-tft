@@ -1,6 +1,7 @@
 import React, {useEffect, useState, } from "react";
-import Login from "./Login.jsx";
-import CrearCompoTFT from "./CrearCompoTFT.jsx";
+// [Optimización] Imports comentados porque no se renderizan en Admin.jsx (descomentar si se necesitan de nuevo):
+// import Login from "./Login.jsx";
+// import CrearCompoTFT from "./CrearCompoTFT.jsx";
 import { loadDataTFTFromAPI, constantesTFT, versionTFT } from "@stores/dataTFT.js";
 import EditarCompoTFT from "./EditarCompoTFT.jsx";
 import CreateItemsTierList from "./CreateItemsTierList.jsx";
@@ -13,13 +14,13 @@ import StreamersManager from "@components/embed/StreamersManager.jsx";
 import InfografiaTFT from "@components/Infografias/TopTFT/InfografiaTFT.jsx";
 import FormularioTierListValorant from "@components/valorant/FormularioTierListValorant.jsx";
 import FormularioMetaWildrift from "@components/wildrift/FormularioMetaWildrift.jsx";
-import InfografiaTFTComps from "@components/TFT/InfografiaTFTComps.jsx";
-import InfografiaTop5 from '@components/Infografias/Top5/InfografiaTop5.jsx';
+// import InfografiaTFTComps from "@components/TFT/InfografiaTFTComps.jsx";
+// import InfografiaTop5 from '@components/Infografias/Top5/InfografiaTop5.jsx';
 import Formulario2XKO from "@components/2xko/Formulario2XKO.jsx";
-import DeckBuilder from "@components/riftbound/DeckBuilder.jsx"
+// import DeckBuilder from "@components/riftbound/DeckBuilder.jsx"
 import { $admin, $superAdmin, logOut, $user, setUser } from "@stores/auth";
 import {useStore} from "@nanostores/react";
-import FormularioCrearCompoTFT from "@components/TFT/FormularioCrearCompoTFT.jsx";
+// import FormularioCrearCompoTFT from "@components/TFT/FormularioCrearCompoTFT.jsx";
 import FormularioVisualTFT from "@components/TFT/FormularioVisualTFT.jsx";
 import AdminPublicidad from "./AdminPublicidad.jsx";
 import AdminTFTCampeonesEarly from "./AdminTFTCampeonesEarly.jsx";
@@ -419,9 +420,9 @@ const AdminPanel = ()=>{
                 {action?.includes(pestanas[2].primario) && <FormularioTierListValorant />}
                 {action?.includes(pestanas[3].primario) && <FormularioMetaWildrift/>}
                 {action?.includes(pestanas[4].primario) && <Formulario2XKO/>}
-                {action?.includes(pestanas[5].primario) && <InfografiaTop5/>}
+                {/* {action?.includes(pestanas[5].primario) && <InfografiaTop5/>} */}
                 {action?.includes(pestanas[6].primario) && <StreamersManager/>}
-                {action?.includes(pestanas[7].primario) && <DeckBuilder/>}
+                {/* {action?.includes(pestanas[7].primario) && <DeckBuilder/>} */}
                 {action === "Mercado Pago-Planes Suscripción / Pago único" && <AdminMercadoPagoPlanes />}
                 {action === "Mercado Pago-Cupones de descuentos" && <AdminMercadoPagoCupones />}
                 {action?.includes("Publicidad GP") && <AdminPublicidad />}
