@@ -136,6 +136,59 @@ const inferSubtype = (categoria, etiqueta = "", rawDetail = "", entityObj = null
   return "general";
 };
 
+const ITEM_PATCH_ALIASES = {
+  "the collector": ["gold collector", "tft4_item_ornnthecollector", "da_artifact_goldcollector"],
+  "collector": ["gold collector", "tft4_item_ornnthecollector", "da_artifact_goldcollector"],
+};
+
+const stripPatchQualifiers = (str = "") =>
+  String(str)
+    .replace(/\s*\((?:artifact|artefacto|radiant|radiante|support|soporte|emblem|emblema|ornn)\)\s*/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * Busca un ítem en el catálogo aunque el nombre de la nota de parche traiga calificadores
+ * como "(Artifact)" / "(Radiant)" o alias de Riot (ej. "The Collector" → "Gold Collector").
+ */
+export const findItemByPatchName = (items = [], api = "", rawName = "") => {
+  if (!Array.isArray(items) || items.length === 0) return null;
+  if (api) {
+    const byApi = items.find((i) => i.apiName === api);
+    if (byApi) return byApi;
+  }
+
+  const normFull = normalizeText(rawName);
+  const normBase = normalizeText(stripPatchQualifiers(rawName));
+  if (!normFull && !normBase) return null;
+
+  const candidates = new Set([normFull, normBase].filter(Boolean));
+  [normFull, normBase].forEach((k) => {
+    (ITEM_PATCH_ALIASES[k] || []).forEach((alias) => candidates.add(normalizeText(alias)));
+  });
+
+  // 1. Coincidencia exacta por name / name_EN / apiName
+  const exact = items.find((i) => {
+    const n1 = normalizeText(i.name || "");
+    const n2 = normalizeText(i.name_EN || i.name_en || "");
+    const a1 = normalizeText(i.apiName || "");
+    return candidates.has(n1) || candidates.has(n2) || candidates.has(a1);
+  });
+  if (exact) return exact;
+
+  // 2. Coincidencia por sufijo alfanumérico del apiName (ej. "thecollector" en "TFT4_Item_OrnnTheCollector")
+  const compactBase = normBase.replace(/[^a-z0-9]/g, "");
+  if (compactBase.length >= 5) {
+    const byApiSuffix = items.find((i) => {
+      const compactApi = String(i.apiName || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      return compactApi.endsWith(compactBase);
+    });
+    if (byApiSuffix) return byApiSuffix;
+  }
+
+  return null;
+};
+
 /**
  * Construye un índice de búsqueda ordenado por longitud de nombre descendente
  * para evitar falsos positivos (ej. "Akali (K/DA)" antes que "Akali").
@@ -148,6 +201,15 @@ const buildEntityCatalog = ({ champions = [], traits = [], items = [], augments 
     if (obj.name) names.add(obj.name);
     if (obj.name_EN) names.add(obj.name_EN);
     if (obj.name_en) names.add(obj.name_en);
+
+    // Alias de notas de parche para artefactos (ej. "The Collector" / "The Collector (Artifact)")
+    if (categoria === "item") {
+      const apiLower = String(obj.apiName || "").toLowerCase();
+      if (apiLower.includes("collector")) {
+        names.add("The Collector");
+        names.add("The Collector (Artifact)");
+      }
+    }
 
     // Alias corto sin paréntesis para campeones tipo "Akali (K/DA)"
     if (obj.name && obj.name.includes("(")) {

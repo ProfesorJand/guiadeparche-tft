@@ -9,6 +9,7 @@ import {
   setNumberLatest,
 } from "@stores/dataTFT";
 import { getLocalTftImage } from "@utils/images";
+import { findItemByPatchName } from "@utils/tftPatchParser";
 import { CapturarImagen } from "@functions/CapturarImagen";
 import style from "./css/PatchInfografiaGenerator.module.css";
 
@@ -91,13 +92,7 @@ const resolveVisuals = (card, setNum, catalogs) => {
   }
 
   if (card.categoria === "item") {
-    const item =
-      items.find((i) => i.apiName === api) ||
-      items.find(
-        (i) =>
-          (i.name || "").toLowerCase().trim() === normName ||
-          (i.name_EN || "").toLowerCase().trim() === normName
-      );
+    const item = findItemByPatchName(items, api, card.entidad_nombre || "");
     return {
       imgSrc: item?.icon ? getLocalTftImage(item.icon, "items", setNum) : "",
       abilityIconSrc: "",
@@ -117,6 +112,18 @@ const resolveVisuals = (card, setNum, catalogs) => {
       );
     return {
       imgSrc: aug?.icon ? getLocalTftImage(aug.icon, "augments/choiceui", setNum) : "",
+      abilityIconSrc: "",
+      abilityName: "",
+      cost: 0,
+      isTraitIcon: false,
+    };
+  }
+
+  // Fallback: si una card quedó como "sistema" pero corresponde a un ítem/artefacto conocido (ej. "The Collector (Artifact)")
+  const fallbackItem = findItemByPatchName(items, api, card.entidad_nombre || "");
+  if (fallbackItem?.icon) {
+    return {
+      imgSrc: getLocalTftImage(fallbackItem.icon, "items", setNum),
       abilityIconSrc: "",
       abilityName: "",
       cost: 0,
