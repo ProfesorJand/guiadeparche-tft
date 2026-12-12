@@ -1,12 +1,12 @@
 import React from 'react';
 import { useStore } from '@nanostores/react';
-import { currentStreamer, isStreamerOnline } from 'src/stores/streamers';
+import { liveBtnStreamer, isLiveBtnOnline } from '@stores/streamers';
 
 const StreamerOnlineLight = () => {
-  const isOnline = useStore(isStreamerOnline);
-  const streamer = useStore(currentStreamer);
+  const isOnline = useStore(isLiveBtnOnline);
+  const streamer = useStore(liveBtnStreamer);
 
-  if (!isOnline) return null;
+  if (!isOnline || !streamer?.name) return null;
 
   const getStreamUrl = () => {
     if (streamer.platform === 'kick') return `https://kick.com/${streamer.name}`;
