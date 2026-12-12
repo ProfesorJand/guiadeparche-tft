@@ -387,7 +387,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  width: 120px;
+  width: 148px;
   flex-shrink: 0;
   min-width: 0;
 }
@@ -449,26 +449,32 @@
 .infoEntityTitles {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 100%;
   min-width: 0;
+  text-align: center;
 }
 
 .infoEntityName {
-  font-size: 20px;
+  width: 100%;
+  font-size: 18px;
   font-weight: 700;
   color: #ffffff;
-  line-height: 1.1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .infoEntitySub {
+  width: 100%;
   font-size: 13px;
   font-weight: 700;
   color: #94a3b8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .infoTrendPill {

@@ -133,9 +133,21 @@ if (typeof window !== 'undefined') {
 export const getConstantsTFT = async () => {
   try {
     const response = await fetch(constantesJSON, { cache: "no-cache" });
-    const { MetaCompVersion: version, Streamers } = await response.json();
-    MetaCompVersion.set(version)
-    STREAMERS.set(Streamers)
+    const {
+      MetaCompVersion: version,
+      Streamers,
+      StreamersLiveBtn,
+      ShowTwitchEmbed,
+    } = await response.json();
+    MetaCompVersion.set(version);
+    const footerList = Array.isArray(Streamers) ? Streamers : [];
+    const liveBtnList =
+      Array.isArray(StreamersLiveBtn) && StreamersLiveBtn.length > 0
+        ? StreamersLiveBtn
+        : footerList;
+    STREAMERS.set(footerList);
+    STREAMERS_LIVE_BTN.set(liveBtnList);
+    SHOW_TWITCH_EMBED.set(Boolean(ShowTwitchEmbed));
   } catch (error) {
 
   }
@@ -144,6 +156,8 @@ export const getConstantsTFT = async () => {
 
 export const MetaCompVersion = atom("")
 export const STREAMERS = deepMap([{ name: "", platform: "" },])
+export const STREAMERS_LIVE_BTN = atom([])
+export const SHOW_TWITCH_EMBED = atom(false)
 
 // Store for managing which composition is open across islands
 export const activeCompId = atom(null);

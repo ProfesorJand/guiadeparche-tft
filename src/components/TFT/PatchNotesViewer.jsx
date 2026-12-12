@@ -16,6 +16,7 @@ import {
   loadPatchByVersion,
 } from "@stores/tft/patchNotes";
 import { getLocalTftImage } from "@utils/images";
+import { findItemByPatchName } from "@utils/tftPatchParser";
 import Youtube from "@components/youtube/Youtube.jsx";
 import style from "./css/PatchNotesViewer.module.css";
 
@@ -135,13 +136,7 @@ const resolveEntityVisuals = (card, setNum, catalogs) => {
   }
 
   if (card.categoria === "item") {
-    const item =
-      items.find((i) => i.apiName === api) ||
-      items.find(
-        (i) =>
-          (i.name || "").toLowerCase().trim() === normName ||
-          (i.name_EN || "").toLowerCase().trim() === normName
-      );
+    const item = findItemByPatchName(items, api, card.entidad_nombre || "");
     const imgSrc = item?.icon ? getLocalTftImage(item.icon, "items", setNum) : "";
     return {
       imgSrc,

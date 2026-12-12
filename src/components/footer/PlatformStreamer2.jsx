@@ -1,7 +1,12 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '@nanostores/react';
-import { STREAMERS } from 'src/stores/menuFiltradoAdmin';
-import { currentStreamer, isStreamerOnline } from 'src/stores/streamers';
+import { STREAMERS, STREAMERS_LIVE_BTN, SHOW_TWITCH_EMBED } from '@stores/menuFiltradoAdmin';
+import {
+  currentStreamer,
+  isStreamerOnline,
+  liveBtnStreamer,
+  isLiveBtnOnline,
+} from '@stores/streamers';
 import Twitch from '@components/embed/Twitch2';
 import Kick from '@components/embed/Kick2';
 import loadingSpinner from 'src/assets/loading-180-v2.svg';
@@ -28,87 +33,105 @@ const loadTwitchScript = () => {
 };
 
 const PlatformStreamer = () => {
-  const allStreamers = useStore(STREAMERS);
+  const footerStreamers = useStore(STREAMERS);
+  const liveBtnStreamers = useStore(STREAMERS_LIVE_BTN);
+  const showTwitchEmbed = useStore(SHOW_TWITCH_EMBED);
   const streamer = useStore(currentStreamer);
   const [loading, setLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(false);
 
   useEffect(() => {
-    let index = 0;
     let timeoutId;
     let isMounted = true;
-  
-    const checkNextStreamer = async () => {
+
+    // Normalizar listas eliminando placeholders vacíos
+    const validFooterList = (Array.isArray(footerStreamers) ? footerStreamers : []).filter(
+      (s) => s && s.name && s.name.trim() !== ''
+    );
+    const validLiveList = (
+      Array.isArray(liveBtnStreamers) && liveBtnStreamers.length > 0
+        ? liveBtnStreamers
+        : validFooterList
+    ).filter((s) => s && s.name && s.name.trim() !== '');
+
+    const checkOnlineCached = async (s, cacheMap) => {
+      const key = `${String(s.platform || '').toLowerCase()}:${String(s.name || '').toLowerCase()}`;
+      if (cacheMap.has(key)) return cacheMap.get(key);
+      let online = false;
+      if (s.platform === 'kick') {
+        online = await isKickOnline(s.name);
+      } else if (s.platform === 'twitch') {
+        online = await isTwitchOnline(s.name);
+      }
+      cacheMap.set(key, online);
+      return online;
+    };
+
+    const findFirstOnline = async (list, cacheMap) => {
+      for (const s of list) {
+        if (!isMounted) return null;
+        const online = await checkOnlineCached(s, cacheMap);
+        if (online) return { name: s.name, platform: s.platform };
+      }
+      return null;
+    };
+
+    const checkAllPriorities = async () => {
       if (!isMounted) return;
 
-      if (!allStreamers || allStreamers.length === 0) {
+      if (validFooterList.length === 0 && validLiveList.length === 0) {
         timeoutId = setTimeout(() => {
-           if (isMounted) checkNextStreamer();
+          if (isMounted) checkAllPriorities();
         }, 5000);
         return;
       }
 
-      if (index >= allStreamers.length) {
-        const first = allStreamers[0];
-        currentStreamer.set(first || { name: 'jupeson', platform: 'twitch' });
+      const statusCache = new Map();
+      const [winnerFooter, winnerLiveBtn] = await Promise.all([
+        findFirstOnline(validFooterList, statusCache),
+        findFirstOnline(validLiveList, statusCache),
+      ]);
+
+      if (!isMounted) return;
+
+      // 1. Actualizar estado del Embed del Footer
+      if (winnerFooter) {
+        currentStreamer.set(winnerFooter);
+        isStreamerOnline.set(true);
+        setIsOnline(true);
+      } else {
+        currentStreamer.set(validFooterList[0] || { name: 'jupeson', platform: 'twitch' });
         isStreamerOnline.set(false);
         setIsOnline(false);
-        setLoading(false);
-
-        // Volver a revisar en 3 minutos por si alguien prendió stream
-        timeoutId = setTimeout(() => {
-          index = 0;
-          if (isMounted) checkNextStreamer();
-        }, 180000);
-        return;
       }
-  
-      const s = allStreamers[index];
-      index++;
 
-      if (s.platform === 'kick') {
-        const online = await isKickOnline(s.name);
-        if (online) {
-          currentStreamer.set({ name: s.name, platform: 'kick' });
-          isStreamerOnline.set(true);
-          setIsOnline(true);
-          setLoading(false);
-          // Revisar de nuevo en 5 minutos en caso de que se apague el stream
-          timeoutId = setTimeout(() => {
-             index = 0;
-             if (isMounted) checkNextStreamer();
-          }, 300000);
-        } else {
-          checkNextStreamer();
-        }
-      } else if (s.platform === 'twitch') {
-        const online = await isTwitchOnline(s.name);
-        if (online) {
-          currentStreamer.set({ name: s.name, platform: 'twitch' });
-          isStreamerOnline.set(true);
-          setIsOnline(true);
-          setLoading(false);
-          timeoutId = setTimeout(() => {
-             index = 0;
-             if (isMounted) checkNextStreamer();
-          }, 300000);
-        } else {
-          checkNextStreamer();
-        }
+      // 2. Actualizar estado del Botón "¡En vivo!" del Header
+      if (winnerLiveBtn) {
+        liveBtnStreamer.set(winnerLiveBtn);
+        isLiveBtnOnline.set(true);
       } else {
-         checkNextStreamer();
+        liveBtnStreamer.set(validLiveList[0] || { name: 'jupeson', platform: 'twitch' });
+        isLiveBtnOnline.set(false);
       }
+
+      setLoading(false);
+
+      // Revisar de nuevo en 5 minutos si hay alguien online, o en 3 minutos si están todos offline
+      const nextDelay = winnerFooter || winnerLiveBtn ? 300000 : 180000;
+      timeoutId = setTimeout(() => {
+        if (isMounted) checkAllPriorities();
+      }, nextDelay);
     };
-  
+
     loadTwitchScript().then(() => {
-      checkNextStreamer();
+      checkAllPriorities();
     });
 
     return () => {
       isMounted = false;
       clearTimeout(timeoutId);
     };
-  }, [allStreamers]);
+  }, [footerStreamers, liveBtnStreamers]);
 
   if (!isOnline) {
 
@@ -145,11 +168,9 @@ const PlatformStreamer = () => {
     );
   }
 
-  // Constante para decidir si renderizamos el embed de Twitch
-  const SHOW_TWITCH_EMBED = false;
-
+  // Controlado desde Admin → Streamer (ShowTwitchEmbed en constantes.json)
   if (streamer?.platform === "twitch") {
-    if (SHOW_TWITCH_EMBED) {
+    if (showTwitchEmbed) {
       return <Twitch name={streamer.name} />;
     } else {
       // Si no queremos el embed, mostramos la tarjeta indicando que está en vivo
@@ -195,7 +216,7 @@ const PlatformStreamer = () => {
   }
 
   // Fallback
-  if (SHOW_TWITCH_EMBED) {
+  if (showTwitchEmbed) {
     return <Twitch name="jupeson" />;
   } else {
     return (
