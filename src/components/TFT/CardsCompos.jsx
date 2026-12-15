@@ -8,6 +8,7 @@ import { CapturarImagen } from "@functions/CapturarImagen.js";
 //import FormularioCrearCompoTFT from "./FormularioCrearCompoTFT.jsx";
 import FormularioVisualTFT from "./FormularioVisualTFT.jsx"
 import { useStore } from "@nanostores/react";
+import { usePermission } from "@stores/permissions.js";
 
 import ImgCampeon from "./ImgCampeon.jsx";
 import ImgItem from "./ImgItem.jsx";
@@ -20,6 +21,8 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
   const allItemsTFT = useStore(dataTFTAllItems);
   const [localIsActive, setLocalIsActive] = useState(false);
   const [activeTableroIndex, setActiveTableroIndex] = useState(0);
+  const canEditInline = usePermission("feature.edit_comps_inline");
+  const effectiveEdit = Boolean(edit && canEditInline);
 
   function copyToClipboard(e, codigo) {
     e.preventDefault();
@@ -507,7 +510,7 @@ const CardsCompos = ({ comp, numeracion, isActive, edit = false, isInfografia = 
           (!isInfografia && !hideRightContainer) &&
           <div className={`${style.rightContainer} ${!isInfografia ? "hideForCapture" : ""}`}>
             {
-              edit ? (
+              effectiveEdit ? (
                 <div className={`${style.btnAdmins} ${!isInfografia ? "hideForCapture" : ""}`}>
 
                   <button onClick={() => setOpenForEdit(!openForEdit)}>{isActive ? "TFT Meta" : `${comp?.urlSEO?.replace("-", " ")?.toUpperCase()} TFT`}</button>

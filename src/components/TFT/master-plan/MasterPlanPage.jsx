@@ -1,4 +1,5 @@
 import { $hasMasterPlan, $user } from '@stores/auth';
+import { $rbacLoaded, usePermission } from '@stores/permissions';
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useStore } from '@nanostores/react';
 import { dificultades, categorias, tiers, dañoTipo } from '@stores/tft/dataFormularioCrear';
@@ -36,6 +37,9 @@ export const CHECK_FILTERS = [
 export default function MasterPlanPage() {
   const hasPlan = useStore($hasMasterPlan);
   const user = useStore($user);
+  const rbacLoaded = useStore($rbacLoaded);
+  const canAccessMpApp = usePermission('page.master_plan_app');
+  const hasAccess = hasPlan || canAccessMpApp;
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -43,14 +47,16 @@ export default function MasterPlanPage() {
   }, []);
 
   useEffect(() => {
-    if (isClient) {
-      if (!user) {
-        window.location.href = '/login?redirect=/tft/master-plan/app';
-      } else if (!hasPlan) {
-        window.location.href = '/tft/master-plan';
-      }
+    if (!isClient) return;
+    if (!user) {
+      window.location.href = '/login?redirect=/tft/master-plan/app';
+      return;
     }
-  }, [isClient, user, hasPlan]);
+    // Esperar a que carguen los permisos RBAC antes de redirigir, para respetar roles personalizados con page.master_plan_app
+    if (rbacLoaded && !hasAccess) {
+      window.location.href = '/tft/master-plan';
+    }
+  }, [isClient, user, rbacLoaded, hasAccess]);
 
   // La redirección está controlada en el useEffect. 
   // Ocultaremos el contenido más abajo.

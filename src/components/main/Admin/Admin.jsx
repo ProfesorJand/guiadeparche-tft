@@ -36,12 +36,19 @@ import AdminTFTItemizacion from "./AdminTFTItemizacion.jsx";
 import AdminTFTInfografiasSet from "./AdminTFTInfografiasSet.jsx";
 import AdminTFTParches from "./AdminTFTParches.jsx";
 import AdminUsuarios from "./AdminUsuarios.jsx";
+import AdminRoles from "./AdminRoles.jsx";
+import { $userPermissions } from "@stores/permissions";
+import {
+  ADMIN_TAB_PERMISSION_MAP,
+  ADMIN_TFT_SUB_PERMISSION_MAP,
+} from "@utils/permissionsCatalog.js";
 import { confirmLeaveUnsavedItemizacion } from "@stores/tft/itemizacionCampeones";
 
 const AdminPanel = ()=>{
     const admin = useStore($admin);
     const superAdmin = useStore($superAdmin);
     const user = useStore($user);
+    const perms = useStore($userPermissions);
     const currentVersion = useStore(versionTFT);
     const constantes = useStore(constantesTFT);
     const [discordMessage, setDiscordMessage] = useState(null);
@@ -186,10 +193,43 @@ const AdminPanel = ()=>{
         ],
         admin: true,
         superAdmin: true
+      },
+      {
+        primario:"Roles y Permisos",
+        secundario:[
+          { nombre: "Gestionar", admin: false, superAdmin: true }
+        ],
+        admin: false,
+        superAdmin: true,
+        superAdminOnly: true
       }
     ]
 
-    const pestanasVisibles = pestanas.filter(p => (superAdmin && p.superAdmin) || (admin && p.admin));
+    const canAccessTab = (p) => {
+      if (superAdmin) return true;
+      if (p.superAdminOnly) return false;
+      const permKey = ADMIN_TAB_PERMISSION_MAP[p.primario];
+      if (permKey && (perms.has("*") || perms.has(permKey))) return true;
+      // Si tiene algún sub-permiso de TFT, permitir ver la pestaña TFT
+      if (p.primario === "TFT" && Array.from(perms).some((k) => k.startsWith("admin.tft."))) {
+        return true;
+      }
+      return Boolean(admin && p.admin && perms.size === 0);
+    };
+
+    const canAccessSub = (primario, s) => {
+      if (superAdmin) return true;
+      if (primario === "TFT") {
+        const subKey = ADMIN_TFT_SUB_PERMISSION_MAP[s.nombre];
+        if (subKey) return perms.has("*") || perms.has(subKey);
+      }
+      const tabKey = ADMIN_TAB_PERMISSION_MAP[primario];
+      if (tabKey) return perms.has("*") || perms.has(tabKey);
+      return Boolean(admin && s.admin);
+    };
+
+    const pestanasVisibles = pestanas.filter(canAccessTab);
+    const hasAdminAccess = superAdmin || admin || pestanasVisibles.length > 0;
     const [pestana, setPestana] = useState(null);
     const [action, setAction] = useState(null);
     const [action2, setAction2] = useState(null);
@@ -244,7 +284,7 @@ const AdminPanel = ()=>{
       }
     };
 
-    if(admin || superAdmin){
+    if(hasAdminAccess){
         return (
             <>
             <div className={style.navegador}>
@@ -290,7 +330,7 @@ const AdminPanel = ()=>{
                   <div className={style.titlePestanaSecundario}>
                   {
                     secundario
-                      .filter(s => (superAdmin && s.superAdmin) || (admin && s.admin))
+                      .filter(s => canAccessSub(primario, s))
                       .map((s,j)=>{
                         const value = s.nombre;
                         return (
@@ -432,6 +472,7 @@ const AdminPanel = ()=>{
                 {action === "SEO-Indexación Google" && <AdminSEOIndexacion />}
                 {action === "Barra de Noticias-Gestionar" && <AdminNoticias />}
                 {action === "Slider-Gestionar" && <AdminSlider />}
+                {superAdmin && action === "Roles y Permisos-Gestionar" && <AdminRoles />}
                 {/* {action === "champsItemsTierList" && <CrearTierListChampItem />} */}
             </div>
             <button className={style.btnCerrarSesion} onClick={()=>cerrarSesion()}>cerrar sesión</button>
