@@ -7,6 +7,7 @@ import Adsense from '../components/adsense/Adsense.jsx';
 import Breadcrumbs from '../components/navigation/Breadcrumbs.astro';
 import { ViewTransitions } from 'astro:transitions';
 import PageLoader from '@components/PageLoader';
+import RoutePermissionGuard from '@components/auth/RoutePermissionGuard.jsx';
 import Youtube from '@components/youtube/Youtube.jsx';
 interface Props {
   title: string;
@@ -57,13 +58,23 @@ const mainBgSize = mainBackground === "solid" ? "none" : "4px 4px";
         var hideAds = false;
         try {
           var savedUser = localStorage.getItem('gp_user');
+          var rbacHideAds = localStorage.getItem('gp_hide_ads');
           if (savedUser) {
             var parsed = JSON.parse(savedUser);
+            var isSuperAdmin = !!(parsed.isSuperAdmin || parsed.superAdmin == 1 || parsed.super_admin == 1);
             var isAdmin = !!parsed.isAdmin;
             var isMasterPlan = !!(parsed.master_plan == 1);
-            hideAds = isAdmin || isMasterPlan;
+            if (isSuperAdmin) {
+              hideAds = true;
+            } else if (rbacHideAds === 'true') {
+              hideAds = true;
+            } else if (rbacHideAds === 'false') {
+              hideAds = false;
+            } else {
+              hideAds = isAdmin || isMasterPlan;
+            }
           } else {
-            hideAds = localStorage.getItem('gp_admin') === 'true';
+            hideAds = rbacHideAds === 'true' || localStorage.getItem('gp_admin') === 'true';
           }
         } catch (e) {}
 
@@ -102,6 +113,7 @@ const mainBgSize = mainBackground === "solid" ? "none" : "4px 4px";
   </head>
   <body>
     <PageLoader client:only="react" />
+    <RoutePermissionGuard client:only="react" />
     <div class="bodyLayout">
       
       <header class="bodyHeader">

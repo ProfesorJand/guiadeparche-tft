@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useStore } from '@nanostores/react';
 import { $user, setUser, $hasMasterPlan } from '../../stores/auth';
+import { usePermission } from '@stores/permissions';
 import styles from './UserMenu.module.css';
 import btnStyles from '../TFT/RegistrarseBTN.module.css';
 import StreamerOnlineLight from './StreamerOnlineLight.jsx';
@@ -8,6 +9,8 @@ import StreamerOnlineLight from './StreamerOnlineLight.jsx';
 const UserMenu = () => {
   const user = useStore($user);
   const hasMasterPlan = useStore($hasMasterPlan);
+  const canAccessMpApp = usePermission('page.master_plan_app');
+  const hasMpAccess = hasMasterPlan || canAccessMpApp;
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -26,7 +29,7 @@ const UserMenu = () => {
 
   const getMasterPlanBtn = (isMobile) => {
     let content = <>Accede al <br/> Master Plan</>;
-    let link = user && hasMasterPlan ? "/tft/master-plan/app" : "/tft/master-plan";
+    let link = user && hasMpAccess ? "/tft/master-plan/app" : "/tft/master-plan";
 
     return (
       <a 
@@ -104,9 +107,10 @@ const UserMenu = () => {
 export const MasterPlanMobileMenu = () => {
   const user = useStore($user);
   const hasMasterPlan = useStore($hasMasterPlan);
+  const canAccessMpApp = usePermission('page.master_plan_app');
 
   let link = "/tft/master-plan";
-  if (user && hasMasterPlan) {
+  if (user && (hasMasterPlan || canAccessMpApp)) {
     link = "/tft/master-plan/app";
   }
 

@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useStore } from '@nanostores/react';
 import { $superAdmin } from '@stores/auth.js';
+import { usePermission } from '@stores/permissions.js';
 import { constantesPHP } from '@stores/dataTFT.js';
 
 export default function InlineSEOEditor({ textKey, currentText }) {
   const isSuperAdmin = useStore($superAdmin);
+  const canEditSeo = usePermission('feature.inline_seo_editor');
   const [isEditing, setIsEditing] = useState(false);
   const [value, setValue] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -36,7 +38,7 @@ export default function InlineSEOEditor({ textKey, currentText }) {
     };
   }, []);
 
-  if (!isSuperAdmin) return null;
+  if (!isSuperAdmin && !canEditSeo) return null;
 
   const handleSave = async () => {
     setIsSaving(true);
