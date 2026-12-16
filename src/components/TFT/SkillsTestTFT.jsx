@@ -43,6 +43,7 @@ const BEST_RECORDS_KEY = "gp_tft_skills_best_v2";
 const PENDING_SCORE_KEY = "gp_tft_skills_pending_score_v1";
 const INITIAL_PLAYER_LEVEL = 3;
 const RANKING_API_URL = "https://api.guiadeparche.com/tft/skills_ranking.php";
+const RIOT_API_BASE = "https://api.guiadeparche.com/riot";
 const MISSED_PENALTY_MS = 5000;
 const LOGIN_REDIRECT_URL = "/login?redirect=/tft/skills-test";
 
@@ -237,6 +238,7 @@ const SkillsTestTFT = ({
   const [submittedRankInfo, setSubmittedRankInfo] = useState(null);
   const [pendingSavedNotice, setPendingSavedNotice] = useState("");
   const [reviewRecord, setReviewRecord] = useState(null);
+  const [riotAccount, setRiotAccount] = useState(null);
   const [openDropdown, setOpenDropdown] = useState(null);
   const dropdownsRef = useRef(null);
 
@@ -282,6 +284,12 @@ const SkillsTestTFT = ({
     [versionNumber, modeId, targetCount]
   );
 
+  const showToast = useCallback((msg) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMsg(""), 2200);
+  }, []);
+
   const fetchTopRanking = useCallback(async () => {
     setRankingLoading(true);
     try {
@@ -306,6 +314,59 @@ const SkillsTestTFT = ({
   useEffect(() => {
     fetchTopRanking();
   }, [fetchTopRanking]);
+
+  // Consultar si el usuario tiene su cuenta de Riot Games vinculada y leer feedback de retorno RSO
+  useEffect(() => {
+    if (!user?.email) {
+      setRiotAccount(null);
+      return;
+    }
+    fetch(`${RIOT_API_BASE}/status.php?email=${encodeURIComponent(user.email)}&_t=${Date.now()}`, {
+      cache: "no-store",
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.linked && data?.account) {
+          setRiotAccount(data.account);
+        } else {
+          setRiotAccount(null);
+        }
+      })
+      .catch(() => {});
+  }, [user?.email]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("riot_linked") === "1") {
+      setPendingSavedNotice(
+        "✅ ¡Cuenta de Riot Games vinculada! Tu Riot ID y región ya aparecen en el ranking."
+      );
+      setTimeout(() => setPendingSavedNotice(""), 7000);
+      fetchTopRanking();
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (params.get("riot_error")) {
+      const code = params.get("riot_error");
+      showToast(
+        code === "already_linked"
+          ? "Esa cuenta de Riot ya está vinculada a otro usuario."
+          : "No se pudo vincular tu cuenta de Riot Games."
+      );
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, [fetchTopRanking, showToast]);
+
+  const handleConnectRiotFromSkills = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (!user?.email) {
+      window.location.href = LOGIN_REDIRECT_URL;
+      return;
+    }
+    const origin = window.location.origin;
+    window.location.href = `${RIOT_API_BASE}/login.php?email=${encodeURIComponent(
+      user.email
+    )}&return_to=${encodeURIComponent("/tft/skills-test")}&origin=${encodeURIComponent(origin)}`;
+  }, [user?.email]);
 
   // Cerrar menús desplegables personalizados al hacer clic fuera
   useEffect(() => {
@@ -407,12 +468,6 @@ const SkillsTestTFT = ({
       setFullRankingLoading(false);
     }
   };
-
-  const showToast = useCallback((msg) => {
-    setToastMsg(msg);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMsg(""), 2200);
-  }, []);
 
   const ensureTimerStarted = useCallback(() => {
     setStartedAt((prev) => (prev === null ? Date.now() : prev));
@@ -1400,13 +1455,27 @@ const SkillsTestTFT = ({
               </div>
             )}
 
-            {!user?.email && (
+            {!user?.email ? (
               <button
                 type="button"
                 className={style.btnRankingLogin}
                 onClick={redirectToRegisterWithScore}
               >
                 🔐 Regístrate para guardar récords
+              </button>
+            ) : riotAccount ? (
+              <div className={style.riotLinkedPill} title="Cuenta de Riot Games verificada">
+                ✓ {riotAccount.riot_id}
+                {riotAccount.region ? ` (${riotAccount.region})` : ""}
+              </div>
+            ) : (
+              <button
+                type="button"
+                className={style.btnRiotLinkCompact}
+                onClick={handleConnectRiotFromSkills}
+                title="Vincula tu cuenta de Riot Games para mostrar tu Riot ID y región en el ranking"
+              >
+                🔴 Vincular Riot ID
               </button>
             )}
           </div>
@@ -1976,6 +2045,26 @@ const SkillsTestTFT = ({
               </div>
 
               <h3 className={style.shareTitle}>TFT Skills Test — {currentMode.label}</h3>
+
+              {/* Nombre del jugador / Invocador Riot + Región dentro de la captura */}
+              {(() => {
+                const riotLabel = riotAccount
+                  ? `${riotAccount.riot_id}${riotAccount.region ? ` (${riotAccount.region})` : ""}`
+                  : null;
+                const playerLabel =
+                  riotLabel ||
+                  (activeShareData.isReview ? reviewRecord?.display_name : null) ||
+                  rankingUserRow?.display_name ||
+                  user?.nombre ||
+                  user?.name ||
+                  null;
+                if (!playerLabel) return null;
+                return (
+                  <div className={style.sharePlayerTag}>
+                    <span className={style.sharePlayerBadge}>🎮 {playerLabel}</span>
+                  </div>
+                );
+              })()}
 
               {/* Puesto en el ranking incluido dentro de la captura */}
               {activeShareData.rank && (

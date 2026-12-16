@@ -1349,6 +1349,26 @@
   font-weight: 900;
 }
 
+.sharePlayerTag {
+  display: flex;
+  justify-content: center;
+  margin-top: -6px;
+}
+
+.sharePlayerBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(56, 182, 255, 0.16);
+  border: 1px solid rgba(56, 182, 255, 0.45);
+  color: #e0f2fe;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
 .shareTargetsRow {
   display: flex;
   justify-content: center;
@@ -1581,6 +1601,38 @@
 
 .btnRankingLogin:hover {
   background: rgba(250, 204, 21, 0.25);
+}
+
+.btnRiotLinkCompact {
+  margin-top: 2px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(209, 54, 57, 0.65);
+  background: rgba(209, 54, 57, 0.18);
+  color: #fecaca;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btnRiotLinkCompact:hover {
+  background: rgba(209, 54, 57, 0.34);
+}
+
+.riotLinkedPill {
+  margin-top: 2px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #86efac;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pendingSavedBanner {

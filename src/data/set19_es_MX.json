@@ -43047,6 +43047,24 @@
       "incompatibleTraits": []
     },
     {
+      "apiName": "DA_19_HundredPercentChanceOfSlay",
+      "name": "100% Chance of Slay",
+      "name_EN": "100% Chance of Slay",
+      "desc": "Gain a Kai'Sa and an Evelynn. When your strongest Kai'Sa attacks, she and your strongest Evelynn gain 3% Critical Strike Chance. At 100%, Evelynn executes enemies below 12% Health.",
+      "desc_item": "Gain a Kai'Sa and an Evelynn. When your strongest Kai'Sa attacks, she and your strongest Evelynn gain 3% Critical Strike Chance. At 100%, Evelynn executes enemies below 12% Health.",
+      "icon": "augment_19_hundredpercentchanceofslay.png",
+      "categoria_tier": "Oro",
+      "tier_en": "Gold",
+      "tier_num": 2,
+      "etapas": [
+        "3-2"
+      ],
+      "categoria_etapa": "3-2",
+      "effects": {},
+      "associatedTraits": [],
+      "incompatibleTraits": []
+    },
+    {
       "apiName": "DA_19_Kennen19_HeroAugment",
       "name": "Es Eléctrico",
       "name_EN": "He's Electric",
