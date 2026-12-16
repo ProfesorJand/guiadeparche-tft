@@ -1,0 +1,1914 @@
+.pageWrap {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #f8fafc;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ==================== BARRA SUPERIOR COMPACTA: LOGO + CONTROLES + MÉTRICAS ==================== */
+.topControlBar {
+  background: linear-gradient(155deg, rgba(13, 22, 43, 0.96), rgba(15, 23, 42, 0.94));
+  border: 1px solid rgba(56, 182, 255, 0.3);
+  border-radius: 10px;
+  padding: 7px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brandBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brandLogo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.brandSubtitle {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #38b6ff;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(56, 182, 255, 0.14);
+  border: 1px solid rgba(56, 182, 255, 0.32);
+  white-space: nowrap;
+}
+
+.modeSelectors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.customDropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.selectControl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(2, 6, 23, 0.92);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.selectControl:hover:not(:disabled) {
+  border-color: rgba(56, 182, 255, 0.65);
+}
+
+.selectControl:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.dropdownCaret {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.dropdownMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  z-index: 90;
+  background: #081224;
+  border: 1px solid rgba(56, 182, 255, 0.45);
+  border-radius: 8px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+}
+
+.dropdownOption {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.dropdownOption:hover {
+  background: rgba(56, 182, 255, 0.22);
+  color: #ffffff;
+}
+
+.dropdownOptionActive {
+  background: rgba(56, 182, 255, 0.32);
+  color: #fde047;
+}
+
+.toggleChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.btnIcon {
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.btnNewMission {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #38b6ff, #6366f1);
+  color: #0b1120;
+  font-weight: 900;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.metricsBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.metricPill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  min-width: 66px;
+}
+
+.metricLabel {
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.06em;
+}
+
+.metricPill strong {
+  font-size: 0.88rem;
+  color: #ffffff;
+}
+
+.metricValTimer {
+  color: #38b6ff !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricValGold {
+  color: #fde047 !important;
+}
+
+.metricValBest {
+  color: #4ade80 !important;
+}
+
+.metricValMissed {
+  color: #f87171 !important;
+}
+
+/* ==================== FILA PRINCIPAL (3 COLUMNAS): MISIÓN | TABLERO | ATAJOS ==================== */
+.arenaStageGrid {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 215px;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.missionSidePanel,
+.hotkeysSidePanel {
+  background: linear-gradient(155deg, rgba(13, 22, 43, 0.95), rgba(15, 23, 42, 0.92));
+  border: 1px solid rgba(56, 182, 255, 0.24);
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidePanelHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.targetsLabel {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: 0.03em;
+}
+
+.sideModeTag {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.targetsVerticalList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.targetCard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 6px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 2px solid #475569;
+}
+
+.targetDone {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: #22c55e !important;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+}
+
+.targetCard img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.targetInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.targetInfo strong {
+  font-size: 0.88rem;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.targetProgress {
+  font-size: 0.74rem;
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.targetPoolText {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.hotkeysPanelTitle {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #38b6ff;
+  letter-spacing: 0.04em;
+}
+
+.hotkeysList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hotkeysList li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.hotkeysList kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: rgba(30, 41, 59, 0.98);
+  border: 1px solid rgba(56, 182, 255, 0.45);
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.toastFloating {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: rgba(127, 29, 29, 0.96);
+  border: 1px solid rgba(248, 113, 113, 0.75);
+  color: #fee2e2;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+
+/* ==================== TABLERO DE COMBATE Y BANCA ==================== */
+.arenaSection {
+  position: relative;
+  background: radial-gradient(circle at 50% 20%, rgba(30, 41, 82, 0.65), rgba(9, 14, 30, 0.95));
+  border: 1px solid rgba(56, 182, 255, 0.22);
+  border-radius: 10px;
+  padding: 8px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.arenaHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+
+.arenaTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.unitCounter {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 182, 255, 0.14);
+  border: 1px solid rgba(56, 182, 255, 0.35);
+  color: #bae6fd;
+}
+
+.hexBoard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.hexRow {
+  display: flex;
+  gap: 6px;
+}
+
+.hexRowOffset {
+  transform: translateX(30px);
+}
+
+.hexSlot {
+  width: 54px;
+  height: 58px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: rgba(30, 41, 59, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background 0.15s ease;
+}
+
+.hexSlot:hover {
+  background: rgba(56, 182, 255, 0.25);
+}
+
+.hexOccupied {
+  background: rgba(15, 23, 42, 0.95);
+}
+
+.benchRow {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.benchSlot {
+  aspect-ratio: 1 / 1;
+  max-height: 76px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px dashed rgba(148, 163, 184, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.benchOccupied {
+  border-style: solid;
+  border-color: rgba(56, 182, 255, 0.35);
+}
+
+.benchSlotNum {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: rgba(148, 163, 184, 0.35);
+}
+
+.unitTile {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  border-radius: 0px;
+  border: 2.5px solid #475569;
+  overflow: hidden;
+  cursor: grab;
+  box-sizing: border-box;
+}
+
+.unitTile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.unitTileGold {
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
+}
+
+.starBadge {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1.1;
+  background: rgba(2, 6, 23, 0.82);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.stars1 { color: #d6a478; }
+.stars2 { color: #e2e8f0; text-shadow: 0 0 6px rgba(226, 232, 240, 0.7); }
+.stars3 { color: #fde047; text-shadow: 0 0 8px rgba(250, 204, 21, 0.9); }
+.stars4 { color: #34d399; text-shadow: 0 0 8px rgba(52, 211, 153, 0.95); }
+
+.unitNameTag {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 2px 3px;
+  background: rgba(2, 6, 23, 0.78);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== TIENDA TFT CON TEXTURAS OFICIALES ==================== */
+.shopDock {
+  background-color: #07111a;
+  background-image: url("/tft/assets/shop/T_Shop_Frame.png");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border: 2px solid #8c6d32;
+  border-radius: 0px;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.shopTopStrip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(202, 162, 82, 0.35);
+}
+
+.shopTopLeft {
+  display: flex;
+  align-items: center;
+  gap: 54px;
+  flex-wrap: wrap;
+}
+
+.levelBox {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 172px;
+  flex-shrink: 0;
+}
+
+.levelTextRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.levelTextRow strong {
+  font-size: 1.02rem;
+  color: #ffffff;
+}
+
+.xpText {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+/* Barra de XP segmentada (cada segmento = 4 XP) */
+.xpSegmentsTrack {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  height: 7px;
+}
+
+.xpSegment {
+  flex: 1;
+  height: 100%;
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.xpSegmentFill {
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+  transition: width 0.18s ease;
+}
+
+.oddsStripWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: help;
+}
+
+.oddsStrip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 5px 16px;
+  background-image: url("/tft/assets/shop/T_ShopRarity_Bg.png");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border-radius: 2px;
+  transition: filter 0.15s ease;
+}
+
+.oddsStripWrap:hover .oddsStrip {
+  filter: brightness(1.18);
+}
+
+.oddsTooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: 340px;
+  background: rgba(7, 15, 28, 0.98);
+  border: 1px solid rgba(202, 162, 82, 0.7);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.82);
+  pointer-events: none;
+}
+
+.oddsTooltipTitle {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #fde047;
+  margin-bottom: 6px;
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+
+.oddsTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.oddsTable th {
+  padding: 4px 5px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-align: center;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+}
+
+.oddsTable th:first-child {
+  text-align: left;
+}
+
+.oddsTable td {
+  padding: 3px 5px;
+  text-align: center;
+  font-weight: 800;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.oddsLvlCell {
+  text-align: left !important;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.oddsTableRowActive {
+  background: rgba(56, 182, 255, 0.22);
+}
+
+.oddsTableRowActive .oddsLvlCell {
+  color: #ffffff;
+}
+
+.oddsZero {
+  color: #475569;
+  font-weight: 600 !important;
+}
+
+.oddsTooltipFooter {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.oddItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.oddDot1 {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #9ca3af;
+  display: inline-block;
+}
+
+.oddMaskIcon {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.oddCost1 { color: #cbd5e1; }
+.oddCost2 { color: #4ade80; }
+.oddCost3 { color: #38bdf8; }
+.oddCost4 { color: #e879f9; }
+.oddCost5 { color: #fbbf24; }
+
+/* Pestaña de oro estilo TFT nítida en vector CSS (sin pixelado de textura estirada) */
+.goldTab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  height: 30px;
+  padding: 2px;
+  background: linear-gradient(180deg, #d4af5a 0%, #8f6d2c 55%, #6e521e 100%);
+  clip-path: polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%);
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.goldTabInner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 0 14px;
+  background: linear-gradient(180deg, #10242c 0%, #09151c 100%);
+  clip-path: polygon(11% 0%, 89% 0%, 100% 100%, 0% 100%);
+  color: #fde047;
+  font-weight: 900;
+  font-size: 0.94rem;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.2);
+}
+
+.shopBody {
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.shopActionsCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btnBuyXp,
+.btnReroll {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 0px;
+  cursor: pointer;
+  color: #ffffff;
+  text-align: left;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+
+.btnBuyXp:hover,
+.btnReroll:hover {
+  filter: brightness(1.12);
+}
+
+.btnBuyXp:active,
+.btnReroll:active {
+  transform: scale(0.97);
+}
+
+.btnBuyXp {
+  background: linear-gradient(135deg, #0c263f 0%, #11435c 100%);
+  border: 2px solid #38b6ff;
+}
+
+.btnReroll {
+  background: linear-gradient(135deg, #33240d 0%, #593b12 100%);
+  border: 2px solid #d4a644;
+}
+
+.btnBuyXp:disabled,
+.btnReroll:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.shopBtnText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shopBtnText strong {
+  font-size: 0.94rem;
+}
+
+.shopBtnText span {
+  font-size: 0.74rem;
+  color: #fde047;
+  font-weight: 700;
+}
+
+.shopBtnTexIcon {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+}
+
+/* 5 Cartas de la Tienda (altura fija para que nunca se encoja al comprar todos los campeones) */
+.shopCardsGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  height: 164px;
+}
+
+.shopSellDropActive {
+  outline: 2px dashed #eab308;
+}
+
+.shopSellDropHover {
+  outline-color: #22c55e;
+}
+
+.sellOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background-color: rgba(15, 23, 42, 0.92);
+  background-image: url("/tft/assets/shop/T_Shop_Frame_Sell.png");
+  background-size: 100% 100%;
+  border: 2px dashed #eab308;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 1rem;
+  color: #fde047;
+  padding: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.shopCardEmpty {
+  margin: 3px;
+  height: calc(100% - 6px);
+  box-sizing: border-box;
+  border-radius: 0px;
+  background-color: rgba(9, 17, 26, 0.65);
+  background-image: url("/tft/assets/shop/T_ShopFrame_Empty.png");
+  background-size: 100% 100%;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+/* Contenedor externo del slot para que estrellas e ícono Team Planner sobresalgan ligeramente en la esquina */
+.shopCardSlotOuter {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Contenedor de slot con padding fijo para que nunca cambie la altura al activar el brillo */
+.shopCardSlotWrap {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 0px;
+  overflow: hidden;
+}
+
+.shopCardSpinWrap {
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+}
+
+.shopCardSpinWrap::before {
+  content: "";
+  position: absolute;
+  top: -80%;
+  left: -80%;
+  width: 260%;
+  height: 260%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 210deg,
+    rgba(56, 189, 248, 0.65) 290deg,
+    #ffffff 340deg,
+    #38bdf8 360deg
+  );
+  animation: spinShopBorder 1.6s linear infinite;
+  z-index: 0;
+}
+
+/* Efecto doble (dos haces opuestos girando en el borde) cuando está por subir a 2★ */
+.shopCardSpinDouble {
+  box-shadow: 0 0 16px rgba(226, 232, 240, 0.82);
+}
+
+.shopCardSpinDouble::before {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 105deg,
+    rgba(203, 213, 225, 0.65) 145deg,
+    #ffffff 172deg,
+    transparent 180deg,
+    transparent 285deg,
+    rgba(203, 213, 225, 0.65) 325deg,
+    #ffffff 352deg,
+    transparent 360deg
+  );
+  animation: spinShopBorder 1.45s linear infinite;
+}
+
+/* Efecto doble dorado brillante cuando está por subir a 3★ */
+.shopCardSpinGold {
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.96);
+}
+
+.shopCardSpinGold::before {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 95deg,
+    rgba(250, 204, 21, 0.72) 138deg,
+    #fffbeb 168deg,
+    #facc15 178deg,
+    transparent 182deg,
+    transparent 275deg,
+    rgba(250, 204, 21, 0.72) 318deg,
+    #fffbeb 348deg,
+    #facc15 358deg,
+    transparent 360deg
+  );
+  animation: spinShopBorder 1.15s linear infinite;
+}
+
+/* Estrellas 2★ plateadas (esquina superior izquierda) */
+.shopStars2Row {
+  position: absolute;
+  top: -8px;
+  left: 5px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  pointer-events: none;
+}
+
+.shopStarSilver {
+  font-size: 1.12rem;
+  line-height: 1;
+  color: #e2e8f0;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 6px rgba(186, 230, 253, 0.95),
+    -1px -1px 0 #334155,
+    1px -1px 0 #334155,
+    -1px 1px 0 #334155,
+    1px 1px 0 #334155;
+}
+
+/* Estrellas 3★ doradas en pirámide (1 arriba, 2 abajo) */
+.shopStars3Pyramid {
+  position: absolute;
+  top: -10px;
+  left: 6px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.shopStarsBottomRow {
+  display: flex;
+  gap: 1px;
+  margin-top: -6px;
+}
+
+.shopStarGold {
+  font-size: 1.08rem;
+  line-height: 1;
+  color: #fde047;
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.98),
+    0 0 8px rgba(250, 204, 21, 0.95),
+    -1px -1px 0 #78350f,
+    1px -1px 0 #78350f,
+    -1px 1px 0 #78350f,
+    1px 1px 0 #78350f;
+}
+
+.shopStarTop {
+  font-size: 1.14rem;
+}
+
+/* Gema oficial de rareza centrada en el borde superior (costes 2, 3, 4 y 5) */
+.shopCostGem {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 17px;
+  width: auto;
+  z-index: 11;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+}
+
+/* Ícono oficial Team Planner para campeones objetivo de la misión */
+.teamPlannerBadge {
+  position: absolute;
+  top: -4px;
+  left: 7px;
+  width: 26px;
+  height: auto;
+  z-index: 12;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9));
+}
+
+/* Efecto de barrido diagonal (10° sentido horario) cuando el campeón ya está en banca o tablero */
+.shopOwnedSweep {
+  position: absolute;
+  top: -35%;
+  left: -65%;
+  width: 46%;
+  height: 170%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(226, 232, 240, 0.08) 22%,
+    rgba(255, 255, 255, 0.36) 50%,
+    rgba(226, 232, 240, 0.08) 78%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(10deg);
+  pointer-events: none;
+  z-index: 3;
+  animation: shopSweepAcross 2.2s ease-in-out infinite;
+}
+
+@keyframes shopSweepAcross {
+  0% {
+    left: -65%;
+  }
+  55%, 100% {
+    left: 130%;
+  }
+}
+
+@keyframes spinShopBorder {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.shopCard {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 0px;
+  overflow: hidden;
+  border: 3px solid #64748b;
+  background: #0b1120;
+  cursor: pointer;
+  color: #ffffff;
+  text-align: left;
+  transition: transform 0.08s ease, box-shadow 0.15s ease;
+}
+
+.shopCard:active {
+  transform: scale(0.98);
+}
+
+.shopCardArtWrap {
+  position: relative;
+  width: 100%;
+  height: 118px;
+  overflow: hidden;
+  background: #0b1120;
+}
+
+.shopCardArt {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+  display: block;
+}
+
+.shopCardGradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(4, 9, 20, 0.82) 0%, rgba(4, 9, 20, 0.25) 55%, transparent 100%);
+}
+
+.starUpTagGold,
+.starUpTagSilver {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  padding: 2px 6px;
+  font-size: 0.66rem;
+  font-weight: 900;
+  z-index: 4;
+}
+
+.starUpTagGold {
+  background: #facc15;
+  color: #0b1120;
+}
+
+.starUpTagSilver {
+  background: #e2e8f0;
+  color: #0b1120;
+}
+
+.shopTraitsOverlay {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 2;
+}
+
+.shopTraitLine {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #f8fafc;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+.shopTraitLine img {
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+}
+
+.shopCardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 9px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.shopCardName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shopCardPrice {
+  color: #fef08a;
+  white-space: nowrap;
+}
+
+/* Bordes resaltados por coste */
+.costBorder1, .shopCost1 { border-color: #94a3b8; }
+.costBorder2, .shopCost2 { border-color: #22c55e; box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.45); }
+.costBorder3, .shopCost3 { border-color: #38bdf8; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.5); }
+.costBorder4, .shopCost4 { border-color: #d946ef; box-shadow: inset 0 0 0 1px rgba(217, 70, 239, 0.55); }
+.costBorder5, .shopCost5 { border-color: #f59e0b; box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.6); }
+
+/* Background del footer de la carta con el color del coste del campeón */
+.shopFooterCost1 { background: linear-gradient(90deg, #27323f 0%, #374151 100%); }
+.shopFooterCost2 { background: linear-gradient(90deg, #114b29 0%, #15803d 100%); }
+.shopFooterCost3 { background: linear-gradient(90deg, #13396e 0%, #1d4ed8 100%); }
+.shopFooterCost4 { background: linear-gradient(90deg, #581c87 0%, #9333ea 100%); }
+.shopFooterCost5 { background: linear-gradient(90deg, #78350f 0%, #b45309 100%); }
+
+/* ==================== MODAL COMPLETADO + TARJETA COMPARTIBLE ==================== */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(4, 9, 20, 0.88);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modalOuter {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 490px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Confeti animado solo en pantalla (fuera de shareCardRef, nunca entra en la captura PNG) */
+.confettiLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confettiPiece {
+  position: absolute;
+  top: -18px;
+  border-radius: 2px;
+  opacity: 0.95;
+  animation: confettiFall 2.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--confetti-drift, 24px), 102vh, 0) rotate(680deg);
+    opacity: 0;
+  }
+}
+
+.shareCard {
+  background: linear-gradient(155deg, #0b132b 0%, #18103a 55%, #0c172e 100%);
+  border: 2px solid #eab308;
+  border-radius: 14px;
+  padding: 20px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #ffffff;
+}
+
+.shareCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shareBrandLogo {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.modalBadge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.22);
+  border: 1px solid #facc15;
+  color: #fde047;
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.shareTitle {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.shareTargetsRow {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.shareTargetChamp {
+  position: relative;
+  width: 92px;
+  border: 3px solid #94a3b8;
+  background: #0b1120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.55);
+}
+
+/* Borde del color del coste del campeón manteniendo el glow dorado en la captura */
+.shareTargetChamp.costBorder1 { border-color: #94a3b8; }
+.shareTargetChamp.costBorder2 { border-color: #22c55e; }
+.shareTargetChamp.costBorder3 { border-color: #38bdf8; }
+.shareTargetChamp.costBorder4 { border-color: #d946ef; }
+.shareTargetChamp.costBorder5 { border-color: #f59e0b; }
+
+.shareTargetChamp img {
+  width: 92px;
+  height: 92px;
+  object-fit: cover;
+  display: block;
+}
+
+.shareTargetStars {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.85);
+  color: #fde047;
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+
+.shareTargetName {
+  width: 100%;
+  padding: 4px 4px;
+  background: rgba(2, 6, 23, 0.92);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modalStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.modalStatBox {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.modalStatBox span {
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.modalStatBox strong {
+  font-size: 1.08rem;
+  color: #ffffff;
+}
+
+.modalStatBoxFull {
+  grid-column: 1 / -1;
+}
+
+.modalRankBanner {
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fef08a;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* ==================== RANKING LATERAL TOP 3 + MODAL VER MÁS ==================== */
+.rankingBox {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rankingHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.rankingTitle {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: 0.04em;
+}
+
+.btnRankingMore {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 182, 255, 0.45);
+  background: rgba(56, 182, 255, 0.14);
+  color: #bae6fd;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btnRankingMore:hover {
+  background: rgba(56, 182, 255, 0.28);
+}
+
+.rankingList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rankingRow {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgba(2, 6, 23, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 0.74rem;
+}
+
+.rankingRowMe {
+  background: rgba(56, 182, 255, 0.18);
+  border-color: rgba(56, 182, 255, 0.55);
+}
+
+.rankingRowClickable {
+  cursor: pointer;
+  transition: filter 0.12s ease, transform 0.1s ease;
+}
+
+.rankingRowClickable:hover {
+  filter: brightness(1.16);
+}
+
+.rankingShareCue {
+  font-size: 0.72rem;
+  opacity: 0.9;
+}
+
+.rankingPos {
+  font-weight: 900;
+  text-align: center;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.rankingName {
+  color: #f8fafc;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rankingTime {
+  color: #38b6ff;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+}
+
+.rankingEllipsis {
+  text-align: center;
+  font-size: 0.72rem;
+  color: #64748b;
+  line-height: 0.8;
+}
+
+.rankingEmpty {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  text-align: center;
+  padding: 6px 4px;
+}
+
+.rankingLoginHint {
+  margin: 2px 0 0;
+  font-size: 0.68rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.btnRankingLogin {
+  margin-top: 2px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  background: rgba(250, 204, 21, 0.14);
+  color: #fef08a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btnRankingLogin:hover {
+  background: rgba(250, 204, 21, 0.25);
+}
+
+.pendingSavedBanner {
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(34, 197, 94, 0.6);
+  color: #dcfce7;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.guestRegisterBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fef08a;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.btnGuestRegister {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #0b1120;
+  font-weight: 900;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.btnGuestRegister:hover {
+  filter: brightness(1.08);
+}
+
+.rankingModalCard {
+  width: 100%;
+  max-width: 720px;
+  max-height: 85vh;
+  background: linear-gradient(155deg, #0b132b 0%, #111c3a 100%);
+  border: 1px solid rgba(56, 182, 255, 0.45);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #f8fafc;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75);
+}
+
+.rankingModalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.rankingModalHeader h3 {
+  margin: 0 0 4px;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.rankingModalHeader p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.btnCloseModal {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.rankingUserSummary {
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: rgba(56, 182, 255, 0.14);
+  border: 1px solid rgba(56, 182, 255, 0.4);
+  color: #e0f2fe;
+  font-size: 0.82rem;
+}
+
+.rankingUserSummaryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btnShareMyRank {
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  background: rgba(250, 204, 21, 0.18);
+  color: #fef08a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnShareMyRank:hover {
+  background: rgba(250, 204, 21, 0.3);
+}
+
+.rankingTableWrap {
+  overflow-y: auto;
+  overflow-x: auto;
+  max-height: 54vh;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.rankingTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.rankingTable th {
+  position: sticky;
+  top: 0;
+  background: #0f172a;
+  color: #94a3b8;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.rankingTable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.rankingTrMe {
+  background: rgba(56, 182, 255, 0.18);
+}
+
+.rankingTdName {
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.rankingTdEff {
+  font-weight: 900;
+  color: #38b6ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.youTag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #38b6ff;
+  color: #020617;
+  font-size: 0.66rem;
+  font-weight: 900;
+}
+
+.shareFooter {
+  font-size: 0.76rem;
+  color: #94a3b8;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.shareFooter strong {
+  color: #38b6ff;
+}
+
+.shareButtonsRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.btnSharePng,
+.btnShareX,
+.btnShareCopy {
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btnSharePng {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: #22c55e;
+  color: #bbf7d0;
+}
+
+.btnShareX {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.45);
+  color: #ffffff;
+}
+
+.btnShareXReady {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  border-color: #bae6fd;
+  color: #020617;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.65);
+}
+
+.btnShareCopy {
+  background: rgba(56, 182, 255, 0.2);
+  border-color: #38b6ff;
+  color: #bae6fd;
+}
+
+.xShareHint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #dcfce7;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: center;
+}
+
+/* ==================== RESPONSIVO MÓVIL (<= 900px) ==================== */
+@media only screen and (max-width: 900px) {
+  .topControlBar {
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .arenaStageGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .targetsVerticalList {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .hotkeysSidePanel {
+    display: none;
+  }
+
+  .shopTopStrip {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .shopTopLeft {
+    justify-content: space-between;
+  }
+
+  .oddsTooltip {
+    left: 0;
+    transform: none;
+    width: 295px;
+  }
+
+  .shopTopRight {
+    display: none;
+  }
+
+  .goldTab {
+    align-self: center;
+  }
+
+  .hexSlot {
+    width: 42px;
+    height: 46px;
+  }
+
+  .hexRow {
+    gap: 4px;
+  }
+
+  .hexRowOffset {
+    transform: translateX(22px);
+  }
+
+  .benchRow {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .shopBody {
+    grid-template-columns: 1fr;
+  }
+
+  .shopActionsCol {
+    flex-direction: row;
+  }
+
+  .shopCardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+    min-height: 164px;
+  }
+
+  .shareButtonsRow {
+    grid-template-columns: 1fr;
+  }
+}
