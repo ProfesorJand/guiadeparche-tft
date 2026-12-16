@@ -67,6 +67,7 @@ const AdminTFTParches = () => {
   const [form, setForm] = useState(() => createEmptyPatch());
   const [rawImportText, setRawImportText] = useState("");
   const [riotUrlInput, setRiotUrlInput] = useState("");
+  const [importCategoryMode, setImportCategoryMode] = useState("auto");
   const [isFetchingRiot, setIsFetchingRiot] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState({ type: "", text: "" });
@@ -108,36 +109,111 @@ const AdminTFTParches = () => {
     }
   }, [form.set_number]);
 
-  // Filtrar catálogos por el set del parche
+  // Helper de deduplicación priorizando el set actual
+  const dedupeByApiName = (list = [], targetSet = "") => {
+    const map = new Map();
+    const sorted = [...list].sort((a, b) => {
+      const aMatch = String(a?.tft_set || "") === String(targetSet) ? 0 : 1;
+      const bMatch = String(b?.tft_set || "") === String(targetSet) ? 0 : 1;
+      return aMatch - bMatch;
+    });
+    for (const item of sorted) {
+      if (!item?.apiName || !item?.name) continue;
+      if (!map.has(item.apiName)) {
+        map.set(item.apiName, item);
+      }
+    }
+    return Array.from(map.values()).sort((a, b) =>
+      (a.name || "").localeCompare(b.name || "")
+    );
+  };
+
+  // Filtrar catálogos por el set del parche (sin duplicados)
   const setChampions = useMemo(
     () =>
-      allChampions
-        .filter((c) => !c.tft_set || String(c.tft_set) === String(form.set_number))
-        .sort((a, b) => (a.name || "").localeCompare(b.name || "")),
+      dedupeByApiName(
+        allChampions.filter(
+          (c) => !c.tft_set || String(c.tft_set) === String(form.set_number)
+        ),
+        form.set_number
+      ),
     [allChampions, form.set_number]
   );
 
   const setTraits = useMemo(
     () =>
-      allTraits
-        .filter((t) => !t.tft_set || String(t.tft_set) === String(form.set_number))
-        .sort((a, b) => (a.name || "").localeCompare(b.name || "")),
+      dedupeByApiName(
+        allTraits.filter(
+          (t) => !t.tft_set || String(t.tft_set) === String(form.set_number)
+        ),
+        form.set_number
+      ),
     [allTraits, form.set_number]
   );
 
-  const setItems = useMemo(
-    () =>
-      allItems
-        .filter((i) => !i.tft_set || String(i.tft_set) === String(form.set_number))
-        .sort((a, b) => (a.name || "").localeCompare(b.name || "")),
-    [allItems, form.set_number]
-  );
+  // Para ítems: incluir también artefactos/radiantes/ítems compartidos aunque vengan de otro tft_set,
+  // y deduplicar por apiName + etiqueta clara (Artefacto / Radiante / Soporte)
+  const setItems = useMemo(() => {
+    const filtered = allItems.filter((i) => {
+      if (!i?.apiName || !i?.name) return false;
+      const api = String(i.apiName);
+      const isSharedOrArtifact =
+        !i.tft_set ||
+        String(i.tft_set) === String(form.set_number) ||
+        /Artifact|Ornn|Radiant|Support/i.test(api) ||
+        /^TFT_Item_/i.test(api);
+      return isSharedOrArtifact;
+    });
+
+    const dedupedApi = dedupeByApiName(filtered, form.set_number);
+
+    // Contar nombres repetidos para distinguir variantes (ej. Radiante / Artefacto) y eliminar duplicados exactos
+    const nameCounts = new Map();
+    dedupedApi.forEach((i) => {
+      const k = (i.name || "").trim().toLowerCase();
+      nameCounts.set(k, (nameCounts.get(k) || 0) + 1);
+    });
+
+    const seenLabels = new Set();
+    const result = [];
+    for (const item of dedupedApi) {
+      const api = String(item.apiName || "");
+      const baseName = (item.name || "").trim();
+      const isDupName = (nameCounts.get(baseName.toLowerCase()) || 0) > 1;
+      let suffix = "";
+      if (/Radiant/i.test(api)) suffix = " (Radiante)";
+      else if (/Artifact|Ornn/i.test(api)) suffix = " (Artefacto)";
+      else if (/Support/i.test(api)) suffix = " (Soporte)";
+      else if (isDupName && /Emblem/i.test(api)) suffix = " (Emblema)";
+
+      const displayLabel =
+        suffix && !baseName.toLowerCase().includes(suffix.slice(2, -1).toLowerCase())
+          ? `${baseName}${suffix}`
+          : baseName;
+
+      const labelKey = displayLabel.toLowerCase();
+      if (seenLabels.has(labelKey)) continue;
+      seenLabels.add(labelKey);
+
+      result.push({
+        ...item,
+        _selectLabel: displayLabel,
+      });
+    }
+
+    return result.sort((a, b) =>
+      (a._selectLabel || a.name || "").localeCompare(b._selectLabel || b.name || "")
+    );
+  }, [allItems, form.set_number]);
 
   const setAugments = useMemo(
     () =>
-      allAugments
-        .filter((a) => !a.tft_set || String(a.tft_set) === String(form.set_number))
-        .sort((a, b) => (a.name || "").localeCompare(b.name || "")),
+      dedupeByApiName(
+        allAugments.filter(
+          (a) => !a.tft_set || String(a.tft_set) === String(form.set_number)
+        ),
+        form.set_number
+      ),
     [allAugments, form.set_number]
   );
 
@@ -216,6 +292,7 @@ const AdminTFTParches = () => {
       traits: setTraits.length > 0 ? setTraits : allTraits,
       items: setItems.length > 0 ? setItems : allItems,
       augments: setAugments.length > 0 ? setAugments : allAugments,
+      forcedCategory: importCategoryMode,
     });
 
     if (parsedCards.length === 0) {
@@ -627,8 +704,9 @@ const AdminTFTParches = () => {
           <section className={style.panelBlock}>
             <h3 className={style.blockTitle}>2. Importador Semi-Automático (Riot ES / EN)</h3>
             <p className={style.mutedText}>
-              Pega la URL de Riot para extraer el texto o copia directamente las viñetas de cambios (ej.{" "}
-              <code>• Ahri Foxfire Damage: 28/42 AP → 27/40</code>). El sistema detectará automáticamente la entidad, la habilidad, el antes/después y si es Buff o Nerf.
+              Pega la URL de Riot o escribe/pega con jerarquía de guiones:{" "}
+              <code>-Entidad</code>, <code>--Cambio</code>, <code>---Subcambio</code> (ej.{" "}
+              <code>-Arcanista</code> / <code>--PH con 6: 30% → 35%</code>). También soporta texto copiado directo de Riot sin viñetas.
             </p>
 
             <div className={style.riotUrlRow}>
@@ -660,6 +738,21 @@ const AdminTFTParches = () => {
             />
 
             <div className={style.importActions}>
+              <select
+                value={importCategoryMode}
+                onChange={(e) => setImportCategoryMode(e.target.value)}
+                className={style.riotUrlInput}
+                style={{ maxWidth: "230px" }}
+                title="Elige Automática o fuerza una categoría si estás pegando solo una sección (ej. solo Rasgos o solo Aumentos)"
+              >
+                <option value="auto">✨ Categoría: Automática</option>
+                <option value="campeon">⚔️ Forzar: Campeones</option>
+                <option value="rasgo">🛡️ Forzar: Rasgos</option>
+                <option value="item">🗡️ Forzar: Objetos / Artefactos</option>
+                <option value="aumento">💠 Forzar: Aumentos</option>
+                <option value="sistema">⚙️ Forzar: Sistema</option>
+              </select>
+
               <button
                 type="button"
                 className={style.btnPrimary}
@@ -709,7 +802,7 @@ const AdminTFTParches = () => {
                   <option value="">-- Elegir del Set {form.set_number} --</option>
                   {selectableEntities.map((ent) => (
                     <option key={ent.apiName} value={ent.apiName}>
-                      {ent.name}
+                      {ent._selectLabel || ent.name}
                     </option>
                   ))}
                 </select>

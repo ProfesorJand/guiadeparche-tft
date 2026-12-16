@@ -17,9 +17,9 @@ const normalizeText = (str = "") =>
     .replace(/\s+/g, " ")
     .trim();
 
-// Métricas donde un número MAYOR empeora al campeón/objeto (ej. Maná Total, Costo, Enfriamiento)
+// Métricas donde un número MAYOR empeora al campeón/objeto (ej. Maná Total, Costo, Enfriamiento, Penalización)
 const INVERTED_METRIC_REGEX =
-  /\b(total mana|max mana|mana maximo|mana total|mana cost|costo de mana|coste de mana|cooldown|enfriamiento|cast time|tiempo de lanzamiento|delay|retraso|cost|costo|coste|oro)\b/i;
+  /\b(total mana|max mana|mana maximo|mana total|mana cost|costo de mana|coste de mana|cooldown|enfriamiento|cast time|tiempo de lanzamiento|delay|retraso|cost|costo|coste|penalizacion|penalización|lanzamientos necesarios|oro necesario|necesario para cobrar)\b/i;
 
 // Palabras clave para detectar cambios de Habilidad
 const ABILITY_KEYWORDS_REGEX =
@@ -139,6 +139,9 @@ const inferSubtype = (categoria, etiqueta = "", rawDetail = "", entityObj = null
 const ITEM_PATCH_ALIASES = {
   "the collector": ["gold collector", "tft4_item_ornnthecollector", "da_artifact_goldcollector"],
   "collector": ["gold collector", "tft4_item_ornnthecollector", "da_artifact_goldcollector"],
+  "indomable": ["el indomable", "the indomitable", "tft_item_artifact_theindomitable"],
+  "el indomable": ["indomable", "the indomitable", "tft_item_artifact_theindomitable"],
+  "the indomitable": ["indomable", "el indomable", "tft_item_artifact_theindomitable"],
 };
 
 const stripPatchQualifiers = (str = "") =>
@@ -202,12 +205,17 @@ const buildEntityCatalog = ({ champions = [], traits = [], items = [], augments 
     if (obj.name_EN) names.add(obj.name_EN);
     if (obj.name_en) names.add(obj.name_en);
 
-    // Alias de notas de parche para artefactos (ej. "The Collector" / "The Collector (Artifact)")
+    // Alias de notas de parche para artefactos (ej. "The Collector" / "Indomable")
     if (categoria === "item") {
       const apiLower = String(obj.apiName || "").toLowerCase();
       if (apiLower.includes("collector")) {
         names.add("The Collector");
         names.add("The Collector (Artifact)");
+      }
+      if (apiLower.includes("theindomitable") || apiLower.includes("indomitable")) {
+        names.add("Indomable");
+        names.add("El Indomable");
+        names.add("The Indomitable");
       }
     }
 
@@ -247,16 +255,35 @@ const buildEntityCatalog = ({ champions = [], traits = [], items = [], augments 
 };
 
 /**
- * Detecta cambios de sección en encabezados tipo "## Campeones" o "## Traits"
+ * Detecta cambios de sección en encabezados tipo "## Campeones" o títulos sueltos ("Nuevos Aumentos", "Aumentos de campeón", "Misiones Prismáticas")
  */
 const detectSectionCategory = (line = "") => {
-  const norm = normalizeText(line);
-  if (/\b(campeon|campeones|champion|champions|unidades|units)\b/.test(norm)) return "campeon";
-  if (/\b(rasgo|rasgos|sinergia|sinergias|trait|traits)\b/.test(norm)) return "rasgo";
-  if (/\b(objeto|objetos|item|items|artefacto|artefactos|radiante)\b/.test(norm)) return "item";
-  if (/\b(aumento|aumentos|augment|augments)\b/.test(norm)) return "aumento";
-  if (/\b(sistema|system|mecanica|portal|encuentro|bug|general)\b/.test(norm)) return "sistema";
+  const norm = normalizeText(line).replace(/^#+\s*/, "").replace(/:+$/, "").trim();
+  if (!norm || norm.length > 52) return null;
+  if (/^(campeon|campeones|champion|champions|unidades|units)(\s+de\s+coste\s+\d+)?$/.test(norm)) return "campeon";
+  if (/^(rasgo|rasgos|sinergia|sinergias|trait|traits)$/.test(norm)) return "rasgo";
+  if (/^(objeto|objetos|item|items|artefacto|artefactos|objetos radiantes|objetos de apoyo|emblemas)$/.test(norm)) return "item";
+  if (/^(aumento|aumentos|augment|augments|nuevos aumentos|aumentos de campeon|misiones prismaticas|cambios a aumentos)$/.test(norm)) return "aumento";
+  if (/^(sistema|sistemas|system|mecanica|mecanicas|portal|portales|encuentro|encuentros|correccion de errores|bugs|general)$/.test(norm)) return "sistema";
   return null;
+};
+
+// Sub-encabezados internos dentro de una misma entidad (ej. "Lado B:", "Oro por asesinato:", "Plata", "Cobros de 5 iguales")
+const isSubHeaderLine = (cleanLine = "") => {
+  const norm = normalizeText(cleanLine).replace(/:+$/, "").trim();
+  if (!norm || norm.length > 42) return false;
+  if (/(?:→|->|=>|>>>)/.test(cleanLine)) return false;
+  return /^(obtencion de oro|oro por asesinato|lado b|lado a|plata|oro|prismatico|bronce|cobros de\b|efectos?\b|pasiva|activa|bonificacion)/.test(norm);
+};
+
+// Detecta si una línea sin flecha parece una oración/descripción (y NO un nombre de entidad)
+const looksLikeSentence = (cleanLine = "") => {
+  const norm = normalizeText(cleanLine);
+  if (cleanLine.length > 56) return true;
+  if (/^(ahora|se |el |la |las |los |ya no|cuando|obtienes|ganar|deshabilitado|rediseno|rediseño|celebracion|codigos |código[s]? acortado|multiplicador|velocidad|dano|daño|curacion|escudo|vida|resistencia|armadura|mana|probabilidad|alcance|duracion|tasa|porcentaje|efectividad|ignorar|rerroleos|robo|estadistica|xp |aumento de)/.test(norm)) {
+    return true;
+  }
+  return false;
 };
 
 /**
@@ -311,60 +338,276 @@ const matchEntityAtStart = (cleanLine, catalog, preferredCategory = null) => {
 
 /**
  * Parsea un bloque de texto de notas de parche en un arreglo de cards agrupadas.
+ * Soporta tanto formato de viñeta en una línea ("• Ahri Daño: 28 → 27")
+ * como el formato multilínea copiado directo de la web de Riot sin viñetas:
+ *   Arcanista
+ *   Poder de Habilidad con 6: 30% → 35%
  */
 export const parsePatchNotesText = (
   rawText = "",
-  { champions = [], traits = [], items = [], augments = [] } = {}
+  { champions = [], traits = [], items = [], augments = [], forcedCategory = "auto" } = {}
 ) => {
   if (!rawText || !rawText.trim()) return [];
 
   const catalog = buildEntityCatalog({ champions, traits, items, augments });
-  const lines = rawText.split(/\r?\n/);
+  const forcedCat = forcedCategory && forcedCategory !== "auto" ? forcedCategory : null;
+  const rawLines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
   const cardsMap = new Map();
-  let currentSection = null;
+  let currentSection = forcedCat;
+  let currentEntity = null; // { categoria, entidadApiName, entidadNombre, entityObj }
+  let currentSubPrefix = "";
 
-  for (const rawLine of lines) {
-    const trimmed = rawLine.trim();
-    if (!trimmed) continue;
+  // Detectar si el usuario usó jerarquía explícita con guiones (-Entidad, --Cambio/Subgrupo, ---Subcambio, ----Detalle)
+  const getDashDepth = (line = "") => {
+    const m = line.match(/^(-+)\s*(.+)$/);
+    if (!m) return { depth: 0, text: line };
+    return { depth: m[1].length, text: m[2].trim() };
+  };
+  const usesDashHierarchy = rawLines.some((l) => /^-{2,}\s*\S/.test(l));
+  const subStack = [];
 
-    // Detectar encabezados markdown o títulos de sección
+  for (let i = 0; i < rawLines.length; i++) {
+    const trimmed = rawLines[i];
+
+    // 1. Detectar encabezados markdown o títulos de sección explícitos ("# Rasgos", "Nuevos Aumentos", etc.)
     if (/^#{1,4}\s+/.test(trimmed)) {
       const secCat = detectSectionCategory(trimmed);
-      if (secCat) currentSection = secCat;
+      if (secCat && !forcedCat) currentSection = secCat;
+      currentEntity = null;
+      currentSubPrefix = "";
+      subStack.length = 0;
       continue;
     }
 
-    // Limpiar viñetas al inicio ("•", "-", "*", "·")
-    const cleanLine = trimmed.replace(/^[\u2022•·\-*]+\s*/, "").trim();
-    if (!cleanLine || cleanLine.length < 4) continue;
+    // =========================================================================
+    // MODO JERARQUÍA EXPLÍCITA CON GUIONES (-, --, ---, ----)
+    // =========================================================================
+    if (usesDashHierarchy) {
+      const { depth, text } = getDashDepth(trimmed);
 
-    // Ignorar párrafos narrativos largos sin dos puntos ni flecha
+      // Línea sin guiones: puede ser título de sección ("Rasgos", "Campeones", "Aumentos", "Objetos")
+      if (depth === 0) {
+        const plainSec = detectSectionCategory(trimmed);
+        if (plainSec) {
+          if (!forcedCat) currentSection = plainSec;
+          currentEntity = null;
+          subStack.length = 0;
+          continue;
+        }
+      }
+
+      // Nivel 1 (-Entidad): abre nueva card de entidad
+      if (depth === 1) {
+        const activePrefCat = forcedCat || currentSection;
+        const matchedDash = matchEntityAtStart(text, catalog, activePrefCat);
+        const exactEntityMatch = matchedDash && !matchedDash.remainder;
+
+        currentEntity = exactEntityMatch
+          ? {
+              categoria: forcedCat || matchedDash.entry.categoria,
+              entidadApiName: matchedDash.entry.apiName,
+              entidadNombre: matchedDash.entry.displayName,
+              entityObj: matchedDash.entry.raw,
+            }
+          : {
+              categoria: forcedCat || currentSection || "sistema",
+              entidadApiName: "",
+              entidadNombre: text.replace(/:+$/, "").trim(),
+              entityObj: null,
+            };
+        subStack.length = 0;
+        continue;
+      }
+
+      // Nivel 2+ (--, ---, ----): sub-encabezado o cambio perteneciente a currentEntity
+      if (depth >= 2 && currentEntity) {
+        const nextLine = rawLines[i + 1] || "";
+        const nextDepth = getDashDepth(nextLine).depth;
+        const isParentSubgroup = nextDepth > depth && !/(?:→|->|=>|>>>)/.test(text);
+
+        if (isParentSubgroup) {
+          subStack.length = depth - 2;
+          subStack[depth - 2] = text.replace(/:+$/, "").trim();
+          continue;
+        }
+
+        // Hoja de cambio dentro de currentEntity
+        const activePrefixes = subStack.slice(0, depth - 2).filter(Boolean);
+        const detailText = text;
+        let etiqueta = "";
+        let antes = "";
+        let despues = "";
+
+        const arrowMatch = detailText.match(/^(.*?)\s*(?:→|->|=>|>>>)\s*(.+)$/);
+        if (arrowMatch) {
+          const leftSide = arrowMatch[1].trim();
+          despues = arrowMatch[2].trim();
+          const lastColon = leftSide.lastIndexOf(":");
+          if (lastColon !== -1) {
+            etiqueta = leftSide.slice(0, lastColon).trim();
+            antes = leftSide.slice(lastColon + 1).trim();
+          } else {
+            const splitVal = leftSide.match(
+              /^(.*?)(\+?-?\d+(?:[.,/\-]\d+)*(?:\s*%|\s*(?:de\s+[\w\s]+|AP|AD|AD\/AP|HP|MR|AS|s|seg))?)$/i
+            );
+            if (splitVal && splitVal[1].trim()) {
+              etiqueta = splitVal[1].replace(/[:\-–—]+$/, "").trim();
+              antes = splitVal[2].trim();
+            } else {
+              etiqueta = "Valor";
+              antes = leftSide;
+            }
+          }
+        } else {
+          const colonInDetail = detailText.indexOf(":");
+          if (colonInDetail !== -1 && colonInDetail < 60) {
+            etiqueta = detailText.slice(0, colonInDetail).trim();
+            despues = detailText.slice(colonInDetail + 1).trim();
+          } else {
+            etiqueta = detailText;
+          }
+        }
+
+        const fullLabel =
+          activePrefixes.length > 0
+            ? `${activePrefixes.join(" — ")} — ${etiqueta || "Cambio"}`
+            : etiqueta || "Cambio de balance";
+
+        const subtipo = inferSubtype(currentEntity.categoria, fullLabel, detailText, currentEntity.entityObj);
+        const tipoCambio = inferChangeType(fullLabel, antes, despues);
+        const changeObj = {
+          subtipo,
+          etiqueta: fullLabel,
+          antes,
+          despues,
+          tipo_cambio: tipoCambio,
+        };
+
+        const groupKey = `${currentEntity.categoria}::${currentEntity.entidadApiName || normalizeText(currentEntity.entidadNombre)}`;
+        if (!cardsMap.has(groupKey)) {
+          cardsMap.set(groupKey, {
+            categoria: currentEntity.categoria,
+            entidad_api_name: currentEntity.entidadApiName,
+            entidad_nombre: currentEntity.entidadNombre,
+            tendencia: tipoCambio,
+            cambios: [changeObj],
+            comentario_jupeson: "",
+          });
+        } else {
+          const existing = cardsMap.get(groupKey);
+          existing.cambios.push(changeObj);
+          existing.tendencia = computeCardTrend(existing.cambios);
+        }
+        continue;
+      }
+    }
+
+    const hadBullet = /^[\u2022•·\-*]+\s*/.test(trimmed);
+    const cleanLine = trimmed.replace(/^[\u2022•·\-*]+\s*/, "").trim();
+    if (!cleanLine || cleanLine.length < 2) continue;
+
     const hasArrow = /(?:→|->|=>|>>>)/.test(cleanLine);
     const hasColon = cleanLine.includes(":");
-    if (!hasArrow && !hasColon && cleanLine.length > 130) {
-      const maybeSec = detectSectionCategory(cleanLine);
-      if (maybeSec && cleanLine.length < 40) currentSection = maybeSec;
+    const activePrefCat = forcedCat || currentSection;
+
+    // 1b. Títulos de sección sin "#" (ej. "Nuevos Aumentos", "Misiones Prismáticas", "Aumentos de campeón")
+    if (!hadBullet && !hasArrow) {
+      const plainSec = detectSectionCategory(cleanLine);
+      if (plainSec) {
+        if (!forcedCat) currentSection = plainSec;
+        currentEntity = null;
+        currentSubPrefix = "";
+        continue;
+      }
+    }
+
+    // 2. Detectar coincidencia exacta de encabezado de entidad en una línea sola (formato copiado de web de Riot)
+    const matched = matchEntityAtStart(cleanLine, catalog, activePrefCat);
+    if (!hadBullet && !hasArrow && matched && !matched.remainder) {
+      // Si es exactamente el mismo nombre que la entidad actual (ej. "Clonación" repetido), solo omitir
+      const nextCat = forcedCat || matched.entry.categoria;
+      currentEntity = {
+        categoria: nextCat,
+        entidadApiName: matched.entry.apiName,
+        entidadNombre: matched.entry.displayName,
+        entityObj: matched.entry.raw,
+      };
+      currentSubPrefix = "";
       continue;
     }
 
-    // 1. Buscar coincidencia con entidad del catálogo
-    const matched = matchEntityAtStart(cleanLine, catalog, currentSection);
+    // 3. Sub-encabezado dentro de la entidad actual (ej. "Lado B:", "Obtención de oro", "Oro por asesinato:", "Plata")
+    if (!hadBullet && !hasArrow && currentEntity && isSubHeaderLine(cleanLine)) {
+      currentSubPrefix = cleanLine.replace(/:+$/, "").trim();
+      continue;
+    }
 
-    let categoria = currentSection || "sistema";
+    // 4. Detectar encabezado de entidad nueva que aún no esté en el catálogo (ej. nuevos aumentos de 19.2 como "Hacha Crescendo", "1000 Cortes")
+    if (!hadBullet && !hasArrow && !hasColon && !looksLikeSentence(cleanLine)) {
+      const nextRaw = rawLines[i + 1] || "";
+      const nextClean = nextRaw.replace(/^[\u2022•·\-*]+\s*/, "").trim();
+      const nextLooksLikeDetail =
+        /(?:→|->|=>|>>>)/.test(nextClean) ||
+        nextClean.includes(":") ||
+        looksLikeSentence(nextClean) ||
+        isSubHeaderLine(nextClean) ||
+        normalizeText(nextClean) === normalizeText(cleanLine);
+
+      if (nextLooksLikeDetail && cleanLine.length <= 52) {
+        // Evitar duplicar si la entidad actual ya se llama igual
+        if (!currentEntity || normalizeText(currentEntity.entidadNombre) !== normalizeText(cleanLine)) {
+          currentEntity = {
+            categoria: forcedCat || currentSection || "sistema",
+            entidadApiName: "",
+            entidadNombre: cleanLine,
+            entityObj: null,
+          };
+          currentSubPrefix = "";
+        }
+        continue;
+      }
+    }
+
+    // 5. Resolver a qué entidad pertenece esta línea de cambio
+    let categoria = forcedCat || currentSection || "sistema";
     let entidadApiName = "";
     let entidadNombre = "";
     let entityObj = null;
     let detailText = cleanLine;
 
-    if (matched) {
-      categoria = matched.entry.categoria;
-      entidadApiName = matched.entry.apiName;
-      entidadNombre = matched.entry.displayName;
-      entityObj = matched.entry.raw;
-      detailText = matched.remainder || cleanLine;
+    if (matched && (hadBullet || !currentEntity || matched.remainder)) {
+      // Caso viñeta en una línea ("• Ahri Daño: 28 → 27") o entidad seguida de cambio en la misma línea
+      // Evitar falsos positivos cuando una línea de descripción empieza con una palabra que coincide con un rasgo/ítem (ej. "Oro otorgado: 7 → 11" o "Vida: 250 → 300")
+      const isLikelyStatOfCurrent =
+        currentEntity &&
+        !hadBullet &&
+        (STAT_KEYWORDS_REGEX.test(cleanLine.split(":")[0] || "") ||
+          ABILITY_KEYWORDS_REGEX.test(cleanLine.split(":")[0] || "") ||
+          looksLikeSentence(cleanLine));
+
+      if (isLikelyStatOfCurrent) {
+        categoria = currentEntity.categoria;
+        entidadApiName = currentEntity.entidadApiName;
+        entidadNombre = currentEntity.entidadNombre;
+        entityObj = currentEntity.entityObj;
+        detailText = cleanLine;
+      } else {
+        categoria = forcedCat || matched.entry.categoria;
+        entidadApiName = matched.entry.apiName;
+        entidadNombre = matched.entry.displayName;
+        entityObj = matched.entry.raw;
+        detailText = matched.remainder || cleanLine;
+      }
+    } else if (currentEntity) {
+      // Pertenece al bloque de la entidad activa (formato web Riot)
+      categoria = currentEntity.categoria;
+      entidadApiName = currentEntity.entidadApiName;
+      entidadNombre = currentEntity.entidadNombre;
+      entityObj = currentEntity.entityObj;
+      detailText = cleanLine;
     } else if (hasColon) {
-      // Fallback: tomar el texto antes del primer ":" como nombre de entidad
+      // Fallback sin entidad activa: texto antes del primer ":" como nombre
       const firstColon = cleanLine.indexOf(":");
       const candidateName = cleanLine.slice(0, firstColon).trim();
       if (candidateName.length >= 2 && candidateName.length <= 45) {
@@ -372,14 +615,16 @@ export const parsePatchNotesText = (
         detailText = cleanLine.slice(firstColon + 1).trim();
       } else {
         entidadNombre = "Cambios Generales";
-        categoria = "sistema";
+        categoria = forcedCat || "sistema";
       }
     } else {
+      // Ignorar párrafos narrativos largos sin entidad activa ni flecha
+      if (!hasArrow && cleanLine.length > 130) continue;
       entidadNombre = "Cambios Generales";
-      categoria = "sistema";
+      categoria = forcedCat || "sistema";
     }
 
-    // 2. Separar etiqueta y valores antes → después
+    // 6. Separar etiqueta y valores antes → después
     let etiqueta = "";
     let antes = "";
     let despues = "";
@@ -394,8 +639,9 @@ export const parsePatchNotesText = (
         etiqueta = leftSide.slice(0, lastColon).trim();
         antes = leftSide.slice(lastColon + 1).trim();
       } else {
-        // Intentar separar etiqueta textual de valor numérico al final de leftSide
-        const splitVal = leftSide.match(/^(.*?)(\d+(?:[.,/]\d+)*(?:\s*%|\s*(?:AP|AD|AD\/AP|HP|MR|AS|s|seg))?)$/i);
+        const splitVal = leftSide.match(
+          /^(.*?)(\+?-?\d+(?:[.,/\-]\d+)*(?:\s*%|\s*(?:de\s+[\w\s]+|AP|AD|AD\/AP|HP|MR|AS|s|seg))?)$/i
+        );
         if (splitVal && splitVal[1].trim()) {
           etiqueta = splitVal[1].replace(/[:\-–—]+$/, "").trim();
           antes = splitVal[2].trim();
@@ -414,6 +660,10 @@ export const parsePatchNotesText = (
       }
     }
 
+    if (currentSubPrefix && currentEntity && entidadNombre === currentEntity.entidadNombre) {
+      etiqueta = `${currentSubPrefix} — ${etiqueta || "Cambio"}`;
+    }
+
     const subtipo = inferSubtype(categoria, etiqueta, detailText, entityObj);
     const tipoCambio = inferChangeType(etiqueta, antes, despues);
 
@@ -425,7 +675,7 @@ export const parsePatchNotesText = (
       tipo_cambio: tipoCambio,
     };
 
-    // 3. Agrupar dentro de la misma card por entidad
+    // 7. Agrupar dentro de la misma card por entidad
     const groupKey = `${categoria}::${entidadApiName || normalizeText(entidadNombre)}`;
     if (!cardsMap.has(groupKey)) {
       cardsMap.set(groupKey, {
