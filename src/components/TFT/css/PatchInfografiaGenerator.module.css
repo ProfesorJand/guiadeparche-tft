@@ -342,59 +342,117 @@
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
-  gap: 18px;
-  padding: 14px 0;
+  gap: 12px;
+  padding: 10px 0;
   overflow: hidden;
 }
 
 .infoCard {
   display: flex;
   flex-direction: row;
-  align-items: center;
-  gap: 16px;
+  align-items: stretch;
   width: 100%;
   background: rgba(17, 24, 48, 0.9);
   border: 1.5px solid rgba(148, 163, 184, 0.22);
-  border-left-width: 6px;
   border-radius: 14px;
-  padding: 13px 16px;
+  padding: 0;
+  overflow: hidden;
   box-sizing: border-box;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
 }
 
 .infoCard_buff {
-  border-left-color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.35);
 }
 
 .infoCard_nerf {
-  border-left-color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.35);
 }
 
 .infoCard_ajuste {
-  border-left-color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.35);
 }
 
 .infoCard_nuevo {
-  border-left-color: #38b6ff;
+  border-color: rgba(56, 182, 255, 0.38);
 }
 
 .infoCard_eliminado {
-  border-left-color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+/* Franja lateral izquierda con el tipo de entidad en vertical */
+.infoCategoryStrip {
+  width: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0;
+  box-sizing: border-box;
+  user-select: none;
+}
+
+.infoCategoryStripText {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.strip_buff {
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+  color: #052e16;
+}
+
+.strip_nerf {
+  background: linear-gradient(180deg, #ef4444, #dc2626);
+  color: #ffffff;
+}
+
+.strip_ajuste {
+  background: linear-gradient(180deg, #f59e0b, #d97706);
+  color: #1c1917;
+}
+
+.strip_nuevo {
+  background: linear-gradient(180deg, #38b6ff, #0284c7);
+  color: #082f49;
+}
+
+.strip_eliminado {
+  background: linear-gradient(180deg, #94a3b8, #64748b);
+  color: #0f172a;
+}
+
+.infoCardInner {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  box-sizing: border-box;
 }
 
 .infoEntityLeft {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  width: 148px;
+  gap: 5px;
+  width: 142px;
   flex-shrink: 0;
   min-width: 0;
 }
 
 .infoAvatarWrap {
-  width: 80px;
-  height: 80px;
+  width: 72px;
+  height: 72px;
   border-radius: 11px;
   border: 2.5px solid #38b6ff;
   overflow: hidden;
@@ -423,8 +481,8 @@
 }
 
 .infoFallbackAvatar {
-  width: 80px;
-  height: 80px;
+  width: 72px;
+  height: 72px;
   border-radius: 11px;
   background: rgba(56, 182, 255, 0.16);
   border: 2px solid rgba(56, 182, 255, 0.45);
@@ -523,7 +581,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
 }
 
 .infoChangeLine {
@@ -532,7 +590,7 @@
   gap: 8px;
   background: rgba(9, 13, 28, 0.72);
   border-radius: 9px;
-  padding: 7px 12px;
+  padding: 6px 11px;
 }
 
 .infoChangeArrowIcon {
@@ -636,15 +694,21 @@
 
 /* Modo compacto (reduce solo paddings, mantiene texto 20px legible) */
 .densityCompact {
-  gap: 10px;
+  gap: 9px;
 }
 
-.densityCompact .infoCard {
-  padding: 10px 14px;
+.densityCompact .infoCardInner {
+  padding: 8px 12px;
+}
+
+.densityCompact .infoAvatarWrap,
+.densityCompact .infoFallbackAvatar {
+  width: 64px;
+  height: 64px;
 }
 
 .densityCompact .infoChangesList {
-  gap: 12px;
+  gap: 8px;
 }
 
 .densityCompact .infoChangeLine {

@@ -260,6 +260,315 @@
   }
 }
 
+/* ==================== SECCIÓN CUENTA DE RIOT GAMES (RSO) ==================== */
+.riotAlert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.riotAlertSuccess {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #dcfce7;
+}
+
+.riotAlertError {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #fecaca;
+}
+
+.riotHeroCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 28px 26px;
+  background: linear-gradient(155deg, rgba(16, 20, 56, 0.96) 0%, rgba(11, 15, 38, 0.98) 65%, rgba(35, 14, 30, 0.92) 100%);
+  border: 1px solid rgba(209, 54, 57, 0.35);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+.riotHeroGlow {
+  position: absolute;
+  top: -90px;
+  right: -90px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(209, 54, 57, 0.24) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.riotLoadingBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 0;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.riotUnlinkedWrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.riotBrandPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(209, 54, 57, 0.16);
+  border: 1px solid rgba(209, 54, 57, 0.5);
+  color: #fca5a5;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.riotDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+}
+
+.riotHeroTitle {
+  margin: 4px 0 0;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.riotHeroDesc {
+  margin: 0;
+  max-width: 540px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.riotPerksGrid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 10px 0 6px;
+}
+
+.riotPerkItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.riotPerkIcon {
+  font-size: 1.25rem;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.riotPerkItem strong {
+  display: block;
+  font-size: 0.86rem;
+  color: #f8fafc;
+  margin-bottom: 3px;
+}
+
+.riotPerkItem p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.38;
+  color: #94a3b8;
+}
+
+.riotPrimaryBtn {
+  margin-top: 6px;
+  padding: 13px 28px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #d13639 0%, #ef4444 100%);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(209, 54, 57, 0.42);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.riotPrimaryBtn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.riotLinkedWrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.riotSummonerRow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.riotAvatarWrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 14px;
+  border: 2.5px solid #38b6ff;
+  background: rgba(15, 23, 42, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 18px rgba(56, 182, 255, 0.35);
+}
+
+.riotAvatarImg {
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  object-fit: cover;
+  display: block;
+}
+
+.riotAvatarFallback {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #38b6ff;
+}
+
+.riotLevelPill {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #0f172a;
+  border: 1.5px solid #eab308;
+  color: #fde047;
+  font-size: 0.72rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.riotIdentityCol {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.riotVerifiedBadge {
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #4ade80;
+}
+
+.riotIdLine {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.riotGameName {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.riotTagLine {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.riotRegionBadge {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(56, 182, 255, 0.18);
+  border: 1px solid rgba(56, 182, 255, 0.5);
+  color: #7dd3fc;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.riotLinkedSub {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+}
+
+.riotLinkedActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.riotSwitchBtn {
+  padding: 10px 18px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 182, 255, 0.5);
+  background: rgba(56, 182, 255, 0.16);
+  color: #e0f2fe;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.riotSwitchBtn:hover {
+  background: rgba(56, 182, 255, 0.28);
+}
+
+.riotUnlinkBtn {
+  padding: 10px 16px;
+  border-radius: 9px;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.12);
+  color: #fecaca;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.riotUnlinkBtn:hover {
+  background: rgba(239, 68, 68, 0.24);
+}
+
 @media only screen and (max-width: 900px) {
   .profileContainer {
     flex-direction: column;
@@ -272,5 +581,26 @@
 
   .contentArea {
     padding: 14px;
+  }
+
+  .riotHeroCard {
+    padding: 20px 16px;
+  }
+
+  .riotPerksGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .riotSummonerRow {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .riotIdLine {
+    justify-content: center;
+  }
+
+  .riotLinkedActions {
+    justify-content: center;
   }
 }

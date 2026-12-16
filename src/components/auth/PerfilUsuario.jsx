@@ -81,6 +81,76 @@ const PerfilUsuario = () => {
   const [activePlanFeatures, setActivePlanFeatures] = useState([]);
   const [isClaimingSub, setIsClaimingSub] = useState(false);
 
+  // Estado de cuenta Riot Games (RSO)
+  const [riotAccount, setRiotAccount] = useState(null);
+  const [riotLoading, setRiotLoading] = useState(false);
+  const [riotUnlinking, setRiotUnlinking] = useState(false);
+  const [riotNotice, setRiotNotice] = useState({ type: '', text: '' });
+
+  const fetchRiotStatus = async (emailToCheck) => {
+    if (!emailToCheck) {
+      setRiotAccount(null);
+      return;
+    }
+    setRiotLoading(true);
+    try {
+      const res = await fetch(
+        `https://api.guiadeparche.com/riot/status.php?email=${encodeURIComponent(
+          emailToCheck
+        )}&_t=${Date.now()}`,
+        { cache: 'no-store' }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        setRiotAccount(data?.linked && data?.account ? data.account : null);
+      }
+    } catch {
+      // Silencioso si el endpoint aún no se subió
+    } finally {
+      setRiotLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user?.email) {
+      fetchRiotStatus(user.email);
+    }
+  }, [user?.email, activeTab]);
+
+  const handleConnectRiot = (forceSwitch = false) => {
+    if (!user?.email) return;
+    const origin = window.location.origin;
+    const switchParam = forceSwitch ? '&switch=1' : '';
+    const loginUrl = `https://api.guiadeparche.com/riot/login.php?email=${encodeURIComponent(
+      user.email
+    )}&return_to=${encodeURIComponent('/perfil?tab=riot')}&origin=${encodeURIComponent(
+      origin
+    )}${switchParam}`;
+    window.location.href = loginUrl;
+  };
+
+  const handleUnlinkRiot = async () => {
+    if (!user?.email) return;
+    if (!window.confirm('¿Seguro que deseas desvincular tu cuenta de Riot Games?')) return;
+    setRiotUnlinking(true);
+    try {
+      const res = await fetch('https://api.guiadeparche.com/riot/unlink.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: user.email }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        setRiotAccount(null);
+        setRiotNotice({ type: 'success', text: 'Cuenta de Riot Games desvinculada correctamente.' });
+      }
+    } catch {
+      setRiotNotice({ type: 'error', text: 'No se pudo desvincular la cuenta. Intenta de nuevo.' });
+    } finally {
+      setRiotUnlinking(false);
+    }
+  };
+
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('twitch_linked') === 'success') {
@@ -97,6 +167,32 @@ const PerfilUsuario = () => {
       
       // Limpiar URL para que no vuelva a salir el alert al recargar
       window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // Feedback al regresar desde Riot Sign On (RSO)
+    if (urlParams.get('riot_linked') === '1') {
+      $activeTab.set('riot');
+      setRiotNotice({
+        type: 'success',
+        text: '¡Cuenta de Riot Games vinculada con éxito! Tu Riot ID y región ya aparecerán en los rankings.',
+      });
+      if (user?.email) fetchRiotStatus(user.email);
+      window.history.replaceState({}, document.title, '/perfil?tab=riot');
+    } else if (urlParams.get('riot_error')) {
+      $activeTab.set('riot');
+      const errCode = urlParams.get('riot_error');
+      const errMap = {
+        cancelled: 'Cancelaste el inicio de sesión con Riot Games.',
+        already_linked: 'Esta cuenta de Riot Games ya está vinculada a otro usuario de Guiadeparche.',
+        token_failed: 'Error validando el token con Riot Games. Verifica el Client Secret en el servidor.',
+        account_failed: 'No se pudo obtener tu Riot ID desde Riot Games.',
+        invalid_state: 'La sesión de vinculación expiró. Vuelve a intentarlo.',
+      };
+      setRiotNotice({
+        type: 'error',
+        text: errMap[errCode] || 'No se pudo vincular tu cuenta de Riot Games. Intenta nuevamente.',
+      });
+      window.history.replaceState({}, document.title, '/perfil?tab=riot');
     }
   }, []);
 
@@ -591,25 +687,145 @@ const PerfilUsuario = () => {
     );
   };
 
-  const renderRiotAccount = () => (
-    <div className={styles.tabContent}>
-      <div className={styles.contentHeader}>
-        <h2>Conexión con Riot Games</h2>
-        <p>Sincroniza tus estadísticas de juego, ELO y perfil de invocador.</p>
-      </div>
-      <div className={styles.riotConnect}>
-        {/* Ejemplo de cuando NO está conectada */}
-        <svg className={styles.riotLogo} viewBox="0 0 24 24" fill="#d13639"><path d="M12.44 5c.44.17.65.65.48 1.09l-1.4 3.65h3.65c.44 0 .8.36.8.8 0 .44-.36.8-.8.8H11.5l3.22 8.35c.17.44-.04.92-.48 1.09-.44.17-.92-.04-1.09-.48L10 12.43 6.78 20.3c-.17.44-.65.65-1.09.48-.44-.17-.65-.65-.48-1.09L8.5 11.34H4.85c-.44 0-.8-.36-.8-.8 0-.44.36-.8.8-.8h3.65l-3.22-8.35c-.17-.44.04-.92.48-1.09.44-.17.92.04 1.09.48L10 7.57l3.22-7.87c.17-.44.65-.65 1.09-.48z" /></svg>
-        <h3>Vincula tu cuenta para ver tu ELO</h3>
-        <p>Al conectar tu cuenta de Riot Games, podremos mostrar tu rango actual, campeones más jugados y estadísticas en tiempo real.</p>
-        <button className={styles.connectBtn}>CONECTAR CON RIOT GAMES</button>
+  const renderRiotAccount = () => {
+    const iconUrl =
+      riotAccount?.profile_icon_id != null
+        ? `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${riotAccount.profile_icon_id}.jpg`
+        : null;
 
-        <div className={styles.infoCard} style={{ marginTop: '40px', width: '100%', opacity: 0.6 }}>
-          <p style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Próximamente: Visualización de perfil Pro (Nivel, Emblemas, Historial).</p>
+    return (
+      <div className={styles.tabContent}>
+        <div className={styles.contentHeader}>
+          <h2>Conexión con Riot Games</h2>
+          <p>
+            Vincula tu cuenta oficial mediante Riot Sign On (RSO) para mostrar tu Riot ID y región verificados en los rankings de TFT.
+          </p>
+        </div>
+
+        {riotNotice.text && (
+          <div
+            className={`${styles.riotAlert} ${
+              riotNotice.type === 'error' ? styles.riotAlertError : styles.riotAlertSuccess
+            }`}
+          >
+            <span>{riotNotice.type === 'error' ? '⚠️' : '✅'}</span>
+            <span>{riotNotice.text}</span>
+          </div>
+        )}
+
+        <div className={styles.riotHeroCard}>
+          <div className={styles.riotHeroGlow} aria-hidden="true" />
+
+          {riotLoading ? (
+            <div className={styles.riotLoadingBox}>
+              <div className={styles.loadingSpinner} />
+              <span>Consultando tu cuenta de Riot Games...</span>
+            </div>
+          ) : riotAccount ? (
+            <div className={styles.riotLinkedWrap}>
+              <div className={styles.riotSummonerRow}>
+                <div className={styles.riotAvatarWrap}>
+                  {iconUrl ? (
+                    <img
+                      src={iconUrl}
+                      alt={riotAccount.riot_id}
+                      className={styles.riotAvatarImg}
+                    />
+                  ) : (
+                    <span className={styles.riotAvatarFallback}>
+                      {(riotAccount.game_name || 'R').charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  {riotAccount.summoner_level && (
+                    <span className={styles.riotLevelPill}>{riotAccount.summoner_level}</span>
+                  )}
+                </div>
+
+                <div className={styles.riotIdentityCol}>
+                  <span className={styles.riotVerifiedBadge}>● CUENTA VERIFICADA POR RIOT</span>
+                  <div className={styles.riotIdLine}>
+                    <strong className={styles.riotGameName}>{riotAccount.game_name}</strong>
+                    {riotAccount.tag_line && (
+                      <span className={styles.riotTagLine}>#{riotAccount.tag_line}</span>
+                    )}
+                    {riotAccount.region && (
+                      <span className={styles.riotRegionBadge}>{riotAccount.region}</span>
+                    )}
+                  </div>
+                  <p className={styles.riotLinkedSub}>
+                    Tu invocador y región ya aparecen automáticamente en el ranking y tarjetas de TFT Skills Test.
+                  </p>
+                </div>
+              </div>
+
+              <div className={styles.riotLinkedActions}>
+                <button
+                  type="button"
+                  onClick={() => handleConnectRiot(true)}
+                  className={styles.riotSwitchBtn}
+                  title="Inicia sesión en Riot con otra cuenta para reemplazar la actual"
+                >
+                  🔄 Cambiar cuenta de Riot
+                </button>
+                <button
+                  type="button"
+                  onClick={handleUnlinkRiot}
+                  disabled={riotUnlinking}
+                  className={styles.riotUnlinkBtn}
+                >
+                  {riotUnlinking ? 'Desvinculando...' : 'Desvincular cuenta'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className={styles.riotUnlinkedWrap}>
+              <div className={styles.riotBrandPill}>
+                <span className={styles.riotDot} />
+                RIOT SIGN ON (OFICIAL)
+              </div>
+
+              <h3 className={styles.riotHeroTitle}>Conecta tu cuenta de Riot Games</h3>
+              <p className={styles.riotHeroDesc}>
+                Autoriza tu cuenta de forma segura directamente en Riot Games sin compartir tu contraseña con terceros.
+              </p>
+
+              <div className={styles.riotPerksGrid}>
+                <div className={styles.riotPerkItem}>
+                  <span className={styles.riotPerkIcon}>🏆</span>
+                  <div>
+                    <strong>Ranking con tu Riot ID</strong>
+                    <p>Muestra tu Nombre#TAG y región en TFT Skills Test.</p>
+                  </div>
+                </div>
+                <div className={styles.riotPerkItem}>
+                  <span className={styles.riotPerkIcon}>🌎</span>
+                  <div>
+                    <strong>Región automática</strong>
+                    <p>Detecta tu servidor (LAS, LAN, NA, EUW, BR) al instante.</p>
+                  </div>
+                </div>
+                <div className={styles.riotPerkItem}>
+                  <span className={styles.riotPerkIcon}>🔒</span>
+                  <div>
+                    <strong>100% Verificado</strong>
+                    <p>Conexión oficial OAuth 2.0 aprobada por Riot Games.</p>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className={styles.riotPrimaryBtn}
+                onClick={() => handleConnectRiot(false)}
+              >
+                CONECTAR CON RIOT GAMES
+              </button>
+            </div>
+          )}
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className={styles.profileContainer}>

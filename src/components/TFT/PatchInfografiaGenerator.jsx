@@ -34,7 +34,7 @@ const COST_COLORS = {
 const CATEGORY_LABELS = {
   campeon: "Campeón",
   rasgo: "Rasgo",
-  item: "Ítem",
+  item: "Objeto",
   aumento: "Aumento",
   sistema: "Sistema",
 };
@@ -135,26 +135,32 @@ const resolveVisuals = (card, setNum, catalogs) => {
 };
 
 /**
- * Estima la altura en píxeles de una card lineal (ancho completo, texto 20px)
- * dentro del lienzo 1080×1080, considerando si cada cambio ocupa 1 o 2 líneas.
+ * Estima la altura real en píxeles de una card lineal dentro del lienzo 1080×1080,
+ * contemplando la columna izquierda (avatar 72px + nombre, sin subtítulo extra porque
+ * la categoría va en vertical en la franja de color) y la columna derecha de cambios.
  */
 const estimateLinearCardHeightPx = (card, density = "balanced") => {
   const cambios = Array.isArray(card.cambios) ? card.cambios : [];
   const isCompact = density === "compact";
-  const cardPaddingY = isCompact ? 22 : 28;
-  const minCardHeight = isCompact ? 102 : 112;
-  const changeGap = isCompact ? 12 : 18;
+  const cardPaddingY = isCompact ? 18 : 22; // padding vertical + bordes
+  const avatarH = isCompact ? 64 : 72;
+  const nameLen = (card?.entidad_nombre || "").trim().length;
+  const nameLines = Math.max(1, Math.ceil(nameLen / 13));
+  const leftColHeight = avatarH + 5 + nameLines * 22;
+  // Mínimo para que el texto vertical de la categoría (ej. "CAMPEÓN" / "AUMENTO") respire bien
+  const minCardHeight = Math.max(isCompact ? 92 : 100, cardPaddingY + leftColHeight);
+  const changeGap = isCompact ? 8 : 10;
 
-  // En ~730px de columna central a 23px caben ~44-48 caracteres por línea
-  const charsPerLine = isCompact ? 48 : 44;
-  const singleLineH = isCompact ? 46 : 50;
-  const extraLineH = isCompact ? 28 : 30;
+  // En ~710px de columna central a 22-23px caben ~41-45 caracteres por línea
+  const charsPerLine = isCompact ? 45 : 41;
+  const singleLineH = isCompact ? 42 : 46;
+  const extraLineH = isCompact ? 26 : 28;
 
   let changesHeight = 0;
   cambios.forEach((ch, idx) => {
     const labelLen = (ch?.etiqueta || "").length;
-    const valLen = (ch?.antes || "").length + (ch?.despues || "").length + (ch?.antes && ch?.despues ? 5 : 0);
-    const totalLen = labelLen + valLen + 3;
+    const valLen = (ch?.antes || "").length + (ch?.despues || "").length + (ch?.antes && ch?.despues ? 6 : 0);
+    const totalLen = labelLen + valLen + 4;
     const lines = Math.max(1, Math.ceil(totalLen / charsPerLine));
     changesHeight += singleLineH + (lines - 1) * extraLineH;
     if (idx > 0) changesHeight += changeGap;
@@ -166,8 +172,8 @@ const estimateLinearCardHeightPx = (card, density = "balanced") => {
 const paginateCardsIntoSlides = (cards, maxCardsPerSlide, density = "balanced") => {
   if (!Array.isArray(cards) || cards.length === 0) return [];
 
-  // Altura útil real del body en 1080×1080 con header en 1 línea (~68px) y footer (~140px)
-  const MAX_BODY_HEIGHT_PX = 790;
+  // Altura útil real del body en 1080×1080 (~824px libres entre header y footer, dejando margen de seguridad)
+  const MAX_BODY_HEIGHT_PX = 810;
   const CARD_GAP_PX = density === "compact" ? 10 : 12;
 
   const slides = [];
@@ -354,7 +360,7 @@ const PatchInfografiaGenerator = ({ patch }) => {
 
     return pages.map((pageCards) => ({
       cards: pageCards,
-      subtitle: activeTrendKey ? "" : isHotfix ? "" : "NOTAS DEL PARCHE",
+      subtitle: "",
       trendKey: activeTrendKey,
       tabTag: "",
     }));
@@ -560,7 +566,7 @@ const PatchInfografiaGenerator = ({ patch }) => {
             <header className={style.infoHeader}>
               <div className={style.headerInlineLeft}>
                 {isHotfix && <span className={style.eyebrowHotfix}>🔥 HOTFIX</span>}
-                <spam className={style.headerTitle}>
+                <span className={style.headerTitle}>
                   {headerTrendWord ? (
                     <>
                       <span className={style[`headerTrend_${currentSlide.trendKey}`]}>
@@ -569,12 +575,17 @@ const PatchInfografiaGenerator = ({ patch }) => {
                       DEL PARCHE{" "}
                       <span className={style.headerVersionHighlight}>{versionLabel}</span>
                     </>
-                  ) : (
+                  ) : isHotfix ? (
                     <>
                       PARCHE <span className={style.headerVersionHighlight}>{versionLabel}</span>
                     </>
+                  ) : (
+                    <>
+                      NOTAS DEL PARCHE{" "}
+                      <span className={style.headerVersionHighlight}>{versionLabel}</span>
+                    </>
                   )}
-                </spam>
+                </span>
                 {subtitleToRender && (
                   <span className={style.headerSubtitleInline}>{subtitleToRender}</span>
                 )}
@@ -606,88 +617,86 @@ const PatchInfografiaGenerator = ({ patch }) => {
                     ? COST_COLORS[visuals.cost] || "#38b6ff"
                     : "rgba(56, 182, 255, 0.55)";
 
+                const trendKey = card.tendencia || "ajuste";
+                const categoryText = CATEGORY_LABELS[card.categoria] || card.categoria || "Sistema";
+
                 return (
                   <article
                     key={idx}
-                    className={`${style.infoCard} ${style[`infoCard_${card.tendencia || "ajuste"}`]}`}
+                    className={`${style.infoCard} ${style[`infoCard_${trendKey}`]}`}
                   >
-                    {/* Columna Izquierda: Imagen + Nombre */}
-                    <div className={style.infoEntityLeft}>
-                      {visuals.imgSrc ? (
-                        <div
-                          className={`${style.infoAvatarWrap} ${visuals.isTraitIcon ? style.infoTraitWrap : ""}`}
-                          style={{ borderColor }}
-                        >
-                          <img
-                            src={visuals.imgSrc}
-                            alt={card.entidad_nombre}
-                            className={`${style.infoAvatar} ${visuals.isTraitIcon ? style.infoTraitImg : ""}`}
-                            crossOrigin="anonymous"
-                          />
-                        </div>
-                      ) : (
-                        <div className={style.infoFallbackAvatar}>
-                          {card.entidad_nombre?.slice(0, 2).toUpperCase()}
-                        </div>
-                      )}
+                    {/* Franja vertical de color (buff/nerf/ajuste) con el tipo de entidad */}
+                    <div className={`${style.infoCategoryStrip} ${style[`strip_${trendKey}`]}`}>
+                      <span className={style.infoCategoryStripText}>{categoryText}</span>
+                    </div>
 
-                      <div className={style.infoEntityTitles}>
-                        <span className={style.infoEntityName}>{card.entidad_nombre}</span>
-                        {card.categoria !== "campeon" && (
-                          <span className={style.infoEntitySub}>
-                            {CATEGORY_LABELS[card.categoria] || card.categoria}
-                          </span>
+                    <div className={style.infoCardInner}>
+                      {/* Columna Izquierda: Imagen + Nombre */}
+                      <div className={style.infoEntityLeft}>
+                        {visuals.imgSrc ? (
+                          <div
+                            className={`${style.infoAvatarWrap} ${visuals.isTraitIcon ? style.infoTraitWrap : ""}`}
+                            style={{ borderColor }}
+                          >
+                            <img
+                              src={visuals.imgSrc}
+                              alt={card.entidad_nombre}
+                              className={`${style.infoAvatar} ${visuals.isTraitIcon ? style.infoTraitImg : ""}`}
+                              crossOrigin="anonymous"
+                            />
+                          </div>
+                        ) : (
+                          <div className={style.infoFallbackAvatar}>
+                            {card.entidad_nombre?.slice(0, 2).toUpperCase()}
+                          </div>
                         )}
+
+                        <div className={style.infoEntityTitles}>
+                          <span className={style.infoEntityName}>{card.entidad_nombre}</span>
+                        </div>
+                      </div>
+
+                      {/* Columna Central: Cambios en texto ancho completo */}
+                      <div className={style.infoChangesList}>
+                        {cambios.map((ch, cIdx) => {
+                          const cTrend = TREND_META[ch.tipo_cambio] || TREND_META.ajuste;
+                          const hasValues = Boolean(ch.antes || ch.despues);
+
+                          return (
+                            <div key={cIdx} className={style.infoChangeLine}>
+                              <span
+                                className={`${style.infoChangeArrowIcon} ${style[`txt_${ch.tipo_cambio || "ajuste"}`]}`}
+                              >
+                                {cTrend.icon}
+                              </span>
+                              <div className={style.infoChangeContent}>
+                                <span className={style.infoChangeLabel}>
+                                  {ch.etiqueta}
+                                  {hasValues ? ":" : ""}
+                                </span>
+                                {hasValues && (
+                                  <span className={style.infoChangeValues}>
+                                    {ch.antes && (
+                                      <span className={style.infoValBefore}>{ch.antes}</span>
+                                    )}
+                                    {ch.antes && ch.despues && (
+                                      <span className={style.infoValArrow}>→</span>
+                                    )}
+                                    {ch.despues && (
+                                      <span
+                                        className={`${style.infoValAfter} ${style[`after_${ch.tipo_cambio || "ajuste"}`]}`}
+                                      >
+                                        {ch.despues}
+                                      </span>
+                                    )}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
-
-                    {/* Columna Central: Cambios en texto 20px ancho completo */}
-                    <div className={style.infoChangesList}>
-                      {cambios.map((ch, cIdx) => {
-                        const cTrend = TREND_META[ch.tipo_cambio] || TREND_META.ajuste;
-                        const hasValues = Boolean(ch.antes || ch.despues);
-
-                        return (
-                          <div key={cIdx} className={style.infoChangeLine}>
-                            <span
-                              className={`${style.infoChangeArrowIcon} ${style[`txt_${ch.tipo_cambio || "ajuste"}`]}`}
-                            >
-                              {cTrend.icon}
-                            </span>
-                            <div className={style.infoChangeContent}>
-                              <span className={style.infoChangeLabel}>
-                                {ch.etiqueta}
-                                {hasValues ? ":" : ""}
-                              </span>
-                              {hasValues && (
-                                <span className={style.infoChangeValues}>
-                                  {ch.antes && (
-                                    <span className={style.infoValBefore}>{ch.antes}</span>
-                                  )}
-                                  {ch.antes && ch.despues && (
-                                    <span className={style.infoValArrow}>→</span>
-                                  )}
-                                  {ch.despues && (
-                                    <span
-                                      className={`${style.infoValAfter} ${style[`after_${ch.tipo_cambio || "ajuste"}`]}`}
-                                    >
-                                      {ch.despues}
-                                    </span>
-                                  )}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Columna Derecha: Badge BUFF / NERF / AJUSTE */}
-                    {/* <span
-                      className={`${style.infoTrendPill} ${style[`pill_${card.tendencia || "ajuste"}`]}`}
-                    >
-                      {trend.icon} {trend.label}
-                    </span> */}
                   </article>
                 );
               })}

@@ -50,7 +50,7 @@ const Menu = ({ activeTab, setActiveTab, styles, admin, user }) => {
       name: "Cuenta de Riot",
       icon: "",
       tab: "riot",
-      available: can("perfil.riot", false),
+      available: can("perfil.riot", true),
       condition: true,
     },
     {
