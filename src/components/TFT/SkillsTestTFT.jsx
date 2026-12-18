@@ -2000,6 +2000,16 @@ const SkillsTestTFT = ({
         </div>
       </section>
 
+      {/* ==================== AVISO EDUCATIVO Y POLÍTICA LEGAL DE RIOT GAMES ==================== */}
+      <footer className={style.legalDisclaimerBar}>
+        <p className={style.legalDisclaimerMain}>
+          <strong>Herramienta de entrenamiento gratuito:</strong> TFT Skills Test está diseñado exclusivamente con el propósito de mejorar tus habilidades en Teamfight Tactics — practicar la rapidez de respuesta al comprar campeones en la tienda y familiarizarte con los campeones, sonidos y atajos de teclado. En ningún momento pretende ser parte del juego ni un juego independiente.
+        </p>
+        <p className={style.legalDisclaimerRiot}>
+          Guiadeparche.com TFT Skills Test fue creado bajo la política &ldquo;Legal Jibber Jabber&rdquo; de Riot Games utilizando recursos propiedad de Riot Games. Riot Games no respalda ni patrocina este proyecto, y no refleja los puntos de vista ni las opiniones de Riot Games ni de nadie involucrado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas las propiedades asociadas son marcas comerciales o marcas registradas de Riot Games, Inc.
+        </p>
+      </footer>
+
       {/* ==================== MODAL DE MISIÓN COMPLETADA / RÉCORD + COMPARTIR ==================== */}
       {activeShareData && (
         <div
@@ -2134,7 +2144,7 @@ const SkillsTestTFT = ({
               </div>
             </div>
 
-            {!user?.email && (
+            {!user?.email ? (
               <div className={style.guestRegisterBanner}>
                 <span>
                   🔒 Regístrate o inicia sesión para guardar este puntaje en el ranking y compartirlo.
@@ -2147,7 +2157,20 @@ const SkillsTestTFT = ({
                   🔐 Registrarme y guardar puntaje
                 </button>
               </div>
-            )}
+            ) : !riotAccount ? (
+              <div className={style.riotLinkModalBanner}>
+                <span>
+                  Vincula tu cuenta de Riot Games para mostrar tu nombre de invocador y región en el ranking y en tu tarjeta.
+                </span>
+                <button
+                  type="button"
+                  className={style.btnRiotLinkModal}
+                  onClick={handleConnectRiotFromSkills}
+                >
+                  Iniciar sesión con Riot Games
+                </button>
+              </div>
+            ) : null}
 
             {/* Botones de compartir en redes y nueva misión */}
             <div className={style.shareButtonsRow}>

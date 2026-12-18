@@ -1066,7 +1066,7 @@
 /* Gema oficial de rareza centrada en el borde superior (costes 2, 3, 4 y 5) */
 .shopCostGem {
   position: absolute;
-  top: -3px;
+  top: 2px;
   left: 50%;
   transform: translateX(-50%);
   height: 17px;
@@ -1675,6 +1675,69 @@
   filter: brightness(1.08);
 }
 
+.riotLinkModalBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(209, 54, 57, 0.14);
+  border: 1px solid rgba(209, 54, 57, 0.5);
+  color: #fecaca;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.btnRiotLinkModal {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #d13639, #a82024);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.82rem;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+}
+
+.btnRiotLinkModal:hover {
+  filter: brightness(1.1);
+}
+
+/* ==================== AVISO EDUCATIVO Y LEGAL RIOT GAMES ==================== */
+.legalDisclaimerBar {
+  width: 100%;
+  margin-top: 2px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(10, 15, 32, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.legalDisclaimerMain {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #cbd5e1;
+}
+
+.legalDisclaimerMain strong {
+  color: #f8fafc;
+}
+
+.legalDisclaimerRiot {
+  margin: 0;
+  font-size: 0.66rem;
+  line-height: 1.38;
+  color: #94a3b8;
+}
+
 .rankingModalCard {
   width: 100%;
   max-width: 720px;
@@ -1962,5 +2025,10 @@
 
   .shareButtonsRow {
     grid-template-columns: 1fr;
+  }
+
+  .legalDisclaimerBar {
+    padding: 8px 10px;
+    text-align: left;
   }
 }

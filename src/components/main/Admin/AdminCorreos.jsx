@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useStore } from '@nanostores/react';
+import { $user } from '@stores/auth';
 import style from './css/AdminCorreos.module.css';
 
 const AdminCorreos = () => {
+    const user = useStore($user);
     const [activeTab, setActiveTab] = useState("envios");
     const [loading, setLoading] = useState(false);
     const [logs, setLogs] = useState("");
@@ -263,10 +266,14 @@ const AdminCorreos = () => {
         try {
             const res = await fetch('https://api.guiadeparche.com/tft/correos/prueba_correo_html.php', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Admin-Email': user?.email || '',
+                },
                 body: JSON.stringify({ 
                     ...testUser, 
-                    template: selectedTemplate || "correo_lanzamiento_MP_argentina.html",
+                    admin_email: user?.email || '',
+                    template: selectedTemplate,
                     asunto: asunto
                 })
             });
@@ -309,8 +316,12 @@ Reenviar: ${reenviar ? 'Sí' : 'No'}
         try {
             const res = await fetch('https://api.guiadeparche.com/tft/correos/iniciar_campana.php', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Admin-Email': user?.email || '',
+                },
                 body: JSON.stringify({
+                    admin_email: user?.email || '',
                     template: selectedTemplate,
                     incluir_mp: incluirMp,
                     asunto: asunto,
