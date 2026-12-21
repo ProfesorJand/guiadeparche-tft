@@ -220,37 +220,67 @@ export const urlDragon = () => {
 }
 
 
+// Helper con timeout corto para detectar rápido bloqueos de ISP/WAF hacia api.guiadeparche.com
+const fetchJsonWithTimeout = async (url, timeoutMs = 5500) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} al consultar ${url}`);
+    }
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+// Respaldo estático alojado en el mismo dominio (guiadeparche.com/tft/data/setXX_es_MX.json)
+// para que usuarios cuyos ISPs (ej. Telecentro) bloqueen api.guiadeparche.com sigan viendo todo
+const fetchLocalSetFallback = async (targetSet) => {
+  if (typeof window === "undefined") return null;
+  const fallbackUrl = `/tft/data/set${targetSet}_es_MX.json`;
+  const res = await fetch(fallbackUrl);
+  if (!res.ok) return null;
+  const raw = await res.json();
+  return raw?.data ? raw : { data: raw };
+};
+
 // version: latest / pbe ---- idioma: en / es --- pais: mx /es /gb /us
 export const loadDataTFTFromAPI = ({ version = versionTFT.get(), idioma = "es", pais = "ar" } = {}) => {
   return new Promise((resolve) => {
     task(async () => {
-      try {
-        // Determinamos el número de set según si la versión es "pbe", "latest" o un número directo
-        let targetSet = setNumberLatest;
-        if (version === "pbe") {
-          targetSet = setNumberPBE;
-        } else if (version === "latest") {
-          targetSet = setNumberLatest;
-        } else if (!isNaN(version)) {
-          targetSet = String(version);
-        }
+      // Determinamos el número de set según si la versión es "pbe", "latest" o un número directo
+      let targetSet = setNumberLatest;
+      if (version === "pbe") {
+        targetSet = setNumberPBE;
+      } else if (version === "latest") {
+        targetSet = setNumberLatest;
+      } else if (!isNaN(version)) {
+        targetSet = String(version);
+      }
 
-        // Usamos el endpoint PHP propio enviando el set correspondiente en la URL
+      try {
+        // Usamos el endpoint PHP propio con timeout para no colgar la UI si un ISP bloquea la API
         const urlAPI = `https://api.guiadeparche.com/tft/getDataTFT.php?set=${targetSet}`;
-        const response = await fetch(urlAPI);
-        const data = await response.json();
+        const data = await fetchJsonWithTimeout(urlAPI, 5500);
         
         // Evitar race condition: solo actualizar si la versión no ha cambiado mientras hacíamos el fetch
         if (version === versionTFT.get()) {
-          updateDataTFT(data, targetSet);
+          await updateDataTFT(data, targetSet);
         }
         await loadConstantes();
       } catch (e) {
-        console.warn("Fetch del backend PHP fallido. Intentando fallback local...", e);
+        console.warn(`Fetch del backend PHP fallido para Set ${targetSet}. Usando respaldo del mismo dominio...`, e);
         try {
-          const { default: cdragonData } = await import("../data/cdragonData.json");
-          updateDataTFT(cdragonData);
-          await loadConstantes();
+          const localFallback = await fetchLocalSetFallback(targetSet);
+          if (localFallback && version === versionTFT.get()) {
+            await updateDataTFT(localFallback, targetSet);
+          } else {
+            const { default: cdragonData } = await import("../data/cdragonData.json");
+            await updateDataTFT(cdragonData, targetSet);
+          }
+          await loadConstantes().catch(() => {});
         } catch (fallbackError) {
           console.error("El fallback local también falló:", fallbackError);
         }
@@ -486,12 +516,18 @@ export const ensureSetDataLoaded = async (setNumber) => {
   pendingSetLoads[targetSet] = (async () => {
     try {
       const urlAPI = `https://api.guiadeparche.com/tft/getDataTFT.php?set=${targetSet}`;
-      const response = await fetch(urlAPI);
-      if (!response.ok) return;
-      const data = await response.json();
+      const data = await fetchJsonWithTimeout(urlAPI, 5500);
       await updateDataTFT(data, targetSet);
     } catch (err) {
-      console.warn(`No se pudo cargar data adicional para Set ${targetSet}:`, err);
+      console.warn(`No se pudo cargar data adicional desde API para Set ${targetSet}, intentando respaldo local...`, err);
+      try {
+        const localFallback = await fetchLocalSetFallback(targetSet);
+        if (localFallback) {
+          await updateDataTFT(localFallback, targetSet);
+        }
+      } catch (fallbackErr) {
+        console.warn(`Respaldo local tampoco disponible para Set ${targetSet}:`, fallbackErr);
+      }
     } finally {
       delete pendingSetLoads[targetSet];
     }

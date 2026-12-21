@@ -28,7 +28,7 @@ const CampeonImgInTierList = ({comp, id, aumento, emblema, apiNameCampeon, apiNa
     const foundItem = safeItemsData.find(item => item.apiName === apiNameItem) || ssrAssets?.items?.[apiNameItem];
     return foundItem ? { icon: foundItem.icon, name: foundItem.name } : null;
   });
-  const aumentoIcon = aumento ? safeAugmentsData?.find(c => c.apiName === aumento)?.icon : null;
+  const aumentoIcon = aumento ? (safeAugmentsData?.find(c => c.apiName === aumento)?.icon || ssrAssets?.augments?.[aumento]?.icon) : null;
   const emblemaIcon = emblema ? (safeItemsData?.find(c => c.apiName === emblema)?.icon || ssrAssets?.items?.[emblema]?.icon) : null;
   const handleClick = async (e) => {
     e.preventDefault();

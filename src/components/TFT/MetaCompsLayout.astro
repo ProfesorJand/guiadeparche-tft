@@ -172,6 +172,7 @@ const ssrSetEntries = await Promise.all(
 );
 const ssrChampMapBySet = {};
 const ssrItemMapBySet = {};
+const ssrAugmentMapBySet = {};
 ssrSetEntries.forEach(([id, data]) => {
   const champMap = new Map();
   (data?.champions || []).forEach((c) => {
@@ -196,23 +197,39 @@ ssrSetEntries.forEach(([id, data]) => {
       tft_set: String(i.tft_set || id),
     });
   });
+  const augmentMap = new Map();
+  (data?.aumentos || []).forEach((a) => {
+    if (!a?.apiName) return;
+    augmentMap.set(a.apiName, {
+      apiName: a.apiName,
+      name: a.name,
+      icon: a.icon || "",
+      tft_set: String(a.tft_set || id),
+    });
+  });
   ssrChampMapBySet[id] = champMap;
   ssrItemMapBySet[id] = itemMap;
+  ssrAugmentMapBySet[id] = augmentMap;
 });
 
 const getSsrAssets = (comp) => {
   const setId = String(comp?.set_number || setNumberLatest);
   const champMap = ssrChampMapBySet[setId];
   const itemMap = ssrItemMapBySet[setId];
+  const augmentMap = ssrAugmentMapBySet[setId];
   const champions = {};
   const items = {};
-  if (!champMap || !itemMap) return { champions, items };
+  const augments = {};
+  if (!champMap || !itemMap) return { champions, items, augments };
 
   const addChamp = (api) => {
     if (api && !champions[api] && champMap.has(api)) champions[api] = champMap.get(api);
   };
   const addItem = (api) => {
     if (api && !items[api] && itemMap.has(api)) items[api] = itemMap.get(api);
+  };
+  const addAugment = (api) => {
+    if (api && !augments[api] && augmentMap?.has(api)) augments[api] = augmentMap.get(api);
   };
 
   (comp?.posicionamiento || []).forEach((pos) => {
@@ -224,8 +241,9 @@ const getSsrAssets = (comp) => {
   addChamp(comp?.campeonMeta?.apiNameCampeon);
   (comp?.campeonMeta?.apiNameItemsDelCampeon || []).forEach(addItem);
   addItem(comp?.campeonMeta?.emblema);
+  addAugment(comp?.campeonMeta?.aumento);
 
-  return { champions, items };
+  return { champions, items, augments };
 };
 
 const tableOfContentIndividual = [
@@ -370,6 +388,7 @@ const tableOfContentIndividual = [
           <article id={comp.urlSEO} class={`comp-card`}>
             <CardsCompos
               comp={comp}
+              ssrAssets={getSsrAssets(comp)}
               isActive={String(comp.urlSEO) === String(activeId)}
               client:load
               isIndividual={isIndividual}
@@ -428,6 +447,7 @@ const tableOfContentIndividual = [
                       )}
                       <CampeonImgInTierList
                         comp={comp}
+                        ssrAssets={getSsrAssets(comp)}
                         apiNameCampeon={comp?.campeonMeta?.apiNameCampeon}
                         apiNameItems={comp?.campeonMeta?.apiNameItemsDelCampeon}
                         estrellas={comp?.campeonMeta?.estrellas}
@@ -470,6 +490,7 @@ const tableOfContentIndividual = [
                   <div class="container-cards">
                     <CardsCompos
                     comp={comp}
+                    ssrAssets={getSsrAssets(comp)}
                     numeracion={index + 1}
                     isActive={String(comp.urlSEO) === String(activeId)}
                     client:load
@@ -495,6 +516,7 @@ const tableOfContentIndividual = [
                   <div class="container-cards">
                     <CardsCompos
                       comp={comp}
+                      ssrAssets={getSsrAssets(comp)}
                       numeracion={index + 1}
                       isActive={String(comp.urlSEO) === String(activeId)}
                       client:load
@@ -519,6 +541,7 @@ const tableOfContentIndividual = [
                     <div class="container-cards">
                     <CardsCompos
                       comp={comp}
+                      ssrAssets={getSsrAssets(comp)}
                       numeracion={index + 1}
                       isActive={String(comp.urlSEO) === String(activeId)}
                       client:load
@@ -543,6 +566,7 @@ const tableOfContentIndividual = [
                     <div class="container-cards">
                     <CardsCompos
                       comp={comp}
+                      ssrAssets={getSsrAssets(comp)}
                       numeracion={index + 1}
                       isActive={String(comp.urlSEO) === String(activeId)}
                       client:load

@@ -1,13 +1,13 @@
 {
-    "MetaTFTPatch": "16.8",
-    "MetaCompVersion": "14.8",
+    "MetaTFTPatch": "19.2B",
+    "MetaCompVersion": "19.2B",
     "Streamers": [
         {
             "name": "jupeson",
             "platform": "twitch"
         }
     ],
-    "MetaTFTPatchPBE": "16.8",
-    "MetaCompVersionPBE": "17.6",
+    "MetaTFTPatchPBE": "19.2B",
+    "MetaCompVersionPBE": "19.2B",
     "videoPrincipal": "https:\/\/www.youtube.com\/watch?v=lORjiJsFkvI"
 }
