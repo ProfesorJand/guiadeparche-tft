@@ -4,7 +4,7 @@ import styleForm from "./css/FormularioCrearCompoTFT.module.css";
 import { dataTFTAllAugments, dataTFTAllItems, dataTFTChampions, dataTFTTraits, versionTFT, swapVersionTFT, setNumberLatest, setNumberPBE, AllCraftableItems } from "@stores/dataTFT";
 import { $itemizacionPorSet, loadItemizacionBySet, syncItemizacionFromComp, getItemizacionAuthHeaders } from "@stores/tft/itemizacionCampeones";
 import { atom } from "nanostores";
-import { METATFT_CATEGORIES, METATFT_DEFAULTS, METATFT_RANK_OPTIONS, applyMetaTFTToBestBuild, fetchMetaTFTBuilds, findBuildPlaceChange, formatPlaceChange, getStoredMetaTFTSource, isMetaTFTExplorerUrl } from "@utils/metaTFTBuilds";
+import { METATFT_CATEGORIES, METATFT_DEFAULTS, METATFT_RANK_OPTIONS, applyMetaTFTToBestBuild, fetchMetaTFTBuilds, findBuildMetaStats, findBuildPlaceChange, formatPlaceChange, getStoredMetaTFTSource, isMetaTFTExplorerUrl } from "@utils/metaTFTBuilds";
 import { buildCraftableApiSet, deriveMejoresItemsFromBestBuild, filterDeletedCombosFromBestBuild, findChampionItemizacion, normalizeTriplet } from "@utils/tftItemClassifier";
 import { useStore } from "@nanostores/react";
 import ImgItem from "./ImgItem";
@@ -2097,7 +2097,7 @@ const BestBuildYMejoresItemsVisual = () => {
           type="button"
           onClick={importarDesdeMetaTFT}
           disabled={metaLoading}
-          title="Trae el Top 5 de normales y Top 3 por tipo especial (radiantes, artefactos y emblemas) de los campeones seleccionados abajo"
+          title="Trae builds que superen el % mínimo de frecuencia: Normales ≥1.5%, Artefactos ≥1.5%, Radiantes/Emblemas ≥0.5%"
           style={{ padding: '8px 14px', background: metaLoading ? '#444' : '#0e7490', color: '#fff', border: 'none', borderRadius: '4px', cursor: metaLoading ? 'wait' : 'pointer', fontWeight: 'bold' }}
         >
           {metaLoading ? 'Consultando MetaTFT…' : '⬇ Traer builds de MetaTFT'}
@@ -2151,8 +2151,18 @@ const BestBuildYMejoresItemsVisual = () => {
                     <strong className={localStyle.styleBox60}>Item BIS (Principal)</strong>
                     {(build.apiNameItemsBisDelCampeon || [["", "", ""]]).map((itemList, listIdx) => {
                       const hasAnyItem = Array.isArray(itemList) && itemList.some(Boolean);
-                      const foundPlaceChange = findBuildPlaceChange(build, itemList);
+                      const buildStats = findBuildMetaStats(build, itemList);
+                      const foundPlaceChange =
+                        buildStats && typeof buildStats.placeChange === "number" && !Number.isNaN(buildStats.placeChange)
+                          ? buildStats.placeChange
+                          : null;
                       const placeChangeVal = hasAnyItem ? (foundPlaceChange !== null ? foundPlaceChange : 0) : null;
+                      const freqLabel =
+                        buildStats?.frequencyPct != null
+                          ? `${buildStats.frequencyPct}%`
+                          : buildStats?.frequency != null
+                            ? `${buildStats.frequency}`
+                            : null;
                       return <div key={listIdx} className={localStyle.styleBox61}>
                         {[0, 1, 2].map(itemIndex => {
                     const apiNameItem = itemList[itemIndex];
@@ -2180,9 +2190,14 @@ const BestBuildYMejoresItemsVisual = () => {
                         {placeChangeVal !== null && (
                           <span
                             className={`${localStyle.placeChangeTag} ${placeChangeVal < 0 ? localStyle.placeChangePositive : localStyle.placeChangeNonPositive}`}
-                            title="Place Change (MetaTFT)"
+                            title={
+                              buildStats
+                                ? `Place Change: ${formatPlaceChange(placeChangeVal)} · Frecuencia: ${buildStats.frequencyPct != null ? `${buildStats.frequencyPct}%` : "-"} (${buildStats.frequency ?? 0} partidas) · Avg: ${buildStats.avgPlace ?? "-"}`
+                                : "Place Change - Frecuency"
+                            }
                           >
-                            {formatPlaceChange(placeChangeVal)}
+                            <span>{formatPlaceChange(placeChangeVal)}</span>
+                            {freqLabel && <span className={localStyle.freqSubTag}>{freqLabel}</span>}
                           </span>
                         )}
                       </div>;
@@ -2194,8 +2209,18 @@ const BestBuildYMejoresItemsVisual = () => {
                     <strong className={localStyle.styleBox60}>Special BIS (Situacional)</strong>
                     {(build.apiNameItemsSpecialBisDelCampeon || [["", "", ""]]).map((itemList, listIdx) => {
                       const hasAnyItem = Array.isArray(itemList) && itemList.some(Boolean);
-                      const foundPlaceChange = findBuildPlaceChange(build, itemList);
+                      const buildStats = findBuildMetaStats(build, itemList);
+                      const foundPlaceChange =
+                        buildStats && typeof buildStats.placeChange === "number" && !Number.isNaN(buildStats.placeChange)
+                          ? buildStats.placeChange
+                          : null;
                       const placeChangeVal = hasAnyItem ? (foundPlaceChange !== null ? foundPlaceChange : 0) : null;
+                      const freqLabel =
+                        buildStats?.frequencyPct != null
+                          ? `${buildStats.frequencyPct}%`
+                          : buildStats?.frequency != null
+                            ? `${buildStats.frequency}`
+                            : null;
                       return <div key={listIdx} className={localStyle.styleBox65}>
                         {[0, 1, 2].map(itemIndex => {
                     const apiNameItem = itemList[itemIndex];
@@ -2223,9 +2248,14 @@ const BestBuildYMejoresItemsVisual = () => {
                         {placeChangeVal !== null && (
                           <span
                             className={`${localStyle.placeChangeTag} ${placeChangeVal < 0 ? localStyle.placeChangePositive : localStyle.placeChangeNonPositive}`}
-                            title="Place Change (MetaTFT)"
+                            title={
+                              buildStats
+                                ? `Place Change: ${formatPlaceChange(placeChangeVal)} · Frecuencia: ${buildStats.frequencyPct != null ? `${buildStats.frequencyPct}%` : "-"} (${buildStats.frequency ?? 0} partidas) · Avg: ${buildStats.avgPlace ?? "-"}`
+                                : "Place Change - Frecuency"
+                            }
                           >
-                            {formatPlaceChange(placeChangeVal)}
+                            <span>{formatPlaceChange(placeChangeVal)}</span>
+                            {freqLabel && <span className={localStyle.freqSubTag}>{freqLabel}</span>}
                           </span>
                         )}
                       </div>;
