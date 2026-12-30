@@ -556,16 +556,29 @@
 }
 
 .placeChangeTag {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  padding: 3px 7px;
+  padding: 4px 7px;
   border-radius: 5px;
   margin-left: 6px;
-  min-width: 46px;
+  min-width: 50px;
   text-align: center;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.freqSubTag {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  line-height: 1;
 }
 
 .placeChangePositive {

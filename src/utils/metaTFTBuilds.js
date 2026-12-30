@@ -237,10 +237,10 @@ export const getStoredMetaTFTSource = (bestBuild = []) => {
 };
 
 /**
- * Busca el `placeChange` de MetaTFT correspondiente a una combinación de ítems
- * dentro de la fila `bestBuild` de un campeón.
+ * Busca el objeto de estadísticas de MetaTFT (`placeChange`, `frequency`, `frequencyPct`, etc.)
+ * correspondiente a una combinación de ítems dentro de la fila `bestBuild` de un campeón.
  */
-export const findBuildPlaceChange = (buildRow, itemTriplet = []) => {
+export const findBuildMetaStats = (buildRow, itemTriplet = []) => {
   const buildsByCat = buildRow?.metaTFT?.builds;
   if (!buildsByCat || !Array.isArray(itemTriplet)) return null;
   const targetKey = buildComboKey(itemTriplet);
@@ -250,9 +250,19 @@ export const findBuildPlaceChange = (buildRow, itemTriplet = []) => {
     const list = buildsByCat[key];
     if (!Array.isArray(list)) continue;
     const found = list.find((b) => buildComboKey(b?.items || []) === targetKey);
-    if (found && typeof found.placeChange === 'number' && !Number.isNaN(found.placeChange)) {
-      return found.placeChange;
-    }
+    if (found) return found;
+  }
+  return null;
+};
+
+/**
+ * Busca el `placeChange` de MetaTFT correspondiente a una combinación de ítems
+ * dentro de la fila `bestBuild` de un campeón.
+ */
+export const findBuildPlaceChange = (buildRow, itemTriplet = []) => {
+  const found = findBuildMetaStats(buildRow, itemTriplet);
+  if (found && typeof found.placeChange === 'number' && !Number.isNaN(found.placeChange)) {
+    return found.placeChange;
   }
   return null;
 };

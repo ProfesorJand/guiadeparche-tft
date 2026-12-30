@@ -3,7 +3,7 @@ import style from "./css/InfografiaMPTFT.module.css";
 import { dataTFTAllAugments, dataTFTAllItems, dataTFTChampions, dataTFTTraits, teamPlannerCode, setMutatorPBE, setMutatorLatest, versionTFT, buildTeamPlannerCode, setNumberPBE, setNumberLatest, AllCraftableItems } from "@stores/dataTFT";
 import { $itemizacionPorSet, loadItemizacionBySet } from "@stores/tft/itemizacionCampeones";
 import { buildCraftableApiSet, deriveMejoresItemsFromBestBuild, filterDeletedCombosFromBestBuild } from "@utils/tftItemClassifier";
-import { findBuildPlaceChange, formatPlaceChange } from "@utils/metaTFTBuilds";
+import { findBuildMetaStats, formatPlaceChange } from "@utils/metaTFTBuilds";
 import { useStore } from "@nanostores/react";
 import Sinergias from "@components/main/Admin/Sinergias";
 import ImgItem from "@components/TFT/ImgItem";
@@ -453,9 +453,9 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
             </button>
             {showPlaceChangeHelp && (
               <div className={style.helpPopover} role="tooltip">
-                <strong>¿Qué es el Place Change?</strong>
+                <strong>¿Qué significan los números?</strong>
                 <p>
-                  Indica cuánto mejora o empeora la posición promedio de la composición al equipar esta combinación de 3 ítems.
+                  El número principal es el <strong>Place Change</strong> (cuánto mejora o empeora tu posición promedio con esa build) y el <strong>% inferior</strong> es la frecuencia con la que se juega.
                 </p>
                 <ul>
                   <li><strong>Negativo (ej. -0.25):</strong> mejora tu posición promedio en partida.</li>
@@ -470,19 +470,41 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
           {filteredBestBuild.map((info, index) => {
               const itemsData = (info?.apiNameItemsBisDelCampeon || [])
                 .map((itemsName) => {
-                  const pc = findBuildPlaceChange(info, itemsName);
+                  const stats = findBuildMetaStats(info, itemsName);
+                  const pc = stats && typeof stats.placeChange === "number" && !Number.isNaN(stats.placeChange)
+                    ? stats.placeChange
+                    : null;
+                  const freqLabel =
+                    stats?.frequencyPct != null
+                      ? `${stats.frequencyPct}%`
+                      : stats?.frequency != null
+                        ? `${stats.frequency}`
+                        : null;
                   return {
                     items: (itemsName || []).map((itemName)=>AllItems.find(i => i.apiName === itemName)).filter(Boolean),
                     placeChange: pc !== null ? pc : 0,
+                    freqLabel,
+                    stats,
                   };
                 })
                 .filter((row) => row.items.length > 0);
               const itemsDataSpecial = (info?.apiNameItemsSpecialBisDelCampeon || [])
                 .map((itemsName) => {
-                  const pc = findBuildPlaceChange(info, itemsName);
+                  const stats = findBuildMetaStats(info, itemsName);
+                  const pc = stats && typeof stats.placeChange === "number" && !Number.isNaN(stats.placeChange)
+                    ? stats.placeChange
+                    : null;
+                  const freqLabel =
+                    stats?.frequencyPct != null
+                      ? `${stats.frequencyPct}%`
+                      : stats?.frequency != null
+                        ? `${stats.frequency}`
+                        : null;
                   return {
                     items: (itemsName || []).map((itemName)=>AllItems.find(i => i.apiName === itemName)).filter(Boolean),
                     placeChange: pc !== null ? pc : 0,
+                    freqLabel,
+                    stats,
                   };
                 })
                 .filter((row) => row.items.length > 0);
@@ -498,7 +520,7 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                     <span className={style.lineWithText}>BIS</span>
                     {
                       itemsData.map((rowObj, rowIdx) => {
-                        const { items: itemsRow, placeChange } = rowObj;
+                        const { items: itemsRow, placeChange, freqLabel, stats } = rowObj;
                         return (
                           <div key={rowIdx} className={style.cItems}>
                             
@@ -515,9 +537,14 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                               {placeChange !== null && (
                                 <span
                                   className={`${style.placeChangeBadge} ${placeChange < 0 ? style.placeChangePositive : style.placeChangeNonPositive}`}
-                                  title="Place Change (MetaTFT)"
+                                  title={
+                                    stats
+                                      ? `Place Change: ${formatPlaceChange(placeChange)} · Frecuencia: ${stats.frequencyPct != null ? `${stats.frequencyPct}%` : "-"} (${stats.frequency ?? 0} partidas)`
+                                      : "Place Change - Frecuencia"
+                                  }
                                 >
-                                  {formatPlaceChange(placeChange)}
+                                  <span>{formatPlaceChange(placeChange)}</span>
+                                  {freqLabel && <span className={style.freqSubBadge}>{freqLabel}</span>}
                                 </span>
                               )}
                             </div>
@@ -533,7 +560,7 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                     <span className={style.lineWithText}>BIS ESPECIALES</span>
                     {
                       itemsDataSpecial.map((rowObj, rowIdx) => {
-                        const { items: itemsRow, placeChange } = rowObj;
+                        const { items: itemsRow, placeChange, freqLabel, stats } = rowObj;
                         return (
                           <div key={rowIdx} className={style.cItems}>
                             {/* <span>Especial Bis</span> */}
@@ -550,9 +577,14 @@ const InfografiaMPTFT = ({comp = {}, gruposSalidasEarly = []}) => {
                               {placeChange !== null && (
                                 <span
                                   className={`${style.placeChangeBadge} ${placeChange < 0 ? style.placeChangePositive : style.placeChangeNonPositive}`}
-                                  title="Place Change (MetaTFT)"
+                                  title={
+                                    stats
+                                      ? `Place Change: ${formatPlaceChange(placeChange)} · Frecuencia: ${stats.frequencyPct != null ? `${stats.frequencyPct}%` : "-"} (${stats.frequency ?? 0} partidas)`
+                                      : "Place Change - Frecuencia"
+                                  }
                                 >
-                                  {formatPlaceChange(placeChange)}
+                                  <span>{formatPlaceChange(placeChange)}</span>
+                                  {freqLabel && <span className={style.freqSubBadge}>{freqLabel}</span>}
                                 </span>
                               )}
                             </div>
